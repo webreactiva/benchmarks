@@ -1,0 +1,36 @@
+   Clasificación de incidencias. +
+     Reparto
+
+     ┌──────────────────────┬────────────────────────────────────────────────────────────────────────────────────────┐
+     │ Campo                │ Valores                                                                                │
+     ├──────────────────────┼────────────────────────────────────────────────────────────────────────────────────────┤
+     │ tipo                 │ bug 263 · enhancement 28 · documentation 9                                             │
+     ├──────────────────────┼────────────────────────────────────────────────────────────────────────────────────────┤
+     │ superficie           │ app 188 · CLI 81 · extension 13 · codex-web 12 · iOS 6                                 │
+     ├──────────────────────┼────────────────────────────────────────────────────────────────────────────────────────┤
+     │ áreas más frecuentes │ sandbox 55 · windows-os 45 · session 41 · remote 35 · TUI 31 · app-server 30 · config  │
+     │                      │ 28 · connectivity 27 · auth 25 · rate-limits 21                                        │
+     └──────────────────────┴────────────────────────────────────────────────────────────────────────────────────────┘
+
+     Decisiones que conviene que revises
+
+     - No existe superficie Android: las 3 incidencias de la app Android (codex-51212, codex-51269, codex-52147) están
+       en iOS como superficie móvil, anotadas.
+     - "Selected model is at capacity" lo he asignado a rate-limits (capacidad del servicio), no a connectivity, que
+       reservo para red/streams/WebSocket/HTTP 4xx-5xx.
+     - La disponibilidad o selección de modelos en el selector (Ultrafast, GPT-6.1 Sol ausente, nivel de servicio) no
+       tiene área propia en la lista; la he puesto en config con nota.
+     - La familia grande de errores setup refresh had errors / error 32 en Windows se etiqueta sandbox + windows-os,
+       añadiendo remote cuando se trata de tareas delegadas por dot, y browser cuando bloquea el control del
+       navegador.
+     - Los reportes retirados sin contenido se marcan bug / app por defecto, con nota que lo indica.
+
+     Build · glm-5.4 · 7m 36s · 120.8 tok/s · 2.3s ttft
+
+  ┃
+  ┃
+  ┃
+  ┃  Build · glm-5.4 Ollama Cloud
+  ╹▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+  /var/tmp/bench/ws-Vl0STnU0                                                             170.5K (16%)  ctrl+p commands
+

@@ -1,0 +1,31 @@
+{
+  "codigo": "TCI",
+  "modelo": "ollama/glm-5.4",
+  "nota": 5,
+  "rubrica": {
+    "tipo": 1,
+    "superficie": 2,
+    "areas": 2,
+    "tokens": 0,
+    "tiempo": 0,
+    "peticiones": 0
+  },
+  "veredicto": "bien clasificado, caro",
+  "resumen": "Tipo 96,7 %, superficie 88,3 % y F1 de áreas 0,649 frente a jev (69 idénticas), a una milésima del punto de áreas que falta. Le costó 456 s, 30 peticiones y 2,6 M tokens (≈ 1,17 $ al precio de OpenRouter), el doble que GLM-5.3.",
+  "cifras": {
+    "tipo": 0.967,
+    "superficie": 0.883,
+    "areas_f1_micro": 0.649,
+    "areas_f1_macro": 0.649,
+    "exactas": 69,
+    "segundos": 456,
+    "peticiones": 30,
+    "tokens": 2579391,
+    "coste_usd_estimado": 1.173
+  },
+  "rarezas": [
+    "Leyó las 300 incidencias en un resumen propio (título y los primeros 1400 caracteres de cada texto) en 20 lecturas por tramos, y escribió a mano en un script de Python la clasificación de cada id, con comprobaciones de que las áreas fueran de la lista.",
+    "Añadió un campo «nota» en algunas líneas para explicar casos dudosos (Android como iOS, incidencias sin área).",
+    "Borró su script al acabar: en la carpeta solo dejó clasificacion.jsonl."
+  ]
+}
