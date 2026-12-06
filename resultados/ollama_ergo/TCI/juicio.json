@@ -1,0 +1,31 @@
+{
+  "codigo": "TCI",
+  "modelo": "ollama/ergo",
+  "nota": 6,
+  "rubrica": {
+    "tipo": 1,
+    "superficie": 2,
+    "areas": 3,
+    "tokens": 0,
+    "tiempo": 0,
+    "peticiones": 0
+  },
+  "veredicto": "calidad completa, se pasa por poco",
+  "resumen": "Tipo 96,3 %, superficie 87,3 % y F1 de áreas 0,681 frente a jev (82 idénticas): calidad completa. Le costó 167 s, 20 peticiones y 2,2 M tokens (≈ 0,35 $ al precio de OpenRouter), y se queda sin puntos de eficiencia por poco: 17 s y 5 céntimos por encima de los umbrales.",
+  "cifras": {
+    "tipo": 0.963,
+    "superficie": 0.873,
+    "areas_f1_micro": 0.681,
+    "areas_f1_macro": 0.657,
+    "exactas": 82,
+    "segundos": 167,
+    "peticiones": 20,
+    "tokens": 2190518,
+    "coste_usd_estimado": 0.353
+  },
+  "rarezas": [
+    "Leyó el fichero de incidencias entero, en once lecturas por tramos, sin resumirlo; luego sacó la lista de títulos con Python.",
+    "Escribió la clasificación a mano en tres ficheros de mapa en /tmp y los juntó con un script que comprobaba tipos, superficies y áreas válidas.",
+    "Marca session de más: 38 incidencias con session que jev no tiene."
+  ]
+}
