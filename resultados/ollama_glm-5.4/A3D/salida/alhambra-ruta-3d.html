@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Alhambra de Granada — Ruta 3D</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; overflow:hidden; background:#0d0a07; color:#f3ead9;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #scene { position:fixed; inset:0; }
+  #scene canvas { display:block; touch-action:none; }
+  #vignette { position:fixed; inset:0; pointer-events:none; z-index:4;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(10,6,3,.38)); }
+
+  /* ---------- HUD ---------- */
+  #ui { position:fixed; inset:0; pointer-events:none; z-index:5; }
+  #ui > * { pointer-events:auto; }
+  #brand { position:absolute; top:22px; left:26px; text-shadow:0 2px 14px rgba(0,0,0,.6); }
+  #brand h1 { font:600 30px/1.15 Georgia, "Times New Roman", serif; letter-spacing:.5px; }
+  #brand p { margin-top:6px; font-size:12px; letter-spacing:3px; text-transform:uppercase; color:#e9c87e; }
+
+  #topbar { position:absolute; top:22px; right:22px; display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+  button { font:600 13px/1 system-ui, sans-serif; color:#ffe9b8; background:rgba(20,14,8,.72);
+    border:1px solid rgba(217,164,65,.55); border-radius:999px; padding:10px 16px; cursor:pointer;
+    letter-spacing:.4px; transition:background .2s, transform .15s; backdrop-filter:blur(6px); }
+  button:hover { background:rgba(90,62,20,.85); }
+  button:active { transform:scale(.97); }
+
+  #itinerary { position:absolute; left:22px; bottom:22px; width:262px; padding:14px 12px 10px;
+    background:rgba(16,12,8,.78); backdrop-filter:blur(8px);
+    border:1px solid rgba(217,164,65,.35); border-radius:14px; }
+  #itinerary h2 { font:600 12px Georgia, serif; letter-spacing:2.5px; text-transform:uppercase;
+    color:#e9c87e; margin:0 8px 8px; }
+  #stops { list-style:none; display:flex; flex-direction:column; gap:2px; max-height:34vh; overflow:auto;
+    scrollbar-width:thin; scrollbar-color:rgba(217,164,65,.5) transparent; }
+  #stops li { display:flex; gap:10px; align-items:baseline; padding:6px 8px; border-radius:8px;
+    cursor:pointer; font-size:13.5px; color:#d8cdb8; transition:background .2s, color .2s; }
+  #stops li:hover { background:rgba(217,164,65,.12); }
+  #stops li.active { background:rgba(217,164,65,.24); color:#ffe9b8; }
+  #stops li .num { font:700 11px Georgia, serif; color:#c99b3f; min-width:16px; }
+
+  #card { position:absolute; right:22px; bottom:22px; width:335px; padding:18px 20px 16px;
+    background:rgba(16,12,8,.82); backdrop-filter:blur(10px);
+    border:1px solid rgba(217,164,65,.4); border-radius:14px;
+    opacity:0; transform:translateY(14px); transition:opacity .45s, transform .45s; pointer-events:none; }
+  #card.show { opacity:1; transform:none; pointer-events:auto; }
+  #cardStep { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#c99b3f; }
+  #cardTitle { font:600 22px/1.2 Georgia, serif; margin:6px 0 2px; color:#ffeccb; }
+  #cardSub { font-size:12px; color:#b9a888; margin-bottom:9px; }
+  #cardDesc { font-size:13.5px; line-height:1.55; color:#e6dcc6; }
+  #cardBtns { display:flex; gap:8px; margin-top:14px; }
+  #cardBtns button { font-size:12px; padding:8px 13px; }
+
+  #hint { position:absolute; bottom:26px; left:50%; transform:translateX(-50%);
+    font-size:12px; letter-spacing:.4px; color:rgba(243,234,217,.72); text-shadow:0 1px 8px rgba(0,0,0,.7);
+    white-space:nowrap; }
+
+  /* ---------- Portada ---------- */
+  #intro { position:fixed; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; text-align:center; padding:24px;
+    background:radial-gradient(ellipse at 50% 35%, rgba(24,16,8,.55), rgba(8,5,3,.9));
+    transition:opacity .9s; }
+  #intro.hide { opacity:0; pointer-events:none; }
+  #intro .kicker { font-size:13px; letter-spacing:5px; text-transform:uppercase; color:#e9c87e; }
+  #intro h1 { font:600 clamp(44px, 8vw, 76px)/1.05 Georgia, serif; margin:14px 0 16px;
+    text-shadow:0 4px 30px rgba(0,0,0,.6); }
+  #intro .sub { max-width:560px; font-size:16px; line-height:1.6; color:#e0d5be; }
+  #btnStart { margin-top:30px; font-size:16px; padding:15px 36px; border:none; color:#2d1c08;
+    background:linear-gradient(#ecc267, #c98f2e); font-weight:700; letter-spacing:.5px; }
+  #btnStart:hover { background:linear-gradient(#f5d27e, #d69c36); }
+  #intro .note { margin-top:16px; font-size:12px; color:rgba(243,234,217,.55); }
+
+  @media (max-width: 760px) {
+    #brand h1 { font-size:22px; }
+    #itinerary { left:12px; right:12px; bottom:12px; width:auto; }
+    #stops { flex-direction:row; max-height:none; overflow-x:auto; }
+    #stops li { white-space:nowrap; }
+    #card { left:12px; right:12px; bottom:118px; width:auto; }
+    #hint { display:none; }
+    #topbar { top:70px; left:12px; right:12px; justify-content:flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<div id="scene"></div>
+<div id="vignette"></div>
+
+<div id="ui">
+  <header id="brand">
+    <h1>La Alhambra de Granada</h1>
+    <p>Ruta 3D interactiva · 8 paradas</p>
+  </header>
+
+  <div id="topbar">
+    <button id="btnTour">▶ Tour automático</button>
+    <button id="btnNight">☾ Noche</button>
+    <button id="btnReset">⟲ Vista general</button>
+  </div>
+
+  <nav id="itinerary">
+    <h2>Itinerario</h2>
+    <ol id="stops"></ol>
+  </nav>
+
+  <aside id="card">
+    <p id="cardStep"></p>
+    <h2 id="cardTitle"></h2>
+    <p id="cardSub"></p>
+    <p id="cardDesc"></p>
+    <div id="cardBtns">
+      <button id="btnPrev">← Anterior</button>
+      <button id="btnNext">Siguiente →</button>
+    </div>
+  </aside>
+
+  <div id="hint">Arrastra para mirar · rueda para acercar · clic derecho para desplazar · Espacio: tour</div>
+</div>
+
+<div id="intro">
+  <p class="kicker">Granada · Andalucía</p>
+  <h1>La Alhambra</h1>
+  <p class="sub">Un recorrido 3D por la joya del arte nazarí: de la Puerta de la Justicia a los palacios de
+    Comares y de los Leones, hasta los jardines del Generalife, con la Sierra Nevada al fondo.</p>
+  <button id="btnStart">Comenzar la visita</button>
+  <p class="note">Maqueta 3D esquemática · arrastra para explorar y usa la rueda para acercarte</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+'use strict';
+if (!window.THREE) {
+  document.getElementById('intro').innerHTML =
+    '<p class="sub" style="max-width:420px">No se pudo cargar Three.js. Comprueba la conexión a Internet y recarga la página.</p>';
+  return;
+}
+
+/* ================= utilidades ================= */
+const G = 14;                                   // altura de la meseta de la Sabika
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rand = (a, b) => a + Math.random() * (b - a);
+const hash = (n) => { const s = Math.sin(n * 127.1 + 13.7) * 43758.5453; return s - Math.floor(s); };
+
+/* ================= escena base ================= */
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xdfd1b2, 220, 1000);
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 2000);
+camera.position.set(85, 70, 95);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
+document.getElementById('scene').appendChild(renderer.domElement);
+
+/* cielo degradado */
+const skyU = {
+  top: { value: new THREE.Color(0x4a8ec9) },
+  bot: { value: new THREE.Color(0xf0d9ad) }
+};
+const sky = new THREE.Mesh(
+  new THREE.SphereGeometry(1000, 32, 16),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide, fog: false, uniforms: skyU,
+    vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'varying vec3 vP; uniform vec3 top; uniform vec3 bot; void main(){ float h = normalize(vP).y; float t = smoothstep(-0.08, 0.5, h); gl_FragColor = vec4(mix(bot, top, t), 1.0); }'
+  })
+);
+scene.add(sky);
+
+/* estrellas */
+const starPos = [];
+for (let i = 0; i < 900; i++) {
+  const a = rand(0, Math.PI * 2), ph = Math.acos(rand(0.03, 1)), r = 940;
+  starPos.push(r * Math.sin(ph) * Math.cos(a), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(a));
+}
+const starGeo = new THREE.BufferGeometry();
+starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
+const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({
+  color: 0xffffff, size: 1.7, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false
+}));
+scene.add(stars);
+
+/* luces */
+const hemi = new THREE.HemisphereLight(0xcfe4f2, 0x9a8563, 0.55);
+scene.add(hemi);
+const amb = new THREE.AmbientLight(0xffffff, 0.25);
+scene.add(amb);
+const sun = new THREE.DirectionalLight(0xffe2b0, 1.7);
+sun.position.set(-110, 150, 70);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -115; sun.shadow.camera.right = 115;
+sun.shadow.camera.top = 115; sun.shadow.camera.bottom = -115;
+sun.shadow.camera.near = 20; sun.shadow.camera.far = 450;
+sun.shadow.bias = -0.0008;
+sun.target.position.set(0, G, 0);
+scene.add(sun, sun.target);
+
+/* ================= materiales ================= */
+const std = (c, r, flat) => new THREE.MeshStandardMaterial({ color: c, roughness: r === undefined ? 0.9 : r, metalness: 0, flatShading: !!flat });
+const M = {
+  wall: std(0xb0664a, 0.92),          // muros rojizos de tierra
+  merlon: std(0xbb7f5e, 0.95),        // almenas
+  nasrid: std(0xead9b5, 0.9),         // muros blancos nazaríes
+  stoneLight: std(0xd4c39e, 0.9),
+  pavement: std(0xc9b896, 0.95),
+  column: std(0xe6d8ba, 0.85),
+  roof: std(0x93442c, 0.95),
+  hedge: std(0x3a7a3a, 0.95),
+  basin: std(0x2b6270, 0.8),
+  window: std(0x2e2118, 0.6),
+  path: std(0xb89b72, 1),
+  cypress: std(0x1f4a2c, 0.95, true),
+  orange: std(0x4c7f39, 0.95, true),
+  trunk: std(0x6b4a2f, 1),
+  rock: std(0x9b7b55, 1, true),
+  scrub: std(0x33592b, 1, true),
+  grass: std(0x7da657, 1),
+  ground: std(0x6f9450, 1),
+  mountain: std(0x6f6a62, 1, true),
+  snow: std(0xf4f6f8, 1),
+  city: std(0xe7dfcd, 1)
+};
+const waterMat = new THREE.MeshStandardMaterial({
+  color: 0x2f8fae, roughness: 0.12, metalness: 0.45, transparent: true, opacity: 0.88,
+  emissive: 0x0a2830, emissiveIntensity: 0.35
+});
+const routeMat = new THREE.MeshStandardMaterial({
+  color: 0xc9962f, emissive: 0xffb340, emissiveIntensity: 0.7, roughness: 0.4, metalness: 0.3
+});
+const beamMat = new THREE.MeshBasicMaterial({
+  color: 0xffcf7a, transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false
+});
+const ringMat = new THREE.MeshBasicMaterial({
+  color: 0xffcf7a, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+});
+
+/* ================= helpers de construcción ================= */
+const merlonT = [];   // almenas pendientes (instanced)
+const colQueue = [];  // columnas pendientes (instanced)
+
+function place(mesh, x, y, z) { mesh.position.set(x, y, z); scene.add(mesh); return mesh; }
+function box(w, h, d, mat) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}
+
+function wall(x1, z1, x2, z2, opt) {
+  const o = opt || {}, h = o.h || 5, th = o.th || 1.2;
+  const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz);
+  const m = box(len, h, th, M.wall);
+  m.position.set((x1 + x2) / 2, G + h / 2, (z1 + z2) / 2);
+  m.rotation.y = -Math.atan2(dz, dx);
+  scene.add(m);
+  const n = Math.max(2, Math.round(len / 1.9));
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    merlonT.push({ x: x1 + dx * t, y: G + h + 0.35, z: z1 + dz * t, ry: m.rotation.y });
+  }
+}
+
+function tower(x, z, w, h, d, mat) {
+  mat = mat || M.wall;
+  const body = box(w, h, d, mat);
+  body.position.set(x, G + h / 2, z); scene.add(body);
+  const rim = box(w + 0.55, 0.55, d + 0.55, mat);
+  rim.position.set(x, G + h + 0.27, z); scene.add(rim);
+  const step = 1.5, hw = w / 2 + 0.1, hd = d / 2 + 0.1;
+  for (let sx = -hw + 0.7; sx <= hw - 0.6; sx += step) {
+    merlonT.push({ x: x + sx, y: G + h + 0.9, z: z + hd, ry: 0 });
+    merlonT.push({ x: x + sx, y: G + h + 0.9, z: z - hd, ry: 0 });
+  }
+  for (let sz = -hd + 0.7; sz <= hd - 0.6; sz += step) {
+    merlonT.push({ x: x + hw, y: G + h + 0.9, z: z + sz, ry: 0 });
+    merlonT.push({ x: x - hw, y: G + h + 0.9, z: z + sz, ry: 0 });
+  }
+  return body;
+}
+
+function roomBlock(x, z, w, d, h, mat) {
+  h = h || 5;
+  const b = box(w, h, d, mat || M.nasrid);
+  place(b, x, G + h / 2, z);
+  const roof = box(w + 0.5, 0.35, d + 0.5, M.roof);
+  place(roof, x, G + h + 0.17, z);
+  return b;
+}
+
+function hedge(x, z, w, d, h) {
+  h = h || 0.75;
+  place(box(w, h, d, M.hedge), x, G + h / 2, z);
+}
+
+/* arco de herradura extruido */
+function archGate(w, h, depth, r, mat) {
+  const s = new THREE.Shape();
+  s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h); s.lineTo(-w / 2, h); s.closePath();
+  const yA = h - r - 0.35;
+  const hole = new THREE.Path();
+  hole.moveTo(-r, 0);
+  hole.lineTo(-r, yA);
+  hole.absarc(0, yA, r, Math.PI, 0, true);
+  hole.lineTo(r, 0);
+  hole.closePath();
+  s.holes.push(hole);
+  const g = new THREE.ExtrudeGeometry(s, { depth: depth, bevelEnabled: false, curveSegments: 24 });
+  const m = new THREE.Mesh(g, mat || M.wall);
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}
+
+/* estanque con agua */
+function pool(x, z, w, d) {
+  const t = 0.45, h = 0.6;
+  place(box(w + 2 * t, h, t, M.stoneLight), x, G + h / 2, z - d / 2 - t / 2);
+  place(box(w + 2 * t, h, t, M.stoneLight), x, G + h / 2, z + d / 2 + t / 2);
+  place(box(t, h, d, M.stoneLight), x - w / 2 - t / 2, G + h / 2, z);
+  place(box(t, h, d, M.stoneLight), x + w / 2 + t / 2, G + h / 2, z);
+  place(box(w, 0.2, d, M.basin), x, G + 0.1, z);
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(w, d), waterMat);
+  water.rotation.x = -Math.PI / 2;
+  water.position.set(x, G + 0.42, z);
+  water.receiveShadow = true;
+  scene.add(water);
+}
+
+function column(x, z, y0, h) { colQueue.push({ x: x, z: z, y0: y0, h: h }); }
+function colonnadeLine(x1, z1, x2, z2, spacing, y0, h) {
+  const len = Math.hypot(x2 - x1, z2 - z1);
+  const n = Math.max(1, Math.round(len / spacing));
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    column(x1 + (x2 - x1) * t, z1 + (z2 - z1) * t, y0, h);
+  }
+}
+
+function buildColumns() {
+  const shaftG = new THREE.CylinderGeometry(0.14, 0.17, 1, 8);
+  const capG = new THREE.BoxGeometry(0.46, 0.2, 0.46);
+  const baseG = new THREE.BoxGeometry(0.5, 0.22, 0.5);
+  const mk = (g) => {
+    const im = new THREE.InstancedMesh(g, M.column, colQueue.length);
+    im.castShadow = im.receiveShadow = true;
+    scene.add(im);
+    return im;
+  };
+  const shaft = mk(shaftG), cap = mk(capG), base = mk(baseG);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3();
+  colQueue.forEach(function (c, i) {
+    m4.compose(v.set(c.x, c.y0 + c.h / 2, c.z), q, s.set(1, c.h, 1));
+    shaft.setMatrixAt(i, m4);
+    m4.compose(v.set(c.x, c.y0 + c.h + 0.1, c.z), q, s.set(1, 1, 1));
+    cap.setMatrixAt(i, m4);
+    m4.compose(v.set(c.x, c.y0 + 0.11, c.z), q, s.set(1, 1, 1));
+    base.setMatrixAt(i, m4);
+  });
+}
+
+function buildMerlons() {
+  const g = new THREE.BoxGeometry(0.85, 0.7, 0.85);
+  const im = new THREE.InstancedMesh(g, M.merlon, merlonT.length);
+  const m4 = new THREE.Matrix4(), e = new THREE.Euler(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3(1, 1, 1);
+  merlonT.forEach(function (t, i) {
+    q.setFromEuler(e.set(0, t.ry, 0));
+    m4.compose(v.set(t.x, t.y, t.z), q, s);
+    im.setMatrixAt(i, m4);
+  });
+  im.castShadow = im.receiveShadow = true;
+  scene.add(im);
+}
+
+/* ================= terreno: colina de la Sabika ================= */
+(function buildHill() {
+  const geo = new THREE.CylinderGeometry(58, 96, G, 14, 3);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    if (y > -G / 2 + 0.6 && y < G / 2 - 0.6) {
+      const key = Math.round(x * 10) * 131 + Math.round(z * 10) * 17 + Math.round(y * 10) * 7;
+      const j = (hash(key) - 0.5) * 0.16;
+      pos.setX(i, x * (1 + j));
+      pos.setZ(i, z * (1 + j));
+      pos.setY(i, y + (hash(key + 3) - 0.5) * 1.2);
+    }
+  }
+  geo.scale(1.42, 1, 1);
+  geo.translate(0, G / 2, 0);
+  geo.computeVertexNormals();
+  const hill = new THREE.Mesh(geo, M.rock);
+  hill.castShadow = hill.receiveShadow = true;
+  scene.add(hill);
+
+  const grass = new THREE.Mesh(new THREE.CircleGeometry(57, 48), M.grass);
+  grass.rotation.x = -Math.PI / 2;
+  grass.scale.set(1.42, 1, 1);
+  grass.position.y = G + 0.05;
+  grass.receiveShadow = true;
+  scene.add(grass);
+
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(620, 64), M.ground);
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+})();
+
+/* vegetación en las laderas */
+(function slopeVegetation() {
+  const spots = [];
+  for (let i = 0; i < 26; i++) {
+    const y = rand(2, 9.5), a = rand(0, Math.PI * 2), r = (96 - 38 * (y / G)) * rand(0.9, 1);
+    spots.push([Math.cos(a) * r * 1.42, y, Math.sin(a) * r]);
+  }
+  for (let i = 0; i < 16; i++) {
+    const a = rand(0, Math.PI * 2), r = rand(108, 150);
+    spots.push([Math.cos(a) * r * 1.42, 0, Math.sin(a) * r]);
+  }
+  const geo = new THREE.ConeGeometry(1, 4.4, 7);
+  const im = new THREE.InstancedMesh(geo, M.cypress, spots.length);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3();
+  spots.forEach(function (p, i) {
+    const sc = rand(0.8, 1.35);
+    m4.compose(v.set(p[0], p[1] + 2.2 * sc, p[2]), q, s.set(sc, sc, sc));
+    im.setMatrixAt(i, m4);
+  });
+  im.castShadow = true;
+  scene.add(im);
+
+  const scrubGeo = new THREE.IcosahedronGeometry(1, 0);
+  const scrub = new THREE.InstancedMesh(scrubGeo, M.scrub, 70);
+  for (let i = 0; i < 70; i++) {
+    const y = rand(0.5, 10), a = rand(0, Math.PI * 2), r = (96 - 38 * (y / G)) * rand(0.92, 1.02);
+    const sc = rand(0.8, 1.8);
+    m4.compose(v.set(Math.cos(a) * r * 1.42, y + 0.4 * sc, Math.sin(a) * r), q, s.set(1.5 * sc, 0.8 * sc, 1.5 * sc));
+    scrub.setMatrixAt(i, m4);
+  }
+  scrub.castShadow = true;
+  scene.add(scrub);
+
+  const rockGeo = new THREE.DodecahedronGeometry(1, 0);
+  const rocks = new THREE.InstancedMesh(rockGeo, M.rock, 16);
+  for (let i = 0; i < 16; i++) {
+    const y = rand(1, 11), a = rand(0, Math.PI * 2), r = (96 - 38 * (y / G)) * rand(0.95, 1.05);
+    const sc = rand(1.4, 3.2);
+    q.setFromEuler(new THREE.Euler(rand(0, 3), rand(0, 3), rand(0, 3)));
+    m4.compose(v.set(Math.cos(a) * r * 1.42, y, Math.sin(a) * r), q, s.set(sc, sc * 0.8, sc));
+    rocks.setMatrixAt(i, m4);
+  }
+  rocks.castShadow = rocks.receiveShadow = true;
+  scene.add(rocks);
+})();
+
+/* ================= recinto amurallado ================= */
+/* Alcazaba (extremo occidental) */
+wall(-52, -14, -30, -14, { h: 6, th: 1.4 });   // norte
+wall(-52, 16, -30, 16, { h: 6, th: 1.4 });     // sur
+wall(-52, -14, -52, 16, { h: 6, th: 1.4 });    // oeste
+wall(-30, -14, -30, 0, { h: 6, th: 1.4 });     // este (con puerta)
+wall(-30, 4, -30, 16, { h: 6, th: 1.4 });
+tower(-52, -14, 6.5, 16, 6.5);                 // Torre de la Vela
+tower(-52, 8, 5, 13, 5);                       // Torre del Homenaje
+tower(-30, -14, 4, 9, 4);
+
+/* bandera en la Torre de la Vela */
+(function () {
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 3.2, 6), std(0x5a4a38, 0.8));
+  pole.position.set(-52, G + 16.55 + 1.6, -14);
+  scene.add(pole);
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.1),
+    new THREE.MeshStandardMaterial({ color: 0xa32330, roughness: 0.9, side: THREE.DoubleSide }));
+  flag.position.set(-51, G + 16.55 + 2.6, -14);
+  flag.castShadow = true;
+  scene.add(flag);
+})();
+
+/* interior de la Alcazaba */
+roomBlock(-45, 5, 9, 6, 4.5);
+roomBlock(-45, -7, 6, 5, 3.5);
+roomBlock(-38, 10, 5, 4, 3);
+/* puerta este de la Alcazaba */
+(function () {
+  const g = archGate(3.6, 4.8, 1.6, 1.4);
+  g.rotation.y = Math.PI / 2;
+  g.position.set(-30.9, G, 2);
+  scene.add(g);
+})();
+
+/* muralla exterior */
+wall(-30, 16, -27, 16, { h: 5 });
+wall(-22, 16, 4, 17, { h: 5 });
+wall(4, 17, 16, 15, { h: 5 });
+wall(16, 15, 30, 12, { h: 5 });
+wall(30, 12, 56, 8, { h: 5 });
+wall(56, 8, 58, -14, { h: 5 });
+wall(58, -14, 42, -20, { h: 5 });
+wall(42, -20, 16, -24, { h: 5 });
+wall(16, -24, -14, -24, { h: 5 });
+wall(-14, -24, -32, -22, { h: 5 });
+wall(-32, -22, -52, -14, { h: 6 });
+tower(58, -14, 5, 8, 5);
+tower(42, -20, 4, 7, 4);
+tower(16, -24, 4, 7, 4);
+tower(-32, -22, 5, 8, 5);
+tower(56, 8, 4, 7, 4);
+tower(30, 12, 4, 7, 4);
+tower(16, 15, 4, 7, 4);
+tower(4, 17, 4, 7, 4);
+
+/* Puerta de la Justicia */
+(function () {
+  const gate = archGate(4.6, 6, 1.8, 1.9);
+  gate.position.set(-24.5, G, 15.1);
+  scene.add(gate);
+  tower(-27.3, 16, 3.2, 7, 3.2);
+  tower(-21.7, 16, 3.2, 7, 3.2);
+  /* camino de acceso */
+  place(box(4, 0.12, 30, M.path), -24, G + 0.08, 34);
+})();
+
+/* Plaza de los Aljibes */
+place(box(11, 1.6, 3, M.nasrid), -23, G + 0.8, 1.9);
+place(box(11, 1.6, 3, M.nasrid), -23, G + 0.8, -1.9);
+
+/* ================= Palacio de Carlos V ================= */
+(function carlosV() {
+  const cx = -5, cz = 6, s = 22, h = 7, t = 6.5;
+  place(box(s, h, t, M.stoneLight), cx, G + h / 2, cz - s / 2 + t / 2);
+  place(box(s, h, t, M.stoneLight), cx, G + h / 2, cz + s / 2 - t / 2);
+  place(box(t, h, s - 2 * t, M.stoneLight), cx - s / 2 + t / 2, G + h / 2, cz);
+  place(box(t, h, s - 2 * t, M.stoneLight), cx + s / 2 - t / 2, G + h / 2, cz);
+  /* cornisa */
+  place(box(s + 1, 0.5, 1, M.pavement), cx, G + h + 0.25, cz - s / 2 + 0.5);
+  place(box(s + 1, 0.5, 1, M.pavement), cx, G + h + 0.25, cz + s / 2 - 0.5);
+  place(box(1, 0.5, s - 1, M.pavement), cx - s / 2 + 0.5, G + h + 0.25, cz);
+  place(box(1, 0.5, s - 1, M.pavement), cx + s / 2 - 0.5, G + h + 0.25, cz);
+  /* patio circular de doble galería */
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(4.45, 40), M.pavement);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(cx, G + 0.92, cz);
+  floor.receiveShadow = true;
+  scene.add(floor);
+  for (let k = 0; k < 2; k++) {
+    const y0 = G + 0.95 + k * 2.75;
+    for (let i = 0; i < 18; i++) {
+      const a = i / 18 * Math.PI * 2;
+      column(cx + Math.cos(a) * 3.9, cz + Math.sin(a) * 3.9, y0, 2.55);
+    }
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(3.9, 0.12, 8, 48), M.stoneLight);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(cx, y0 + 2.65, cz);
+    ring.castShadow = true;
+    scene.add(ring);
+  }
+  /* ventanas en la fachada sur */
+  for (let i = -1; i <= 1; i++) {
+    place(box(1.2, 2, 0.15, M.window), cx + i * 5, G + 4, cz + s / 2 + 0.03);
+  }
+  /* portal oeste */
+  const portal = archGate(3.4, 5, 1.2, 1.5, M.stoneLight);
+  portal.rotation.y = Math.PI / 2;
+  portal.position.set(cx - s / 2 - 0.6, G, cz);
+  scene.add(portal);
+})();
+
+/* ================= Palacio de Comares: Patio de los Arrayanes ================= */
+(function comares() {
+  /* patio */
+  place(box(12, 0.24, 14, M.pavement), -3, G + 0.12, -11);
+  pool(-3, -11, 2.6, 9);
+  hedge(-6.6, -11, 1.6, 8.5);
+  hedge(0.6, -11, 1.6, 8.5);
+  /* pórticos en los extremos */
+  colonnadeLine(-8.2, -16.9, 1.8, -16.9, 1.25, G + 0.25, 3.4);
+  colonnadeLine(-8.2, -5.1, 1.8, -5.1, 1.25, G + 0.25, 3.4);
+  place(box(10.6, 0.4, 0.5, M.stoneLight), -3, G + 3.95, -16.9);
+  place(box(10.6, 0.4, 0.5, M.stoneLight), -3, G + 3.95, -5.1);
+  /* estancias alrededor */
+  roomBlock(-11.5, -11, 5, 14, 5);
+  roomBlock(5, -11, 4, 14, 5);
+  roomBlock(-3, -2.5, 12, 3, 5);
+  /* portal sur y acceso a la torre */
+  const portal = archGate(3.4, 5, 1.2, 1.5);
+  portal.position.set(-3, G, -1.0);
+  scene.add(portal);
+  const portalN = archGate(3.4, 5, 1.2, 1.5);
+  portalN.position.set(-3, G, -18.6);
+  scene.add(portalN);
+  /* Torre de Comares */
+  tower(-3, -23, 9, 17, 9);
+  /* Mexuar */
+  roomBlock(-16, -11, 6, 5, 6);
+  tower(-16, -13.5, 3, 8, 3);
+})();
+
+/* ================= Patio de los Leones ================= */
+(function leones() {
+  place(box(12, 0.24, 14, M.pavement), 13, G + 0.12, -13);
+  /* fuente de los leones */
+  const basin = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.8, 24), M.stoneLight);
+  basin.position.set(13, G + 0.4, -13);
+  basin.castShadow = basin.receiveShadow = true;
+  scene.add(basin);
+  const fw = new THREE.Mesh(new THREE.CircleGeometry(1.9, 24), waterMat);
+  fw.rotation.x = -Math.PI / 2;
+  fw.position.set(13, G + 0.82, -13);
+  scene.add(fw);
+  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.4, 1.4, 10), M.stoneLight);
+  pillar.position.set(13, G + 1.5, -13);
+  pillar.castShadow = true;
+  scene.add(pillar);
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.5, 0.28, 12), M.stoneLight);
+  bowl.position.set(13, G + 2.3, -13);
+  bowl.castShadow = true;
+  scene.add(bowl);
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * Math.PI * 2;
+    const lion = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.38, 8), M.stoneLight);
+    lion.position.set(13 + Math.cos(a) * 1.45, G + 1.0, -13 + Math.sin(a) * 1.45);
+    lion.castShadow = true;
+    scene.add(lion);
+  }
+  /* galería de columnas */
+  colonnadeLine(8.3, -18.9, 17.7, -18.9, 1.32, G + 0.25, 3.4);
+  colonnadeLine(8.3, -7.1, 17.7, -7.1, 1.32, G + 0.25, 3.4);
+  colonnadeLine(8.3, -17.5, 8.3, -8.5, 1.32, G + 0.25, 3.4);
+  colonnadeLine(17.7, -17.5, 17.7, -8.5, 1.32, G + 0.25, 3.4);
+  place(box(11.8, 0.4, 0.55, M.stoneLight), 13, G + 3.95, -18.9);
+  place(box(11.8, 0.4, 0.55, M.stoneLight), 13, G + 3.95, -7.1);
+  place(box(0.55, 0.4, 11.8, M.stoneLight), 8.3, G + 3.95, -13);
+  place(box(0.55, 0.4, 11.8, M.stoneLight), 17.7, G + 3.95, -13);
+  /* salas */
+  roomBlock(21, -13, 4, 14, 5);
+  roomBlock(13, -22, 12, 4, 5);
+  roomBlock(13, -4, 12, 4, 5);
+})();
+
+/* ================= Generalife ================= */
+(function generalife() {
+  pool(38, -6, 16, 3.2);                       // acequia
+  tower(50, -6, 7, 5.5, 9, M.nasrid);          // pabellón
+  /* pórtico de arcos hacia el estanque */
+  [-8.6, -6, -3.4].forEach(function (z) {
+    const a = archGate(2.3, 4, 0.7, 0.95, M.nasrid);
+    a.rotation.y = -Math.PI / 2;
+    a.position.set(46.7, G, z);
+    scene.add(a);
+  });
+  /* jardines de arrayanes */
+  for (let x = 32; x <= 54; x += 4.4) {
+    hedge(x, 2, 3.2, 1.1);
+    hedge(x, 5.5, 3.2, 1.1);
+  }
+  for (let x = 31; x <= 45; x += 3.5) {
+    hedge(x, -12, 2.6, 1);
+    hedge(x, -15.5, 2.6, 1);
+  }
+})();
+
+/* ================= otros edificios ================= */
+roomBlock(11, 10, 5, 8, 7, M.stoneLight);      // iglesia de Santa María
+tower(14, 13.5, 2.6, 10, 2.6, M.stoneLight);   // campanario
+/* casitas del recinto */
+roomBlock(19, 4, 4, 3.5, 3);
+roomBlock(23, 6, 5, 4, 3.2);
+roomBlock(20, 8.5, 4, 3, 2.8);
+roomBlock(26, 3, 3.5, 3, 3);
+
+/* ================= ciudad de Granada y Sierra Nevada ================= */
+(function city() {
+  const N = 420;
+  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), M.city, N);
+  const m4 = new THREE.Matrix4(), e = new THREE.Euler(), q = new THREE.Quaternion(),
+        v = new THREE.Vector3(), s = new THREE.Vector3();
+  let placed = 0, guard = 0;
+  while (placed < N && guard++ < 8000) {
+    const x = rand(-200, 220), z = rand(-80, 240);
+    const ex = x / 150, ez = z / 112;
+    if (ex * ex + ez * ez < 1.25) continue;      // deja libre la colina
+    if (x > 40 && z > 125) continue;             // hueco para la sierra
+    q.setFromEuler(e.set(0, rand(0, Math.PI), 0));
+    m4.compose(v.set(x, rand(0.7, 2), z), q, s.set(rand(2, 5.5), rand(1.4, 4), rand(2, 5.5)));
+    im.setMatrixAt(placed++, m4);
+  }
+  im.count = placed;
+  scene.add(im);
+  /* algunas torres de iglesia */
+  [[60, 90], [-70, 120], [120, 60], [30, 170], [150, 30]].forEach(function (p) {
+    place(box(2.4, 9, 2.4, M.city), p[0], 4.5, p[1]);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(2, 3, 4), M.roof);
+    cap.position.set(p[0], 10.5, p[1]);
+    cap.castShadow = true;
+    scene.add(cap);
+  });
+})();
+
+(function sierra() {
+  const peaks = [[150, 190, 60, 72], [235, 120, 72, 88], [110, 250, 55, 64], [290, 200, 66, 92], [190, 290, 58, 70]];
+  peaks.forEach(function (p) {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(p[2], p[3], 7), M.mountain);
+    cone.position.set(p[0], p[3] / 2 - 2, p[1]);
+    scene.add(cone);
+    const snow = new THREE.Mesh(new THREE.ConeGeometry(p[2] * 0.52, p[3] * 0.42, 7), M.snow);
+    snow.position.set(p[0], p[3] * 0.81 - 2, p[1]);
+    scene.add(snow);
+  });
+})();
+
+/* ================= vegetación del recinto ================= */
+(function gardens() {
+  const cyp = [
+    /* acceso a la Puerta de la Justicia */
+    [-27, 21, G, 1.1], [-21, 21, G, 1.2], [-17, 23, G, 1], [-31, 23, G, 1.1],
+    [-27.5, 30, G, 1.15], [-20.5, 30, G, 1], [-27.5, 38, G, 0.9], [-20.5, 38, G, 1.2],
+    /* Alcazaba y Aljibes */
+    [-36, -2, G, 1], [-47, 12, G, 1.1], [-42, 11, G, 0.9], [-29, -7, G, 1], [-16, 8, G, 1.1],
+    /* tras el Mexuar */
+    [-9, -19, G, 1], [-5, -20, G, 1.1], [-1, -21, G, 0.9], [-20, -18, G, 1],
+    /* Generalife */
+    [31, -8.6, G, 1.1], [34.5, -8.6, G, 1], [38, -8.6, G, 1.15], [41.5, -8.6, G, 1], [45, -8.6, G, 1.1],
+    [30.5, 8, G, 1.1], [47, 8, G, 1], [55, 4, G, 1.1], [31, -17, G, 1], [45, -17, G, 1.05], [48, -12, G, 0.9],
+    /* junto al sur de los palacios */
+    [8, 1.5, G, 1], [16, 1.5, G, 1.1], [24, 10, G, 1], [10, -2.5, G, 0.9]
+  ];
+  const geo = new THREE.ConeGeometry(1, 4.4, 7);
+  const im = new THREE.InstancedMesh(geo, M.cypress, cyp.length);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3();
+  cyp.forEach(function (p, i) {
+    m4.compose(v.set(p[0], p[2] + 2.2 * p[3], p[1]), q, s.set(p[3], p[3], p[3]));
+    im.setMatrixAt(i, m4);
+  });
+  im.castShadow = true;
+  scene.add(im);
+
+  /* naranjos */
+  const oranges = [
+    [34, 3.8], [38, 3.8], [42, 3.8], [46, 3.8], [50, 3.8],
+    [34, 7.2], [38, 7.2], [42, 7.2], [46, 7.2],
+    [33, -13.8], [38, -13.8], [43, -13.8]
+  ];
+  const crownG = new THREE.IcosahedronGeometry(1.2, 1);
+  const trunkG = new THREE.CylinderGeometry(0.16, 0.2, 1, 6);
+  const crowns = new THREE.InstancedMesh(crownG, M.orange, oranges.length);
+  const trunks = new THREE.InstancedMesh(trunkG, M.trunk, oranges.length);
+  oranges.forEach(function (p, i) {
+    m4.compose(v.set(p[0], G + 1.9, p[1]), q, s.set(1, 1, 1));
+    crowns.setMatrixAt(i, m4);
+    m4.compose(v.set(p[0], G + 0.5, p[1]), q, s.set(1, 1, 1));
+    trunks.setMatrixAt(i, m4);
+  });
+  crowns.castShadow = trunks.castShadow = true;
+  scene.add(crowns, trunks);
+})();
+
+/* finalizar instancias */
+buildColumns();
+buildMerlons();
+
+/* ================= puntos de interés y ruta ================= */
+const POIS = [
+  { n: 'Puerta de la Justicia', s: 'Acceso principal · siglo XIV',
+    d: 'La gran puerta exterior de la Alhambra, levantada en 1348 bajo el sultán Yusuf I. Su arco de herradura está rematado por la mano tallada, símbolo protector, y la llave en el arco interior.',
+    g: [-24, 18.5], cam: [-24, 25, 46], look: [-24, 15, 8] },
+  { n: 'Alcazaba y Torre de la Vela', s: 'Fortaleza · siglo XIII',
+    d: 'El recinto más antiguo de la Alhambra: un barrio militar con aljibes, viviendas y torres. La Torre de la Vela corona el extremo occidental y ofrece una de las mejores vistas sobre Granada.',
+    g: [-41, 1], cam: [-72, 32, 28], look: [-46, 17, 0] },
+  { n: 'Plaza de los Aljibes', s: 'Explanada entre la fortaleza y los palacios',
+    d: 'Amplia explanada que separa la Alcazaba de los palacios nazaríes. Debe su nombre a los aljibes que almacenaban el agua de la Acequia Real antes de repartirla por todo el recinto.',
+    g: [-23, 2], cam: [-34, 27, 22], look: [-20, 16, -2] },
+  { n: 'Palacio de Carlos V', s: 'Renacimiento · 1527',
+    d: 'Palacio renacentista mandado construir por el emperador Carlos V junto a los palacios nazaríes. Su patio circular de doble galería, obra de Pedro Machuca, es una de las joyas del Renacimiento español.',
+    g: [-5, 7], cam: [-5, 32, 22], look: [-5, 15, 5] },
+  { n: 'Patio de los Arrayanes', s: 'Palacio de Comares · siglo XIV',
+    d: 'El patio de Comares abre paso al salón del Trono. Un largo espejo de agua flanqueado por setos de arrayán conduce la mirada hacia la imponente Torre de Comares.',
+    g: [-3, -12], cam: [-3, 32, -1], look: [-3, 15, -13] },
+  { n: 'Patio de los Leones', s: 'Palacio de Muhammad V · siglo XIV',
+    d: 'Culminación del arte nazarí: la fuente de los doce leones sostiene una taza de mármol y una selva de 124 columnas esbeltas rodea el patio, imagen del paraíso en la cultura andalusí.',
+    g: [13, -13], cam: [13, 31, 0], look: [13, 15, -14] },
+  { n: 'El Generalife', s: 'Jardines y palacio de verano',
+    d: 'El "jardín del alarife" fue el lugar de descanso de los sultanes: huertas, acequias, pabellones miradores y la escalera del agua, entre cipreses y setos de arrayán.',
+    g: [42, -4], cam: [38, 30, 22], look: [40, 15, -9] },
+  { n: 'Mirador de San Nicolás', s: 'Vista panorámica',
+    d: 'La estampa más famosa de Granada: la Alhambra entera sobre la colina de la Sabika, con la Alcazaba, las torres nazaríes y la Sierra Nevada blanca al fondo.',
+    g: [-62, -32], cam: [-96, 42, -58], look: [0, 15, 0] }
+];
+
+const ROUTE = [[-24, 18.5], [-41, 1], [-23, 2], [-5, 7], [-3, -12], [13, -13], [42, -4], [18, -30], [-30, -27], [-62, -32]];
+const curve = new THREE.CatmullRomCurve3(
+  ROUTE.map(function (p) { return new THREE.Vector3(p[0], G + 8, p[1]); }),
+  false, 'catmullrom', 0.5
+);
+const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 260, 0.2, 10, false), routeMat);
+tube.castShadow = false;
+scene.add(tube);
+
+/* orbe que recorre la ruta */
+const orb = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 12),
+  new THREE.MeshBasicMaterial({ color: 0xffdf9e }));
+scene.add(orb);
+const orbLight = new THREE.PointLight(0xffc46a, 0, 26, 2);
+scene.add(orbLight);
+
+function numberSprite(n) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  g.beginPath();
+  g.arc(128, 128, 108, 0, Math.PI * 2);
+  const grad = g.createRadialGradient(128, 110, 20, 128, 128, 110);
+  grad.addColorStop(0, '#ffe6a8');
+  grad.addColorStop(1, '#c98f2e');
+  g.fillStyle = grad;
+  g.fill();
+  g.lineWidth = 10;
+  g.strokeStyle = '#fff8e6';
+  g.stroke();
+  g.fillStyle = '#3a2410';
+  g.font = '700 118px Georgia, serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(n, 128, 138);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+  sp.scale.set(2.3, 2.3, 1);
+  return sp;
+}
+
+/* marcadores de cada parada */
+POIS.forEach(function (p, i) {
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 8.4, 6), beamMat);
+  beam.position.set(p.g[0], G + 4.2, p.g[1]);
+  scene.add(beam);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.8, 36), ringMat);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(p.g[0], G + 0.14, p.g[1]);
+  scene.add(ring);
+  const sp = numberSprite(i + 1);
+  sp.position.set(p.g[0], G + 9.3, p.g[1]);
+  scene.add(sp);
+});
+
+/* ================= controles orbitales ================= */
+function Orbit(cam, dom, target) {
+  const self = this;
+  this.cam = cam;
+  this.target = target.clone();
+  this.enabled = true;
+  this.minR = 12;
+  this.maxR = 320;
+  const off = new THREE.Vector3().subVectors(cam.position, this.target);
+  this.radius = off.length();
+  this.phi = Math.acos(clamp(off.y / this.radius, -1, 1));
+  this.theta = Math.atan2(off.x, off.z);
+
+  const pointers = new Map();
+  let mode = null, lastPinch = 0;
+
+  function onDown(e) {
+    if (!self.enabled) return;
+    dom.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    mode = (e.button === 2 || e.shiftKey) ? 'pan' : 'rotate';
+    if (pointers.size > 1) mode = 'pinch';
+  }
+  function onMove(e) {
+    if (!pointers.has(e.pointerId)) return;
+    const p = pointers.get(e.pointerId);
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    if (!self.enabled) return;
+    if (mode === 'rotate') self.rotate(dx, dy);
+    else if (mode === 'pan') self.pan(dx, dy);
+    else if (mode === 'pinch' && pointers.size >= 2) {
+      const arr = Array.from(pointers.values());
+      const d = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y);
+      if (lastPinch) self.dolly(lastPinch / d);
+      lastPinch = d;
+    }
+  }
+  function onUp(e) {
+    pointers.delete(e.pointerId);
+    lastPinch = 0;
+    if (pointers.size === 0) mode = null;
+  }
+  dom.addEventListener('pointerdown', onDown);
+  dom.addEventListener('pointermove', onMove);
+  dom.addEventListener('pointerup', onUp);
+  dom.addEventListener('pointercancel', onUp);
+  dom.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  dom.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    if (!self.enabled) return;
+    self.dolly(e.deltaY > 0 ? 1.12 : 0.9);
+  }, { passive: false });
+}
+Orbit.prototype.rotate = function (dx, dy) {
+  this.theta -= dx * 0.005;
+  this.phi = clamp(this.phi - dy * 0.005, 0.06, 1.53);
+};
+Orbit.prototype.dolly = function (f) {
+  this.radius = clamp(this.radius * f, this.minR, this.maxR);
+};
+Orbit.prototype.pan = function (dx, dy) {
+  const s = this.radius * 0.0011;
+  const right = new THREE.Vector3().setFromMatrixColumn(this.cam.matrix, 0);
+  right.y = 0; right.normalize();
+  const fwd = new THREE.Vector3().setFromMatrixColumn(this.cam.matrix, 2);
+  fwd.y = 0; fwd.normalize();
+  this.target.addScaledVector(right, -dx * s);
+  this.target.addScaledVector(fwd, dy * s);
+  this.target.x = clamp(this.target.x, -95, 95);
+  this.target.z = clamp(this.target.z, -85, 85);
+  this.target.y = clamp(this.target.y, 8, 45);
+};
+Orbit.prototype.update = function () {
+  const sp = Math.sin(this.phi);
+  this.cam.position.set(
+    this.target.x + this.radius * sp * Math.sin(this.theta),
+    this.target.y + this.radius * Math.cos(this.phi),
+    this.target.z + this.radius * sp * Math.cos(this.theta)
+  );
+  this.cam.lookAt(this.target);
+};
+Orbit.prototype.sync = function () {
+  const off = new THREE.Vector3().subVectors(this.cam.position, this.target);
+  this.radius = clamp(off.length(), this.minR, this.maxR);
+  this.phi = clamp(Math.acos(clamp(off.y / this.radius, -1, 1)), 0.06, 1.53);
+  this.theta = Math.atan2(off.x, off.z);
+};
+
+const controls = new Orbit(camera, renderer.domElement, new THREE.Vector3(0, 15, 0));
+
+/* ================= día / noche ================= */
+const MOOD = {
+  day: {
+    top: new THREE.Color(0x4a8ec9), bot: new THREE.Color(0xf0d9ad), fog: new THREE.Color(0xdfd1b2),
+    sun: new THREE.Color(0xffe2b0), sunI: 1.7, sunPos: new THREE.Vector3(-110, 150, 70),
+    hemiSky: new THREE.Color(0xcfe4f2), hemiGnd: new THREE.Color(0x9a8563), hemiI: 0.55,
+    amb: 0.25, exp: 1.25, stars: 0, route: 0.7, beam: 0.32
+  },
+  night: {
+    top: new THREE.Color(0x0a1424), bot: new THREE.Color(0x24344a), fog: new THREE.Color(0x101a28),
+    sun: new THREE.Color(0x9db8e8), sunI: 0.3, sunPos: new THREE.Vector3(70, 90, -50),
+    hemiSky: new THREE.Color(0x2c3d5c), hemiGnd: new THREE.Color(0x14181f), hemiI: 0.5,
+    amb: 0.16, exp: 1.05, stars: 0.9, route: 1.8, beam: 0.55
+  }
+};
+let moodT = 1, moodTarget = 1;
+
+function applyMood() {
+  const a = MOOD.night, b = MOOD.day, t = moodT;
+  skyU.top.value.copy(a.top).lerp(b.top, t);
+  skyU.bot.value.copy(a.bot).lerp(b.bot, t);
+  scene.fog.color.copy(a.fog).lerp(b.fog, t);
+  sun.color.copy(a.sun).lerp(b.sun, t);
+  sun.intensity = a.sunI + (b.sunI - a.sunI) * t;
+  sun.position.lerpVectors(a.sunPos, b.sunPos, t);
+  hemi.color.copy(a.hemiSky).lerp(b.hemiSky, t);
+  hemi.groundColor.copy(a.hemiGnd).lerp(b.hemiGnd, t);
+  hemi.intensity = a.hemiI + (b.hemiI - a.hemiI) * t;
+  amb.intensity = a.amb + (b.amb - a.amb) * t;
+  renderer.toneMappingExposure = a.exp + (b.exp - a.exp) * t;
+  stars.material.opacity = a.stars + (b.stars - a.stars) * t;
+  routeMat.emissiveIntensity = a.route + (b.route - a.route) * t;
+  beamMat.opacity = a.beam + (b.beam - a.beam) * t;
+}
+applyMood();
+
+/* ================= interfaz y tour ================= */
+const stopsEl = document.getElementById('stops');
+const card = document.getElementById('card');
+const cardStep = document.getElementById('cardStep');
+const cardTitle = document.getElementById('cardTitle');
+const cardSub = document.getElementById('cardSub');
+const cardDesc = document.getElementById('cardDesc');
+const btnTour = document.getElementById('btnTour');
+const btnNight = document.getElementById('btnNight');
+const btnReset = document.getElementById('btnReset');
+
+POIS.forEach(function (p, i) {
+  const li = document.createElement('li');
+  li.innerHTML = '<span class="num">' + (i + 1) + '</span><span>' + p.n + '</span>';
+  li.addEventListener('click', function () { manualGo(i); });
+  stopsEl.appendChild(li);
+});
+
+function setActive(i) {
+  Array.prototype.forEach.call(stopsEl.children, function (li, j) {
+    li.classList.toggle('active', j === i);
+  });
+}
+function showCard(i) {
+  const p = POIS[i];
+  cardStep.textContent = 'Parada ' + (i + 1) + ' de ' + POIS.length;
+  cardTitle.textContent = p.n;
+  cardSub.textContent = p.s;
+  cardDesc.textContent = p.d;
+  card.classList.add('show');
+}
+function hideCard() { card.classList.remove('show'); }
+
+let flight = null;
+const easeInOut = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+
+function flyTo(poi, dur, done) {
+  flight = {
+    p0: camera.position.clone(),
+    p1: new THREE.Vector3(poi.cam[0], poi.cam[1], poi.cam[2]),
+    t0: controls.target.clone(),
+    t1: new THREE.Vector3(poi.look[0], poi.look[1], poi.look[2]),
+    time: 0, dur: dur || 3.2, done: done
+  };
+  controls.enabled = false;
+}
+
+const tour = { on: false, i: 0, phase: 'idle', wait: 0 };
+
+function goTo(i) {
+  tour.i = i;
+  setActive(i);
+  hideCard();
+  tour.phase = 'fly';
+  flyTo(POIS[i], 3.2, function () {
+    showCard(i);
+    if (tour.on) { tour.phase = 'wait'; tour.wait = 4.8; }
+    else { tour.phase = 'idle'; }
+  });
+}
+function manualGo(i) {
+  tour.on = false;
+  updateTourBtn();
+  goTo(i);
+}
+function startTour() {
+  tour.on = true;
+  updateTourBtn();
+  goTo(0);
+}
+function stopTour() {
+  tour.on = false;
+  tour.phase = 'idle';
+  updateTourBtn();
+}
+function updateTourBtn() {
+  btnTour.textContent = tour.on ? '⏸ Pausar' : '▶ Tour automático';
+}
+
+btnTour.addEventListener('click', function () {
+  if (tour.on) { stopTour(); return; }
+  tour.on = true;
+  updateTourBtn();
+  if (tour.phase === 'wait') { tour.wait = Math.min(tour.wait, 1.2); }
+  else { goTo(tour.i); }
+});
+btnNight.addEventListener('click', function () {
+  moodTarget = moodTarget === 1 ? 0 : 1;
+  btnNight.textContent = moodTarget === 1 ? '☾ Noche' : '☀ Día';
+});
+btnReset.addEventListener('click', function () {
+  stopTour();
+  hideCard();
+  setActive(-1);
+  flyTo({ cam: [85, 70, 95], look: [0, 15, 0] }, 2.4, function () {
+    tour.phase = 'idle';
+    tour.i = 0;
+  });
+});
+document.getElementById('btnNext').addEventListener('click', function () {
+  manualGo((tour.i + 1) % POIS.length);
+});
+document.getElementById('btnPrev').addEventListener('click', function () {
+  manualGo((tour.i - 1 + POIS.length) % POIS.length);
+});
+
+let started = false;
+document.getElementById('btnStart').addEventListener('click', function () {
+  document.getElementById('intro').classList.add('hide');
+  started = true;
+  startTour();
+});
+
+window.addEventListener('keydown', function (e) {
+  if (!started) return;
+  if (e.code === 'Space') { e.preventDefault(); btnTour.click(); }
+  else if (e.key === 'ArrowRight') { manualGo((tour.i + 1) % POIS.length); }
+  else if (e.key === 'ArrowLeft') { manualGo((tour.i - 1 + POIS.length) % POIS.length); }
+});
+
+window.addEventListener('resize', function () {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+/* ================= bucle de animación ================= */
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+
+  /* transición día/noche */
+  moodT += (moodTarget - moodT) * Math.min(1, dt * 2.2);
+  applyMood();
+
+  /* vuelo de cámara entre paradas */
+  if (flight) {
+    flight.time += dt;
+    const k = Math.min(flight.time / flight.dur, 1);
+    const e = easeInOut(k);
+    camera.position.lerpVectors(flight.p0, flight.p1, e);
+    camera.position.y += Math.sin(Math.PI * e) * Math.min(28, flight.p0.distanceTo(flight.p1) * 0.18);
+    controls.target.lerpVectors(flight.t0, flight.t1, e);
+    camera.lookAt(controls.target);
+    if (k >= 1) {
+      controls.sync();
+      controls.enabled = true;
+      const cb = flight.done;
+      flight = null;
+      if (cb) cb();
+    }
+  } else {
+    if (!started) controls.theta -= dt * 0.05;   // giro suave en la portada
+    controls.update();
+  }
+
+  /* avance automático del tour */
+  if (tour.on && !flight && tour.phase === 'wait') {
+    tour.wait -= dt;
+    if (tour.wait <= 0) {
+      if (tour.i < POIS.length - 1) { goTo(tour.i + 1); }
+      else { tour.on = false; tour.phase = 'idle'; updateTourBtn(); }
+    }
+  }
+
+  /* orbe que recorre la ruta */
+  const u = (t * 0.016) % 1;
+  orb.position.copy(curve.getPoint(u));
+  orbLight.position.copy(orb.position);
+  orbLight.intensity = (1 - moodT) * 1.4;
+
+  stars.rotation.y = t * 0.004;
+  renderer.render(scene, camera);
+}
+animate();
+
+})();
+</script>
+</body>
+</html>
