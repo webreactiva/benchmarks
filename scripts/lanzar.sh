@@ -73,6 +73,11 @@ s=b-$cod-$(echo "$slug" | { md5sum 2>/dev/null || md5; } | cut -c1-6)
 tmux kill-session -t "=$s" 2>/dev/null || true
 # HOME propio: si no, OpenCode carga las skills de ~/.claude/skills y ~/.agents (pasó en la primera tanda)
 casa=$OPENCODE_AISLADO/home; mkdir -p "$casa"
+# OpenCode 2.x enseña su diálogo de novedades («highlights») la segunda vez que arranca con una configuración, encima de
+# la caja de entrada: el prompt se escribía en el diálogo y se perdía (GLM-5.4 y Ergo en TCI, 6 dic. 2026). Se marcan
+# como vistas las novedades de la versión instalada.
+mkdir -p "$OPENCODE_AISLADO/state/opencode/latest/tui"
+printf '{"seen":"%s"}' "$(opencode --version 2>/dev/null | tail -1 | sed 's/.* v\{0,1\}//; s/^v//')" > "$OPENCODE_AISLADO/state/opencode/latest/tui/highlights.json"
 # Encerrado (scripts/encierro.sh): no ve el repo, ni /tmp, ni el resto de /root; el lanzador va en su configuración
 cp "$H/opencode-aislado.sh" "$OPENCODE_AISLADO/"
 tmux new-session -d -s "$s" -x 120 -y 36 -c "$ws" -e "OPENCODE_AISLADO=$OPENCODE_AISLADO" -e "OLLAMA_CLOUD_API_KEY=${OLLAMA_CLOUD_API_KEY:-}" -e "OPEN_ROUTER_API_KEY=${OPEN_ROUTER_API_KEY:-}" -e "OPENCODE_EXPERIMENTAL_OUTPUT_TOKEN_MAX=$salida_max" "$B/scripts/encierro.sh $ws $OPENCODE_AISLADO env HOME=$casa OPENCODE_EXPERIMENTAL_OUTPUT_TOKEN_MAX=$salida_max $OPENCODE_AISLADO/opencode-aislado.sh"

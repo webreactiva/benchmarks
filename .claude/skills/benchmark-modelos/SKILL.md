@@ -95,6 +95,8 @@ SALIDA_MAX=65536 PROVEEDOR_OR=google-ai-studio scripts/benchmark.sh google/gemin
 
 **Subagentes en segundo plano: espera.** Si el modelo cierra su turno esperando a sus subagentes, los dos lanzadores esperan mientras la pantalla los muestre (Claude Code: «Waiting for N background agents»; OpenCode: «↓ N subagents» en la barra de estado). Antes se cerraba la sesión sin resultado (Haiku en SEC, Inkling-2-small en TCI, en `_descartados`).
 
+**Diálogo de novedades de OpenCode.** La segunda vez que OpenCode 2.x arranca con una configuración enseña sus novedades («highlights», botón «ok») encima de la caja de entrada y el prompt se pierde: 0 peticiones y la portada vacía en `pantalla.txt`. `lanzar.sh` escribe `state/opencode/latest/tui/highlights.json` con la versión instalada antes de abrirlo. Si actualizas OpenCode y vuelve a pasar, mira ahí.
+
 **Prompt sin enviar.** A veces el Enter llega antes de que OpenCode acepte la entrada: el prompt se queda escrito en la caja, con la portada en pantalla, y la prueba sale con 0 peticiones (MiniMax-m3.1-flash y Mistral-large-4 en SEC). `lanzar.sh` vuelve a pulsar Enter si la portada sigue ahí. Si ves 0 peticiones y `sesion` vacía, es esto: a `_descartados` y se repite.
 
 **Ollama Cloud y su límite de uso.** Uno detrás de otro, nunca a la vez. TCI antes que SEC: TCI gasta 1-2 M de tokens por modelo y un SEC puede pasar de 5 M. **Kimi-K3.1-pro, siempre el último**: es el que más gasta y su cuenta es cara. `benchmark.sh` se para al primer «usage limit» (sale con 3); lo cortado va a `_descartados/<modelo>-<CÓDIGO>-limite-ollama` y se repite en la siguiente ventana de cupo. Antes de lanzar, comprueba que hay cupo con una petición pequeña a `https://ollama.com/v1/chat/completions`.
