@@ -1,0 +1,36 @@
+   Carrito de compra escalable   +
+     test/              25 tests con node:test (npm test)
+     examples/demo.js   Recibo completo con dos sesiones (npm run demo)
+     README.md          Documentación en español
+
+     Por qué es escalable
+
+     - Estrategias inyectables: el pipeline subtotal → descuento → envío → impuestos → total permite sustituir
+       cualquier regla (IVA por país, envío por peso, descuentos por segmento) sin tocar el núcleo.
+     - Importes en céntimos enteros para evitar errores de coma flotante, con redondeo determinista.
+     - Variantes (options como talla/color) que generan líneas independientes y se acumulan correctamente.
+     - Stock, cupones y persistencia como servicios opcionales inyectables; el estado es JSON versionado (toJSON /
+       fromJSON) con restauración tolerante a datos corruptos.
+     - Eventos (item:added, coupon:applied, persistence:error...) para conectar UI, analítica u otros módulos sin
+       acoplamiento.
+
+     Ejemplo de uso mínimo:
+
+     const cart = new Cart({
+       pricing: new PricingEngine({ tax: percentageTax(21), shipping: freeShippingOver(5000, 590) }),
+       couponBook,
+       storage: new InMemoryStorageAdapter(),
+     });
+     cart.add(createProduct({ id: 'camiseta', name: 'Camiseta', priceCents: 1999 }), 2, { talla: 'M' });
+     cart.applyCoupon('verano10');
+     formatCents(cart.getTotals().totalCents);
+
+     Build · glm-5.4 · 6m 6s · 118.9 tok/s · 1.5s ttft
+
+  ┃
+  ┃
+  ┃
+  ┃  Build · glm-5.4 Ollama Cloud
+  ╹▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+  /var/tmp/bench/ws-9yqcsX2U                                                               45.0K (4%)  ctrl+p commands
+

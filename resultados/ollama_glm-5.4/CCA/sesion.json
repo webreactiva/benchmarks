@@ -1,0 +1,1643 @@
+{
+  "info": {
+    "id": "ses_db24b46edffeP5vJovnmlRVvPT",
+    "projectID": "a1f9fec95d42634a9bdbb697fcc911bc6b76a702",
+    "agent": "build",
+    "model": {
+      "id": "glm-5.4",
+      "providerID": "ol",
+      "variant": "default"
+    },
+    "cost": 0,
+    "tokens": {
+      "input": 80086,
+      "output": 35787,
+      "reasoning": 0,
+      "cache": {
+        "read": 571008,
+        "write": 0
+      }
+    },
+    "outcome": "succeeded",
+    "time": {
+      "created": 1796600019234,
+      "updated": 1796600385876,
+      "busy": 1796600019359,
+      "idle": 1796600385879,
+      "viewed": 1796600385879
+    },
+    "title": "Carrito de compra escalable",
+    "location": {
+      "directory": "/var/tmp/bench/ws-9yqcsX2U"
+    }
+  },
+  "messages": [
+    {
+      "id": "msg_24db4b91900145lqtKxZoIcgtK",
+      "time": {
+        "created": 1796600019381
+      },
+      "text": "Implementa un carrito de la compra escalable Guarda lo que generes en la carpeta actual.",
+      "files": [],
+      "agents": [],
+      "type": "user"
+    },
+    {
+      "id": "msg_24db4b9d7001A3gAnIxMy56gEt",
+      "time": {
+        "created": 1796600019425,
+        "firstToken": 1796600020931,
+        "streamed": 1796600140580,
+        "completed": 1796600140688
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "glm-5.4",
+        "providerID": "ol",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "The user wants me to implement a scalable shopping cart, saving the generated files in the current working directory. The request is in Spanish, so I'll respond in Spanish. \"Escalable\" (scalable) suggests a design that's easy to extend — a modular architecture with well-separated concerns.\n\nLet me design a shopping cart in TypeScript/JavaScript. Since there's no existing project structure, I'll build a clean, framework-agnostic core domain layer:\n\n- `Product` / `CartItem` models with types\n- A `Cart` class implementing the core logic: add, remove, update quantity, clear, totals\n- Support for quantity rules, per-item pricing\n- Pluggable pricing rules: discounts, coupons (percentage/fixed), tax strategies, shipping strategies — this makes it \"scalable\" (extensible)\n- Persistence abstraction (storage interface: in-memory, localStorage adapter) so the cart can survive reloads or be swapped to another backend\n- Event system so UI layers or analytics can subscribe to changes\n- Tests to verify behavior\n\nI should check what's in the working directory first to see if there's an existing project. Let me look at the directory. Then decide: maybe a simple package.json with TypeScript, or plain ES modules JavaScript so it runs without a build step? TypeScript adds type safety which is good for scalability. I could write TypeScript and compile, or write modern JS with JSDoc. To keep it runnable and verifiable with tests, I'll use TypeScript with a minimal setup, or plain Node ESM with a test file using node:test.\n\nLet me plan the structure:\n\n```\ncart/\n  package.json\n  tsconfig.json (maybe skip, use plain JS?)\n  src/\n    models.js (Product, CartItem)\n    Cart.js (core cart)\n    pricing/\n      PricingEngine.js\n      strategies: tax, discount, shipping\n    persistence/\n      Storage.js (interface), MemoryStorage, LocalStorage\n    events/EventEmitter\n  tests/\n    cart.test.js\n```\n\nActually, to keep it simpler and runnable without a build step, plain ES modules JavaScript (Node >= 18) with node:test for tests is a solid choice. But TypeScript is often considered more \"scalable\". The user said \"Implementa un carrito de la compra escalable\" — a scalable shopping cart implementation. I think plain modern JS with JSDoc types keeps it dependency-free and runnable, and scalability comes from the architecture. Alternatively TypeScript with `tsc`. Node 22+ can run TypeScript directly with type stripping. But safest is JS.\n\nI'll go with JavaScript ES modules + node:test, no external dependencies, clean architecture. Include a small demo/example usage and README.\n\nKey features:\n1. Products with id, name, price, maybe weight/category.\n2. Cart operations: addItem (product, qty), removeItem, updateQuantity, clear, getItems, totals.\n3. Business rules:\n   - Stock validation optional via a stock provider hook.\n   - Pricing pipeline: subtotal → discounts (coupon strategies) → shipping strategy → tax strategy. Strategy pattern = scalable.\n4. Events: cart:added, cart:removed, cart:updated, cart:cleared — subscribers (e.g., analytics) can be added without modifying core.\n5. Persistence: StorageAdapter interface with InMemoryStorage + LocalStorageAdapter (browser) + maybe a file-based adapter? Keep in-memory + localStorage; note others can implement the interface.\n6. Validation errors: custom errors.\n7. Totals calculation with money handling (use cents as integers to avoid floating point issues!). That's a nice touch: store prices in cents (integer). Money in integer cents avoids floating point errors. I'll document that.\n8. Tests covering core flows.\n\nLet me write the code carefully.\n\nStructure:\n\n```\n/var/tmp/bench/ws-9yqcsX2U/\n  README.md\n  package.json\n  src/\n    Cart.js\n    models/Product.js? \n```\n\nMaybe simpler: keep files focused:\n\n- `src/models.js` — factory functions & validation for Product and CartItem (immutable plain objects).\n- `src/errors.js` — CartError, ValidationError, StockError, CouponError.\n- `src/pricing/strategies.js` — discount strategies (percentage, fixed amount, threshold?), tax strategies (percentage with exemptions?), shipping strategies (flat, free-over-threshold, per-item weight-based).\n- `src/pricing/PricingEngine.js` — pipeline that applies strategies in order and returns breakdown.\n- `src/storage.js` — StorageAdapter interface docs + InMemoryStorageAdapter + LocalStorageAdapter (guarded for browser env).\n- `src/Cart.js` — the main class tying it together: holds items keyed by product id, validates via optional stock service, emits events, persists via adapter (with debounced/async?), computes totals through pricing engine.\n- `src/index.js` — public API exports.\n- `test/cart.test.js` — node:test tests.\n- `examples/demo.js` — runnable demo.\n\nMoney: store `priceCents` integer. Cart line: unitPriceCents, quantity, lineSubtotalCents. Totals: subtotalCents, discountCents, shippingCents, taxCents, totalCents. Nice and precise.\n\nCart features:\n- add(product, qty = 1, options?) — merges quantities for same product id; validates qty positive integer; optional stock check via `stockService` function/interface; allows price override? Maybe not needed. Keep price from product.\n- updateQuantity(productId, qty) — qty 0 removes item.\n- removeItem(productId)\n- clear()\n- setCoupon(code) / applyDiscount? The coupon strategies: PercentageCoupon(code, percent), FixedCoupon(code, amountCents). Coupon registry: Map code → strategy factory. Cart.applyCoupon(code) → engine uses it. Remove coupon.\n- getPricingBreakdown() → detailed object.\n- Events via tiny EventEmitter implementation.\n- Persistence: `persist()` after each mutation — serialize items + coupon; `Cart.restore(storage)` or constructor option `storage` + `hydrate()` method. Make storage adapters sync-capable or async? Keep async-friendly: StorageAdapter methods return promises or values. Simplicity: adapters with async methods; Cart mutation methods synchronous for state, then schedule persistence. Simpler: persistence handled by explicit `save()` and `Cart.load()` static. But nicer DX: auto-persist. Let me do auto-persist async (fire-and-forget with error event) — but tests get awkward. Alternative: `persistOnChange: true` option and `await cart.save()`; also `await Cart.fromStorage(...)`. Hmm.\n\nSimplest robust design: \n- `const cart = new Cart({ storage })` — on construction, if storage provided, cart loads (synchronously? adapters can be sync).\n- Make StorageAdapter contract: `getItem(key)` / `setItem(key, value)` / `removeItem(key)` — sync in-memory and localStorage are both sync. Async adapters (e.g., server-side DB) could be added later; to support both, Cart calls them and if a Promise is returned, it awaits before resolving? Mutations are sync methods; they can call `this.#scheduleSave()` which calls adapter and handles promise errors via event. For tests, provide a `flush()`/`save()` returning promise. I'll make save return promise, and mutations call `#scheduleSave` internally with error handling emitting 'error' event. Provide `cart.saveNow()` (or just rely on it being called automatically and expose `cart.whenSaved()`?). \n\nLet me simplify: adapters implement `load()` and `save(state)` optionally returning promises. Cart calls them on mutation. If promise, errors emitted as 'persistence:error'. Tests can `await cart.flush()`. I'll implement an internal promise chain for ordering, and `flush()` awaits pending saves. That's clean and testable.\n\nAlso make Cart state serializable: `toJSON()` returning versioned state {version:1, items, couponCode}. `static fromJSON(state, options)`.\n\nStock service: option `stockService: { getAvailableQuantity(productId), reserve? }` — check on add/update. Default: no-op (unlimited). Keep interface: `async?` Hmm, sync interface simpler: `getAvailableQuantity(productId) → number|null` (null = unknown/unlimited). Tests use a fake.\n\nEvents: emitter with on/off/once/emit. Events: 'item:added', 'item:updated', 'item:removed', 'cart:cleared', 'coupon:applied', 'coupon:removed', 'cart:restored', 'error'.\n\nPricingEngine pipeline order: \n1. Compute subtotal from items (sum of unitPriceCents * qty).\n2. Apply discount strategy (coupon) → discountCents (never below 0 subtotal, capped).\n3. Shipping strategy computes shippingCents based on (subtotal after discount? usually shipping on subtotal; thresholds often based on post-discount). Pass context {subtotalCents, discountedSubtotalCents, items, totalWeight?}. \n4. Tax strategy computes tax on (subtotal - discount + shipping?) depending on jurisdiction — strategy decides based on context.\n5. total = subtotal - discount + shipping + tax.\n\nRounding: percentages → Math.round? For tax, round half up. Use a helper `applyPercent(cents, percent)` → Math.round(cents * percent / 100)? For money, round half up: Math.floor((cents * pct + 50) / 100)? Eh, Math.round is half-up for positives, fine.\n\nStrategies as plain functions or classes? Functions with factories:\n\n```js\nexport const percentageDiscount = (percent) => (ctx) => ({ discountCents: Math.round(ctx.subtotalCents * percent / 100) });\n```\n\nHmm, but coupons need codes. Registry: `CouponBook` — Map of code → {description, strategy}. Cart holds couponBook option? Simpler: `Cart.applyCoupon(code)` looks up `couponBook.get(code)`. The pricing engine receives `discountStrategy` resolved from current coupon. Engine options: `taxStrategy`, `shippingStrategy`, `discountStrategy` (nullable).\n\nDefault strategies: no discount, no tax (0), shipping 0. Good defaults = zero-config.\n\nAlso `setItemNotes`? Not needed. Extra: `metadata` on items (e.g., variant/color). Products can have `variants`? Maybe support `productId` uniqueness with options — that's real-cart complexity. Keep product-level only, but allow `options` object on add → stored in item, and line identity = productId + options hash? That complicates merging. I'll keep identity as productId only and allow an optional `options` label... Actually let me include variant support minimally: `lineKey` = productId when no options; if options provided, key = `${productId}` + stable-serialized options. That makes it more realistic and scalable. Merging same product+options. Tests cover it. Serialization stable: sort keys. I'll implement carefully but simply.\n\nHmm, keep scope controlled but complete. Files:\n\n1. `src/errors.js` — CartError base + specific errors.\n2. `src/money.js` — helpers: `toCents(amount)`, `formatCents(cents, currency, locale)` maybe. Nice utility.\n3. `src/emitter.js` — tiny EventEmitter.\n4. `src/models.js` — createProduct, createCartItem? CartItem creation internal. Product validation.\n5. `src/coupons.js` — coupon book + factories (percentage, fixed, tiered?).\n6. `src/pricing.js` — PricingEngine + strategy factories (tax, shipping).\n7. `src/storage.js` — InMemoryAdapter, LocalStorageAdapter (guarded), FileStorageAdapter? skip files. Maybe `JsonFileStorageAdapter` using fs for node demo? Could be nice but sync fs in node: fine with fs.readFileSync/writeFileSync. But async adapter demonstrates the pipeline... I'll include InMemory + LocalStorage only; README explains implementing custom adapters. Hmm, a Node-friendly async adapter example is good for \"scalable\". I'll add a simple `AsyncMemoryAdapter`? Meh. Keep two, clean.\n8. `src/Cart.js` — main class.\n9. `src/index.js` — exports.\n10. `test/cart.test.js` — comprehensive tests with node:test.\n11. `examples/demo.js` — demo script.\n12. `README.md` — docs in Spanish (user speaks Spanish).\n13. `package.json` — type: module, scripts: test, demo. No deps.\n\nThe user asked in Spanish; README and comments in Spanish. Code identifiers in English (standard). I'll write README in Spanish.\n\nLet me now write the actual code carefully.\n\n---\n\n**emitter.js**\n\n```js\nexport class Emitter {\n  #handlers = new Map();\n\n  on(event, handler) {\n    if (typeof handler !== 'function') throw new TypeError('handler debe ser una función');\n    if (!this.#handlers.has(event)) this.#handlers.set(event, new Set());\n    this.#handlers.get(event).add(handler);\n    return () => this.off(event, handler);\n  }\n\n  once(event, handler) {\n    const off = this.on(event, (...args) => { off(); handler(...args); });\n    return off;\n  }\n\n  off(event, handler) {\n    this.#handlers.get(event)?.delete(handler);\n  }\n\n  emit(event, payload) {\n    for (const handler of this.#handlers.get(event) ?? []) {\n      try { handler(payload); } catch (err) { /* emitir error en otro canal? */ }\n    }\n  }\n}\n```\n\nError isolation: handler errors shouldn't break cart ops. I'll re-emit on 'error'? Careful with recursion. I'll just call a safe handler wrapper that emits 'listener:error' event with {event, error}. Keep simple.\n\nActually for the cart, `emit` used internally. Let me keep Emitter minimal and in Cart wrap emits. Fine.\n\n**money.js**\n\n```js\nexport function toCents(amount) // \"19.99\" | number → 1999, validates\nexport function formatCents(cents, { currency = 'EUR', locale = 'es-ES' } = {})\n```\n\ntoCents: handle numbers with decimals via string conversion to avoid float issues: `Number((Math.round(amount * 100)).toFixed(0))`? For 19.99*100=1998.999... Math.round → 1999. Fine. Negative allowed? Products can't have negative price; but keep generic. I'll implement robust string parsing: if string like \"19.99\", split. Simpler: \n\n```js\nexport function toCents(amount) {\n  if (typeof amount === 'number' && Number.isInteger(amount)) ... ambiguous — is 19 int cents or euros? Don't support ambiguous: accept number (units) or string \"12.34\".\n}\n```\n\nI'll define: numbers/strings interpreted in currency units, converted with rounding. `toCents(19.99)` → 1999 via `Math.round(amount * 100)`. Edge: 1.005 * 100 = 100.49999 → 100, off by one from ideal 101. Acceptable; document that prices should be given in cents integers for products to avoid ambiguity. Product price in cents directly (`priceCents`). toCents is convenience for demos/tests.\n\nformatCents: `new Intl.NumberFormat(locale, { style: 'currency', currency }).format(cents / 100)`.\n\n**models.js**\n\n```js\nexport function createProduct({ id, name, priceCents, ...rest })\n```\nValidates: id string non-empty, name string non-empty, priceCents integer >= 0. Extra fields allowed (metadata) shallow-copied. Freeze object? Freeze returned product. Return.\n\nActually keep product creation user-side; Cart validates minimal contract. I'll still provide createProduct for convenience.\n\n**coupons.js**\n\n```js\nexport class CouponBook {\n  #coupons = new Map();\n  register(code, { description, discount: strategy })\n  get(code) → entry | undefined\n}\n```\n\nStrategy factories (in pricing.js or coupons.js — discount belongs to pricing):\n\n```js\nexport function percentageDiscount(percent) {\n  const pct = Number(percent);\n  if (!(pct >= 0 && pct <= 100)) throw ...\n  return (ctx) => Math.round(ctx.subtotalCents * pct / 100);\n}\nexport function fixedDiscount(amountCents) → () => min(amount, subtotal)\n```\n\nDiscount strategies receive context, return cents. Both need clamping — engine clamps discount to [0, subtotal].\n\n**pricing.js**\n\n```js\nexport function createPricingEngine({ tax = nullTax, shipping = nullShipping, discount = nullDiscount } = {})\n```\n\nStrategies signature: `(ctx) => number` returning cents. ctx: { items (readonly array of line objects with product + qty + lineTotalCents), subtotalCents, discountCents?... } Tax ctx includes shippingCents. Shipping ctx includes discountCents. Order: discount → shipping(discountedSubtotal) → tax(subtotal - discount + shipping? pass everything, strategy decides).\n\nProvide strategies:\n\n- `noTax` / `percentageTax(ratePercent, { taxable = (ctx) => ctx.subtotalCents - ctx.discountCents })` — hmm overkill. Keep: `percentageTax(ratePercent)` taxable base = subtotal - discount + shipping (common in some places) or without shipping? Varies; make base configurable: `percentageTax(ratePercent, { includeShipping = false } = {})`. Nice and still simple.\n- `freeShipping` / `flatShipping(amountCents)` / `freeShippingOverThreshold(thresholdCents, otherwiseCents)` — based on post-discount subtotal.\n- Shipping strategy receives ctx { subtotalCents, discountCents, shippingBaseCents? } I'll pass `amountCents` computed as subtotal - discount as `netSubtotalCents`.\n\nEngine.compute(cartState):\n\n```js\ncompute({ items, couponDiscountStrategy }) {\n  const subtotalCents = sum(items line totals);\n  let discountCents = clamp(strategy(ctx0), 0, subtotal);\n  const netSubtotal = subtotal - discount;\n  const shippingCents = clamp(shipping({ ...ctx, netSubtotalCents: net }), 0, Infinity);\n  const taxCents = clamp(tax({ ...ctx, shippingCents }), 0, Infinity);\n  const totalCents = net + shipping + tax;\n  return { subtotalCents, discountCents, shippingCents, taxCents, totalCents, lines: [...] };\n}\n```\n\nLines: { productId, name, quantity, unitPriceCents, lineTotalCents, options }.\n\nCoupons: engine needs discount strategy per current coupon. I'll have Cart pass `discountStrategy` (resolved from CouponBook) to compute. Engine just accepts a discount strategy each compute call? Cleaner: `engine.compute(state, { discount })`? Hmm. Alternative: Cart applies coupon book itself and passes strategy into engine.compute. Yes: `compute(state, discountStrategy = null)`.\n\nRounding note: Math.round for percent calcs.\n\n**storage.js**\n\n```js\nexport class InMemoryStorageAdapter {\n  #data = new Map();\n  getItem(key) { return this.#data.get(key) ?? null; }\n  setItem(key, value) { this.#data.set(key, value); }\n  removeItem(key) { this.#data.delete(key); }\n}\nexport class LocalStorageAdapter { // browser\n  constructor(backing = globalThis.localStorage)\n  getItem(key) { return this.backing.getItem(key); }\n  ...\n}\n```\n\nStorage works with strings (like localStorage). Cart serializes JSON itself.\n\nAlso `createStorageAdapter`? No need. Also a `Storage` interface documented via JSDoc typedef.\n\n**Cart.js**\n\nOptions: `{ storage, storageKey = 'cart', couponBook, pricing, stockService, persistence = true? }`.\n\nState: `#items` Map<lineKey, item>; `#couponCode`.\n\nItem shape: { key, productId, name, unitPriceCents, quantity, options }.\n\nlineKey: `options` → stable JSON with sorted keys; else productId.\n\nMethods:\n- `add(product, quantity = 1, options = {})` — validates product (id, name, priceCents int ≥ 0), quantity positive int; merges; stock check; emits 'item:added' or 'item:updated'? Emit 'item:added' always with merged flag? I'll emit 'item:added' for new lines and 'item:updated' when merging. Simpler UX: emit both events appropriately. \n- `updateQuantity(lineKey or productId?, quantity)` — Hmm, public API with line keys vs product ids. Simplest: `updateQuantity(productId, quantity, options?)`? Awkward. Use line key? Users can obtain via items. Let me provide `updateQuantity(lineKey, quantity)` and `removeItem(lineKey)`, plus `remove(productId, options)`. Hmm complexity creeping.\n\nAlternative cleaner API: add returns the line key; items have keys. Methods: `updateQuantity(key, qty)`, `removeItem(key)`. And `remove(product, options)` convenience? Skip convenience; document key-based ops, that's scalable and unambiguous. But typical user expectation: remove by productId. I'll offer both: primary key-based, plus `removeByProductId(productId)`? Hmm. Let me just make the key = productId when no options, and document `items` for lookup. Provide:\n- `add(product, quantity, options)` → returns line item (with key)\n- `updateQuantity(key, quantity)` → 0 removes\n- `removeItem(key)`\n- `clear()`\n- `applyCoupon(code)`, `removeCoupon()`, `couponCode` getter\n- `get items()` → array copy (frozen)\n- `getTotals()` → breakdown via engine\n- `toJSON()`, `static fromJSON(json, options)`\n- `save()`/internal autosave + `flush()`\n- `on/off` delegate to emitter, `events` constants exported.\n\nStock: `stockService.getAvailableQuantity(productId)` → number | null/undefined (unknown = unlimited). Enforced on add/update: total quantity after change ≤ available. Throw OutOfStockError.\n\nWait — options variants might have separate stock; stockService receives productId only (documented that options-level stock can be handled by encoding variant in productId). Fine.\n\nPersistence: after each successful mutation, `#scheduleSave()`. Implementation:\n\n```js\n#saveChain = Promise.resolve();\n#scheduleSave() {\n  if (!this.#storage) return;\n  this.#saveChain = this.#saveChain.then(() => this.#storage.setItem(this.#storageKey, JSON.stringify(this.toJSON())));\n  // catch errors → emit 'persistence:error' but keep chain alive\n}\nflush() { return this.#saveChain; }\n```\n\nErrors: wrap setItem in try/catch inside then-callback → emit error, don't reject chain? If chain rejects, subsequent saves skip. So catch inside: \n\n```js\nthis.#saveChain = this.#saveChain.then(async () => {\n  try { await this.#storage.setItem(...) } catch (error) { this.#emit('persistence:error', { error }); }\n});\n```\n\nGood — chain never rejects.\n\nRestore in constructor: if storage, read key; parse JSON; `#hydrate`. Hydrate validates version. Emit 'cart:restored'. Note: constructor option `hydrate !== false`? Keep auto-hydrate when storage present. `static load(storage, options)`? Constructor handles it. Document.\n\nCart also needs `destroy()`? Not needed.\n\nAlso `has(productId, options)`? skip. `getItem(key)` returns item or undefined. `get quantity` total item count (sum quantities). Nice for badges.\n\nEvents emitted:\n- 'item:added' {item}\n- 'item:updated' {item, previousQuantity}\n- 'item:removed' {item}\n- 'cart:cleared' {items}\n- 'coupon:applied' {code, description}\n- 'coupon:removed' {code}\n- 'persistence:error' {error}\n- 'cart:restored' {items}\n- 'cart:expired'? no.\n\nValidation of product on add: allow objects created externally; validate id/name/priceCents. Also allow price override per call? No.\n\nEdge: add with quantity 0 → throw ValidationError. Negative → error. Non-integer → error.\n\n**CouponBook**: register(code, { description, discount }) where discount is strategy fn. Factories `percentageOff(percent)` and `fixedOff(amountCents)` (in pricing.js, re-exported). Book normalizes code (trim, uppercase?). Store codes case-sensitively? Normalize: uppercase + trim on register and lookup — document.\n\n**index.js** exports everything public.\n\n**tests** using node:test + assert. Cover:\n- add merges quantities, computes subtotal correctly.\n- quantity validation errors.\n- options create separate lines.\n- update to 0 removes; remove works.\n- totals with coupon (percentage + fixed, clamp not below zero).\n- tax & shipping strategies.\n- stock service blocks.\n- events fired.\n- persistence: in-memory adapter, new Cart with same storage restores state; flush; save errors emitted not thrown.\n- toJSON/fromJSON roundtrip.\n- line keys stable for same options regardless of key order.\n\n**demo.js**: small script building products, cart with coupon, printing receipt with formatCents.\n\n**package.json**:\n\n```json\n{\n  \"name\": \"carrito-compra\",\n  \"version\": \"1.0.0\",\n  \"type\": \"module\",\n  \"description\": \"Carrito de compra escalable...\",\n  \"scripts\": { \"test\": \"node --test\", \"demo\": \"node examples/demo.js\" },\n  \"engines\": { \"node\": \">=18\" }\n}\n```\n\nNode 18 has node:test stable-ish (18.13+). Fine, environment likely newer. Let me check node version in env. I'll check the directory contents first and node availability.\n\nWait: workspace dir is /var/tmp/bench/ws-9yqcsX2U — \"Guarda lo que generes en la carpeta actual\" = save in current folder. Should I create a subfolder or put directly in cwd? \"en la carpeta actual\" — directly in the current folder. I'll create files at the root of cwd: package.json, src/, test/, examples/, README.md. Good.\n\nAlso .gitignore for node_modules? No deps, but harmless; maybe skip. Fine to include tiny .gitignore (node_modules, coverage). Eh, no git repo; skip .gitignore? I'll skip to reduce noise. Actually including it is standard practice; small. I'll include.\n\nLet me now write all files. I need to be careful with correctness since I'll run tests.\n\nLet me write Cart.js fully:\n\n```js\nimport { Emitter } from './emitter.js';\nimport { PricingEngine, noDiscount } from './pricing.js';\nimport { InMemoryStorageAdapter } from './storage.js';\nimport { createProduct } from './models.js'; // maybe not needed\nimport { ValidationError, OutOfStockError, CouponError, PersistenceError } from './errors.js';\n\nconst CART_STATE_VERSION = 1;\n\nexport const CartEvents = Object.freeze({\n  ITEM_ADDED: 'item:added',\n  ITEM_UPDATED: 'item:updated',\n  ITEM_REMOVED: 'item:removed',\n  CLEARED: 'cart:cleared',\n  COUPON_APPLIED: 'coupon:applied',\n  COUPON_REMOVED: 'coupon:removed',\n  RESTORED: 'cart:restored',\n  PERSISTENCE_ERROR: 'persistence:error',\n});\n```\n\nWait, default pricing engine: `new PricingEngine()` defaults to zero tax/shipping/discount — good.\n\nConstructor:\n\n```js\nconstructor(options = {}) {\n  const {\n    pricing = new PricingEngine(),\n    storage = null,\n    storageKey = 'cart',\n    couponBook = null,\n    stockService = null,\n    autoSave = true,\n  } = options;\n\n  this.#pricing = pricing;\n  this.#storage = storage ?? null;\n  this.#storageKey = storageKey;\n  this.#couponBook = couponBook;\n  this.#stockService = stockService;\n  this.#autoSave = autoSave && storage !== null;\n  ...\n  if (this.#storage) this.#restore();\n}\n```\n\nHmm autoSave default true; if storage provided, autosave. restore reads.\n\n`#restore()`:\n\n```js\n#restore() {\n  let raw;\n  try { raw = this.#storage.getItem(this.#storageKey); } catch (error) { emit persistence:error; return; }\n  if (!raw) return;\n  let parsed;\n  try { parsed = JSON.parse(raw); } catch { emit persistence error? malformed state → ignore & remove? }\n  ...\n  hydrate from parsed: items map + coupon.\n}\n```\n\nMalformed JSON: treat as empty (emit 'persistence:error'?). I'd emit persistence:error with error. Then continue empty.\n\nHydrate items: validate shape; skip invalid entries (defensive). coupon: if couponBook has code, keep; else drop coupon silently (or keep but not applicable — engine returns 0 discount if strategy null). I'll keep couponCode only if book resolves it; if book missing entirely (no couponBook), keep code anyway? Without book, discount strategy null → 0 discount but coupon shown applied. Hmm. Simpler: store coupon code; on compute, resolve strategy via book if book exists; if code set but no book → no discount. applyCoupon requires book (throws CouponError if book missing or code unknown). That's clean.\n\n`#resolveDiscount()` returns strategy or null.\n\ncompute totals:\n\n```js\ngetTotals() {\n  return this.#pricing.compute({ items: [...this.#items.values()] }, this.#resolveDiscount());\n}\n```\n\nWait engine signature: compute(state, discountStrategy). I'll design `PricingEngine.compute(items, { discount } = {})`. Items passed as internal item objects (productId, name, quantity, unitPriceCents, options). Engine builds lines.\n\nLine total: unitPriceCents * quantity.\n\nAdd:\n\n```js\nadd(product, quantity = 1, options = {}) {\n  const qty = assertPositiveQuantity(quantity);\n  assertProduct(product);\n  const key = lineKeyFor(product.id, options);\n  const existing = this.#items.get(key);\n  const newQuantity = (existing?.quantity ?? 0) + qty;\n  this.#assertStock(product.id, newQuantity);\n  if (existing) {\n    const updated = { ...existing, quantity: newQuantity };\n    this.#items.set(key, updated);\n    this.#afterMutation(ITEM_UPDATED, { item: updated, previousQuantity: existing.quantity });\n    return updated;\n  }\n  const item = Object.freeze({ key, productId: product.id, name: product.name, unitPriceCents: product.priceCents, quantity: qty, options: Object.freeze({ ...options }) });\n  this.#items.set(key, item);\n  this.#afterMutation(ITEM_ADDED, { item });\n  return item;\n}\n```\n\nNote: if existing and product price changed in catalog, we keep old price (documented behavior; carts typically snapshot price at add time — actually merging keeps existing price; could update to new price? Keep snapshot, document).\n\nupdateQuantity(key, quantity):\n\n```js\nconst item = this.#items.get(key);\nif (!item) throw new CartError(`...`)? \n```\nUse NotFoundError? Add `LineNotFoundError` (subclass CartError). Validate quantity int ≥ 0. If 0 → removeItem path (emit removed). Else stock check, update, emit updated.\n\nremoveItem(key): if missing → throw LineNotFoundError. Delete, emit removed.\n\nclear(): if empty maybe still emit? Emit cleared with previous items array; only if size > 0? Emit always fine but noisy; I'll emit only if there were items or coupon? Clear also clears coupon? `clear()` empties items; keep coupon? Arguably clear = full reset including coupon. I'll clear items only, and `reset()`? No — keep `clear()` clearing items and coupon, emitting 'cart:cleared' with items (and couponCode?). Hmm. Simplicity: clear() removes items + coupon, emits cart:cleared {items, couponCode}. Document.\n\napplyCoupon(code):\n\n```js\nconst normalized = normalizeCode(code);\nif (!this.#couponBook) throw new CouponError('No hay un CouponBook configurado...');\nconst coupon = this.#couponBook.get(normalized);\nif (!coupon) throw new CouponError(`Cupón no válido: ${code}`);\nthis.#couponCode = normalized;\nthis.#afterMutation(COUPON_APPLIED, { code: normalized, coupon });\n```\n\nremoveCoupon(): if none, no-op? Throw? No-op + maybe emit only if existed. I'll no-op when none (idempotent), emit when existed.\n\nafterMutation: emit then scheduleSave.\n\nOrder: emit first, then save — fine.\n\n`#assertStock(productId, desiredQuantity)`:\n\n```js\nif (!this.#stockService) return;\nconst available = this.#stockService.getAvailableQuantity(productId);\nif (available != null && desiredQuantity > available) throw new OutOfStockError(...)\n```\n\navailable could be 0 → any positive qty fails. `typeof available !== 'number'` guard: null/undefined/NaN → treat as unknown? NaN means unknown; document number required. I'll treat non-number as unlimited (defensive).\n\nStock check on updateQuantity too. On restore? No — restored state may predate stock changes; leave.\n\n`toJSON()`:\n\n```js\ntoJSON() {\n  return {\n    version: CART_STATE_VERSION,\n    items: [...this.#items.values()].map(serializeItem),\n    couponCode: this.#couponCode ?? null,\n  };\n}\n```\n\nserializeItem: { key, productId, name, unitPriceCents, quantity, options }.\n\n`static fromJSON(state, options)`: create cart without storage hydration? `new Cart({...options, storage: options.storage})` would hydrate from storage, overriding... Hmm: fromJSON should build cart with given state regardless of storage. Approach: private constructor path — construct with `storage: null`, hydrate from JSON, then attach storage? Attaching private fields from static is fine within class:\n\n```js\nstatic fromJSON(state, options = {}) {\n  const cart = new Cart({ ...options, storage: null, autoSave: false? });\n```\n\nHmm autoSave false then can't re-enable easily. Simpler: constructor takes optional second internal param? Or fromJSON creates cart with storage null and then if options.storage provided... it will just not persist. I'll implement fromJSON(state, options) → `new Cart({ ...options, storage: null })` then `cart.#hydrate(state)` then if storage provided... skip attaching; document that to persist you pass storage in options but fromJSON disables hydration? That's weird.\n\nAlternative: Cart constructor option `initialState` (object) that overrides storage hydration:\n\n```js\nstatic fromJSON(state, options = {}) {\n  return new Cart({ ...options, initialState: state });\n}\n```\n\nConstructor: if initialState provided → hydrate it (ignoring storage read); else if storage → restore. autoSave stays as configured. Clean. \n\n`#hydrate(state)`: validate state.version if present (missing version → assume 1). Validate items array; each item validated via assertProduct-ish checks (key? recompute key to avoid trusting stored key: key = lineKeyFor(productId, options)). Use recompute; skip invalid. couponCode string|null. Emit 'cart:restored' {items} — only when restored from storage? fromJSON also \"restored\"? Emit for both; fine, or only storage. I'll emit RESTORED in both cases (payload {items, source: 'storage'|'state'}).\n\nEmitters: delegate:\n\n```js\non(event, handler) { return this.#emitter.on(event, handler); }\noff(event, handler) { ... }\nonce...\n```\n\nEmitter.emit with error isolation:\n\n```js\nemit(event, payload) {\n  const handlers = this.#handlers.get(event);\n  if (!handlers) return;\n  for (const handler of [...handlers]) {\n    try { handler(payload); } catch (error) {\n      // aislamos errores de listeners para no romper la operación del carrito\n      queueMicrotask(() => { throw error; })? \n```\n\nHmm — swallowing listener errors silently is bad; throwing async crashes process (node unhandled). Options: emit 'listener:error'? For a cart lib, I'll catch and re-emit on a special channel 'listener:error' with {event, error}. But if no listener for that, lost silently. That's acceptable and documented. Let me do that in Cart (not Emitter): Cart.emit wraps handlers? Simpler: Emitter.emit catches and calls optional onError option. Emitter constructor takes onError? Cart uses its emitter and subscribes? I'll keep Emitter dumb-but-safe: emit catches per-handler, and stores errors... no. Decision: Emitter.emit isolates handler errors and reports them via `this.onerror?.(error)` where onerror assignable property; Cart sets `emitter.onerror = (e) => this.#emit('listener:error'?)`. Hmm circular-ish but fine.\n\nActually simplest robust: Emitter.emit isolates handler errors and reports them via `this.onerror?.(error)` where onerror assignable property; Cart sets `emitter.onerror = (e) => this.#emit('listener:error'?)`. Hmm circular-ish but fine.\n\nActually simplest robust: Emitter.emit catches and re-emits on channel 'error' with payload {event, error}:\n\n```js\nemit(event, payload) {\n  ...\n  for (...) { try { handler(payload) } catch (error) { this.#dispatchError(event, error); } }\n}\n#dispatchError(event, error) {\n  const handlers = this.#handlers.get('error');\n  if (!handlers?.size) return; // sin suscriptores: error silenciado\n  for (const h of [...handlers]) { try { h({ event, error }) } catch { /* ignora */ } }\n}\n```\n\nGood enough, documented.\n\nEvents list add 'error' → CartEvents.LISTENER_ERROR? name it CartEvents.ERROR = 'error'. OK.\n\n**PricingEngine details**\n\n```js\nexport class PricingEngine {\n  #tax; #shipping;\n  constructor({ tax = noTax, shipping = freeShipping } = {}) {\n    this.#tax = tax; this.#shipping = shipping;\n  }\n  compute(items, { discount = null } = {}) {\n    const lines = items.map(toLine);\n    const subtotalCents = lines.reduce((s, l) => s + l.lineTotalCents, 0);\n    const baseContext = { items: lines, subtotalCents };\n    const discountCents = discount ? clamp(discount(baseContext), 0, subtotalCents) : 0;\n    const netSubtotalCents = subtotalCents - discountCents;\n    const shippingCents = clampNonNegative(this.#shipping({ ...baseContext, discountCents, netSubtotalCents }));\n    const taxCents = clampNonNegative(this.#tax({ ...baseContext, discountCents, netSubtotalCents, shippingCents }));\n    const totalCents = netSubtotalCents + shippingCents + taxCents;\n    return Object.freeze({ lines, subtotalCents, discountCents, netSubtotalCents, shippingCents, taxCents, totalCents });\n  }\n}\n```\n\nStrategies must return finite numbers; clamp handles NaN → treat as 0? clamp with `Number.isFinite(v) ? v : 0`. Defensive.\n\nFreeze breakdown & lines individually.\n\nStrategy factories:\n\n```js\nexport const noDiscount = () => 0; // hmm not needed since null means none\nexport function percentageDiscount(percent) {\n  const pct = assertPercent(percent) // 0..100\n  return ({ subtotalCents }) => Math.round(subtotalCents * pct / 100);\n}\nexport function fixedDiscount(amountCents) {\n  const amount = assertNonNegativeInt(amountCents);\n  return () => amount; // engine clamps\n}\nexport const noTax = () => 0;\nexport const freeShipping = () => 0;\nexport function percentageTax(ratePercent, { includeShipping = false } = {}) {\n  const rate = assertNonNegative(ratePercent);\n  return ({ netSubtotalCents, shippingCents }) => Math.round((netSubtotalCents + (includeShipping ? shippingCents : 0)) * rate / 100);\n}\nexport function flatShipping(amountCents) { assert; return () => amount; }\nexport function freeShippingOver(thresholdCents, flatFeeCents) {\n  ... return ({ netSubtotalCents }) => netSubtotalCents >= threshold ? 0 : flatFeeCents;\n}\n```\n\nWait, `Math.round(x * pct / 100)`: for 1999 * 15 / 100 = 299.85 → 300. Good.\n\nNote shipping computed on netSubtotal (post-discount) — document.\n\nTax base: netSubtotal + optionally shipping. Document.\n\n**Coupon factories** — put discount strategy factories in pricing.js; coupon book in coupons.js imports nothing (strategies passed in). CouponBook:\n\n```js\nexport class CouponBook {\n  #coupons = new Map();\n  register(code, { description = '', discount } = {}) {\n    if (typeof discount !== 'function') throw new TypeError(...);\n    this.#coupons.set(normalizeCode(code), Object.freeze({ code: normalizeCode(code), description, discount }));\n    return this;\n  }\n  get(code) { return this.#coupons.get(normalizeCode(code)); }\n  has(code) { return this.#coupons.has(normalizeCode(code)); }\n  get size() { return this.#coupons.size; }\n}\n```\n\nnormalizeCode: `String(code).trim().toUpperCase()`; validate non-empty.\n\n**errors.js**\n\n```js\nexport class CartError extends Error { constructor(message, { cause } = {}) { super(message); this.name = 'CartError'; if (cause) this.cause = cause; } }\nexport class ValidationError extends CartError { name = 'ValidationError' }\nexport class LineNotFoundError extends CartError { name = 'LineNotFoundError' }\nexport class OutOfStockError extends CartError { name = 'OutOfStockError' }\nexport class CouponError extends CartError { name = 'CouponError' }\nexport class StateError extends CartError { name = 'StateError' } // estado persistido inválido — used internally? maybe for fromJSON version mismatch. Keep for version mismatch throw.\n```\n\nfromJSON with wrong version → throw StateError. Restore from storage with wrong version → emit error, ignore.\n\n**models.js** — createProduct:\n\n```js\nexport function createProduct({ id, name, priceCents, ...rest } = {}) {\n  validate...\n  return Object.freeze({ id, name, priceCents, ...rest });\n}\n```\n\nValidation duplicated with cart's assertProduct — share: export `validateProduct(product)` returning product, used by both. Cart's assertProduct calls it.\n\n```js\nexport function validateProduct(product) {\n  if (product == null || typeof product !== 'object') throw new ValidationError('El producto debe ser un objeto');\n  const { id, name, priceCents } = product;\n  if (typeof id !== 'string' || id.trim() === '') throw new ValidationError('El producto requiere un \"id\" no vacío');\n  if (typeof name !== 'string' || name.trim() === '') throw new ValidationError(...);\n  if (!Number.isInteger(priceCents) || priceCents < 0) throw new ValidationError('\"priceCents\" debe ser un entero ≥ 0');\n  return product;\n}\n```\n\ncreateProduct freezes copy including extras.\n\n**Money formatting**: formatCents(cents, currency='EUR', locale='es-ES').\n\nAlso `toCents(value)` for demos: \n\n```js\nexport function toCents(value) {\n  const n = typeof value === 'string' ? Number(value) : value;\n  if (!Number.isFinite(n)) throw new ValidationError(...);\n  return Math.round(n * 100);\n}\n```\n\n**Cart line key**:\n\n```js\nfunction lineKeyFor(productId, options) {\n  const keys = Object.keys(options).sort();\n  if (keys.length === 0) return productId;\n  const serialized = keys.map(k => `${encodeURIComponent(k)}=${encodeURIComponent(String(options[k]))}`).join('&');\n  return `${productId}::${serialized}`;\n}\n```\n\nHmm encode? keys could contain '='; encodeURIComponent handles. But readability suffers slightly; fine and safe. Wait — options values could be objects (nested). String(obj) → '[object Object]' collision. Restrict options values to primitives: validate in add(): values must be string|number|boolean. Good.\n\nHmm, `String(options[k])` for numbers fine.\n\n**Demo** — examples/demo.js: creates products, cart with in-memory storage + coupon book + tax 21% + shipping rules, prints receipt using console.log + formatCents. Use top-level await for flush.\n\n**README.md** — Spanish: features, architecture diagram, usage example, extensibility points (custom strategies, coupons, storage adapters, stock service, events), testing instructions, money-in-cents rationale.\n\nAlso `test/pricing.test.js` separate? I'll do two test files: cart.test.js and pricing.test.js, plus storage/restoration tests in cart file. Fine.\n\nNode version: need ≥18 for node:test; let me check env node version before finalizing (also whether directory empty). Let me start executing: read directory, check node.\n\nOne more design point: `updateQuantity` stock check should consider available vs new quantity (not delta). Yes.\n\nAlso `add` merge when existing and product differs (same id, different name/price) — keep snapshot, documented.\n\nWhat about `get quantity` getter conflicts: `get quantity()` sum. Also `get size()` lines count? `get count()`? I'll provide `get totalQuantity()` and `get isEmpty()`. And `get items()` frozen array; `get couponCode()`.\n\nItem objects frozen; options frozen.\n\nPersistence payload size small. Note: storage adapters receive string; contract documented via typedef:\n\n```js\n/** @typedef {Object} StorageAdapter\n * @property {(key: string) => string | null | Promise<string | null>} getItem\n * @property {(key: string, value: string) => void | Promise<void>} setItem\n * @property {(key: string) => void | Promise<void>} removeItem\n */\n```\n\nLocalStorageAdapter: guard `typeof globalThis.localStorage === 'undefined'` → throw on construction? Constructor checks presence of backing store and throws CartError/ValidationError? I'll throw a CartError('LocalStorageAdapter requiere un entorno con localStorage'). Use feature detection at construction.\n\nFor restore: `getItem` may return promise (async adapters) — constructor can't await. Hmm! Async adapters break sync restore. Options: (a) restrict contract to sync (localStorage & memory are sync; document that async adapters should wrap... ) (b) support async via `cart.ready` promise. (b) is nicer: `#ready = Promise.resolve().then(() => storage.getItem(key))...` but then mutations before ready race. Complexity for marginal benefit. I'll restrict: getItem must be sync for restore (document); setItem may be sync or async (autoSave chain handles both). Wait if getItem async adapter wanted, user can implement sync caching. Document contract: getItem sync OR async-supported via explicit `hydrate` method? \n\nAlternative clean approach: Cart constructor stays sync and storage restore only if getItem returns non-promise; if promise → emit error? Ugly.\n\nLet me instead make restoration lazy-but-safe: `cart.ready` — internal promise that resolves when restore completes; mutations called synchronously before restore finishes would operate on empty state then get clobbered... I'd have to queue mutations. Too complex. Decision: sync getItem contract, clearly documented; setItem/removeItem may return promises. InMemory + LocalStorage both fully sync anyway; async DB adapters would need a sync cache — acceptable documented limitation. Hmm, actually for \"escalable\" a server-backed adapter is plausible... but keep scope; README notes how to extend (e.g., pre-load async data before constructing cart, or pass initialState via fromJSON). Good compromise: fromJSON supports async flows.\n\nremoveItem(key) — also `clear()` should call storage.removeItem? Keep setItem with empty state (simpler, uniform). Actually on clear, removeItem(key) from storage then setItem empty? Uniform setItem(empty state) keeps shape; fine.\n\nAlso storageKey namespacing: default 'cart:v1'? default 'shopping-cart'. Fine.\n\nNow, `#afterMutation` — emit + autosave. For restore, emit RESTORED without save.\n\nPotential re-entrancy: listener mutates cart during emit → recursion into save chain fine. OK.\n\nAnother subtlety: `updateQuantity` to same value — still emits updated; fine.\n\nStock error message includes available & requested.\n\nAlso protect against product id containing '::' with options — key parsing not needed (we never parse keys). Good.\n\nTest list (cart.test.js):\n\n1. \"addItem acumula cantidades del mismo producto\" — add twice, quantity 3; subtotal.\n2. \"add con quantity inválida lanza ValidationError\" (0, -1, 1.5, '2').\n3. \"producto inválido lanza ValidationError\" (no id, priceCents float).\n4. \"options distintas crean líneas separadas\" + same options different key order merge.\n5. \"updateQuantity actualiza y elimina al llegar a 0\" (events).\n6. \"removeItem elimina la línea\" + LineNotFoundError.\n7. \"clear vacía items y cupón\" + event.\n8. \"cupón de porcentaje aplica descuento\" — 10% over 5000 → 500 discount; totals.\n9. \"cupón de cantidad fija no supera el subtotal\" — fixed 10000 over 5000 → discount 5000.\n10. \"cupón desconocido lanza CouponError\".\n11. \"impuestos y envío configurables\" — percentageTax(21), flatShipping(500); verify total = net + shipping + tax.\n12. \"freeShippingOver umbral\".\n13. \"stock service bloquea añadir más del disponible\" + updateQuantity.\n14. \"eventos: item:added, item:removed, coupon:applied\".\n15. \"persistencia: restaura desde storage\" — cart1 add + coupon, flush; cart2 same storage/key → same items & coupon.\n16. \"save errors → evento persistence:error y no lanza\".\n17. \"toJSON/fromJSON roundtrip\" + StateError on bad version.\n18. \"quantity getter total\".\n19. money: toCents, formatCents basic (locale formatting may vary; test formatCents with currency 'EUR' contains '€'? locale-dependent — risky. Just test toCents and that formatCents returns string. Keep loose.)\n20. pricing: discount clamps, tax rounding.\n\nAlso test coupon normalization lowercase applied.\n\nLet me also double check emitter ordering & once.\n\nWrite code now. Also `src/index.js`:\n\n```js\nexport * from './Cart.js';\nexport * from './pricing.js';\nexport * from './coupons.js';\nexport * from './storage.js';\nexport * from './models.js';\nexport * from './money.js';\nexport * from './errors.js';\nexport * from './emitter.js';\n```\n\nName collision: 'Cart' etc fine.\n\nLet me write Cart.js in full detail now (mental draft):\n\n```js\nimport { Emitter } from './emitter.js';\nimport { PricingEngine } from './pricing.js';\nimport { CouponError, LineNotFoundError, OutOfStockError, StateError, ValidationError } from './errors.js';\nimport { validateProduct } from './models.js';\n\nconst STATE_VERSION = 1;\n\nexport const CartEvents = Object.freeze({ ... });\n\nfunction normalizeCouponCode(code) {\n  if (typeof code !== 'string') throw new ValidationError('El código de cupón debe ser una cadena de texto');\n  const normalized = code.trim().toUpperCase();\n  if (normalized === '') throw new ValidationError('El código de cupón no puede estar vacío');\n  return normalized;\n}\n\nfunction assertQuantity(quantity) {\n  if (!Number.isInteger(quantity) || quantity <= 0) throw new ValidationError(`La cantidad debe ser un entero positivo, recibido: ${quantity}`);\n  return quantity;\n}\n\nfunction assertOptions(options) {\n  if (options == null) return {};\n  if (typeof options !== 'object' || Array.isArray(options)) throw new ValidationError('\"options\" debe ser un objeto plano');\n  const entries = {};\n  for (const [key, value] of Object.entries(options)) {\n    if (!['string', 'number', 'boolean'].includes(typeof value)) throw new ValidationError(`El valor de options \"${key}\" debe ser primitivo`);\n    entries[key] = value;\n  }\n  return entries;\n}\n\nexport function lineKeyFor(productId, options) {...}\n```\n\nWait, options number NaN? allow. fine.\n\nCart class with private fields.\n\ngetTotals(): engine.compute(itemsArray, { discount: this.#currentDiscount() }).\n\n`#currentDiscount()`:\n\n```js\n#currentDiscount() {\n  if (!this.#couponCode || !this.#couponBook) return null;\n  const coupon = this.#couponBook.get(this.#couponCode);\n  return coupon ? coupon.discount : null;\n}\n```\n\nPersist state via `#scheduleSave`:\n\n```js\n#scheduleSave() {\n  if (!this.#autoSave || !this.#storage) return;\n  this.#pendingSaves = this.#pendingSaves.then(async () => {\n    try {\n      await this.#storage.setItem(this.#storageKey, JSON.stringify(this.toJSON()));\n    } catch (error) {\n      this.#emit(CartEvents.PERSISTENCE_ERROR, { error, key: this.#storageKey });\n    }\n  });\n}\n```\n\n`flush()` returns this.#pendingSaves.\n\nConstructor:\n\n```js\nconstructor(options = {}) {\n  if (options !== null && typeof options !== 'object') throw new TypeError('options debe ser un objeto');\n  const {\n    pricing = new PricingEngine(),\n    storage = null,\n    storageKey = 'shopping-cart',\n    couponBook = null,\n    stockService = null,\n    autoSave = true,\n    initialState = null,\n  } = options;\n  ...\n  if (initialState) this.#hydrateState(initialState, 'state');\n  else if (this.#storage) this.#restoreFromStorage();\n}\n```\n\nWait if initialState given AND storage — hydrate initialState then autosave over storage; fine.\n\n#restoreFromStorage:\n\n```js\n#restoreFromStorage() {\n  let raw = null;\n  try {\n    raw = this.#storage.getItem(this.#storageKey);\n  } catch (error) {\n    this.#emit(PERSISTENCE_ERROR, { error, key: this.#storageKey });\n    return;\n  }\n  if (raw == null) return;\n  let state;\n  try { state = JSON.parse(raw); } catch (error) { emit persistence error; return; }\n  try { this.#hydrateState(state, 'storage'); }\n  catch (error) { this.#emit(PERSISTENCE_ERROR, { error, key }); }\n}\n```\n\n#hydrateState(state, source):\n\n```js\nif (state == null || typeof state !== 'object') throw new StateError('Estado del carrito inválido');\nconst version = state.version ?? STATE_VERSION;\nif (version !== STATE_VERSION) throw new StateError(`Versión de estado no soportada: ${version}`);\nthis.#items.clear(); this.#couponCode = null;\nfor (const raw of Array.isArray(state.items) ? state.items : []) {\n  const item = deserializeItem(raw); // null si inválido → skip\n  if (item) this.#items.set(item.key, item);\n}\nthis.#couponCode = typeof state.couponCode === 'string' && state.couponCode !== '' ? state.couponCode : null;\nif (this.#couponCode && this.#couponBook && !this.#couponBook.has(this.#couponCode)) {\n  this.#couponCode = null; // cupón ya no existe\n}\nthis.#emit(RESTORED, { items: this.items, couponCode: this.#couponCode, source });\n```\n\nWait — hydrateState is also called for fromJSON where invalid item entries: skip silently or throw? fromJSON user-provided invalid → throwing is better? Consistency: skip invalid items silently (defensive restore), documented. Hmm but fromJSON typo would silently drop. It's restore semantics; fine, document. Actually let me make deserializeItem throw ValidationError and hydrate catch per-item & skip. Same thing. OK.\n\ndeserializeItem:\n\n```js\nfunction deserializeItem(raw) {\n  if (raw == null || typeof raw !== 'object') return null;\n  const { productId, name, unitPriceCents, quantity, options } = raw;\n  if (typeof productId !== 'string' || productId === '') return null;\n  if (typeof name !== 'string' || name === '') return null;\n  if (!Number.isInteger(unitPriceCents) || unitPriceCents < 0) return null;\n  if (!Number.isInteger(quantity) || quantity <= 0) return null;\n  const opts = options && typeof options === 'object' && !Array.isArray(options) ? { ...options } : {};\n  const key = lineKeyFor(productId, opts);\n  return Object.freeze({ key, productId, name, unitPriceCents, quantity, options: Object.freeze(opts) });\n}\n```\n\noptions values not re-validated (could be nested junk); harmless for key? String(value) collides but storage is trusted-ish. Keep.\n\nWait: lineKeyFor recompute vs stored key — recompute ignores stored key. Good.\n\nAlso `hydrateState` when called from constructor, emitter listeners not yet attached — RESTORED emitted to nobody. Acceptable (document: attach then use fromJSON? Meh). Alternatively provide instance method `restore()`? Not needed. Document that constructor-time restore event fires before listeners can attach... Actually fromJSON → same. It's fine; mention in README that restored event fires during construction. Hmm, that makes the event useless-ish. Alternative: don't emit during construction; only emit for fromJSON? Also useless. Keep emitting; harmless.\n\nActually — better: make restore lazy on first access? No. Keep simple.\n\nupdateQuantity:\n\n```js\nupdateQuantity(lineKey, quantity) {\n  const item = this.#items.get(lineKey);\n  if (!item) throw new LineNotFoundError(`Línea no encontrada: ${lineKey}`);\n  if (!Number.isInteger(quantity) || quantity < 0) throw new ValidationError(...);\n  if (quantity === 0) { this.#removeItem(item); return; }? \n```\n\nHmm removeItem(key) public — refactor internal `#removeItem(item)` that deletes+emits; public removeItem finds item or throws then calls internal. updateQuantity(0) → internal remove. Then `return item`? updateQuantity returns updated item or null (when removed). Document return.\n\n```js\n  this.#assertStock(item.productId, quantity);\n  const updated = Object.freeze({ ...item, quantity });\n  this.#items.set(lineKey, updated);\n  this.#afterMutation(CART_EVENTS.ITEM_UPDATED, { item: updated, previousQuantity: item.quantity });\n  return updated;\n}\n```\n\nNote: item frozen; spreading creates new. options reference frozen object shared — fine.\n\nadd merge: existing item — updated quantity only.\n\n`#assertStock`:\n\n```js\n#assertStock(productId, quantity) {\n  if (!this.#stockService) return;\n  const available = this.#stockService.getAvailableQuantity?.(productId);\n  if (typeof available !== 'number' || !Number.isFinite(available)) return; // desconocido = sin límite\n  if (quantity > available) {\n    throw new OutOfStockError(`Stock insuficiente para \"${productId}\": solicitado ${quantity}, disponible ${available}`);\n  }\n}\n```\n\nHmm stockService contract: object with getAvailableQuantity(productId). If function provided instead of object? Support both: normalize in constructor:\n\n```js\nthis.#stockService = typeof stockService === 'function' ? { getAvailableQuantity: stockService } : stockService;\n```\n\nNice.\n\nEvents constants naming: CartEvents.ITEM_ADDED etc.\n\nEmitters in Cart:\n\n```js\n#emit(event, payload) { this.#emitter.emit(event, payload); }\n```\n\nAnd `on(event, handler)`, `once`, `off`.\n\nTotals: also expose convenience `get totalCents()`? getTotals().totalCents enough. Add getters: subtotalCents? Not needed.\n\n`get items()` returns frozen copy array: `Object.freeze([...this.#items.values()])`.\n\n`get coupon()`? Provide `get couponCode()`. And `get couponDescription()`? skip.\n\nAlso `hasItem(key)`? skip. `getItem(key)` returns item|undefined. Useful for demos/tests. Add.\n\nAlso `get totalQuantity()` sum. `get isEmpty()`.\n\nNow PricingEngine as designed. One nuance: discount strategy ctx — pass `{ items, subtotalCents }`. percentageDiscount uses subtotalCents. fixed ignores. Custom strategies get full context (items lines). Good.\n\nTax strategies get `{ items, subtotalCents, discountCents, netSubtotalCents, shippingCents }`.\n\nShipping strategies get `{ items, subtotalCents, discountCents, netSubtotalCents }` (no shippingCents yet).\n\nclamp helper:\n\n```js\nfunction toSafeCents(value, max = Infinity) {\n  const n = Number(value);\n  if (!Number.isFinite(n)) return 0;\n  if (n < 0) return 0;\n  return Math.min(Math.round(n), max);\n}\n```\n\nMoney int: strategies should return ints; round defensively.\n\nLines built from items: `{ key, productId, name, quantity, unitPriceCents, options, lineTotalCents }` frozen. items passed are cart item objects already having these fields; engine maps adding lineTotalCents. OK.\n\n`getTotals()` on empty cart: subtotal 0, discount 0 (strategy may return fixed amount but clamp to 0 subtotal), shipping — flatShipping(500) on empty cart → 500? Hmm! Empty cart shouldn't charge shipping. Strategies receive netSubtotalCents; flatShipping returns flat fee regardless. Engine could zero shipping when items empty. Sensible: if no items, shipping & tax = 0? Tax on zero = 0 anyway. I'll zero shipping when `items.length === 0`. Do it: `const shippingCents = lines.length ? ... : 0`. Hmm but custom shipping strategies might want per-item logic anyway. Fine.\n\nAlso discount on empty cart 0 via clamp. Tax computed on 0 = 0. Total 0. Good.\n\n**Tests** — write carefully to match implementation. Let me also double-check merging behavior with coupon application on totals: `getTotals()` uses current coupon strategy.\n\nPotential test pitfalls:\n- `formatCents(1999)` → \"19,99 €\" in es-ES. Test just checks typeof string & maybe includes '€'? Node ICU full by default (small-icu?). Node ships full-icu since v13. '€' included. Loose check OK.\n\nLet me also write README with architecture and API tables.\n\nNow — environment check: node version & dir contents. Then write files, then run tests, then final summary. Let me begin.\n\nAlso note: user said \"Guarda lo que generes en la carpeta actual\" — current folder /var/tmp/bench/ws-9yqcsX2U. Write directly there.\n\nPlan of files (final):\n\n```\npackage.json\nREADME.md\nsrc/\n  Cart.js\n  coupons.js\n  errors.js\n  emitter.js\n  index.js\n  models.js\n  money.js\n  pricing.js\n  storage.js\ntest/\n  cart.test.js\n  pricing.test.js\nexamples/\n  demo.js\n```\n\nWrite them, run `node --test`, fix issues, present summary.\n\nOne more consideration on `updateQuantity` when quantity equals existing — emit anyway, fine.\n\nEdge: `add` product with same id but options containing key '__proto__'? Object.entries of {__proto__: x} — literal {__proto__: x} sets prototype, not entry; entries fine. Spread copies own props. OK, ignore.\n\nMoney rounding in percentageDiscount: `Math.round(subtotal * pct / 100)` — float precision: 1999*15 = 29985, /100 = 299.85 → round 300. Deterministic enough.\n\nTax: 21% over 4500 → 945. \n\nDemo numbers: \n- Camiseta 1999, x2 → 3998\n- Taza 895 x1 → 895\n- subtotal 4893. Coupon \"VERANO10\" 10% → 489.3 → 489. net 4404. shipping free over 4000 → 0? Let me pick flat shipping 590 + free over 5000: net 4404 < 5000 → 590. tax 21% over (net + shipping if includeShipping false → net) → 924.84 → 925. total 4404+590+925 = 5919. Receipt printed.\n\nNice demo also shows events logging and persistence flush.\n\nAlright, also examples demo uses `cart.on(...)` logging.\n\nLet me now write everything. Start with checking environment.\n\nActually one more: package.json \"test\": \"node --test\" runs test dir automatically? `node --test` discovers files matching test patterns in cwd recursively (test/**/*.test.js? default matches `**/*.test.{js,mjs,cjs}`, `**/test/**/*.{js,mjs,cjs}`? Node 18+ : files named *test* etc.). Our test/cart.test.js matches *.test.js. Good. Node 18.0's `node --test`? node:test added v18.0 (experimental flag-less since 18.0? `node --test` works from v18.0.0? The test runner CLI added in v18.0.0, yes). engines >=18.\n\nLet me check node version in env to be sure.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1796600020935,
+            "completed": 1796600140561
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_d9e385c820b54fccacf78bb2",
+          "name": "read",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "/var/tmp/bench/ws-9yqcsX2U"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Read directory /var/tmp/bench/ws-9yqcsX2U, 0 entries"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796600140496,
+            "ran": 1796600140569,
+            "completed": 1796600140597
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_042fdb872fb44e7195be57fe",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "node --version"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "v22.23.5\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796600140503,
+            "ran": 1796600140576,
+            "completed": 1796600140685
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 5560,
+        "output": 14150,
+        "reasoning": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_24db6939e001c9x5ZPM6lolBPF",
+      "time": {
+        "created": 1796600140709,
+        "firstToken": 1796600143936,
+        "streamed": 1796600157504,
+        "completed": 1796600157529
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "glm-5.4",
+        "providerID": "ol",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Empty directory, Node 22. Let me create the project. I'll write all files.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1796600143939,
+            "completed": 1796600157457
+          }
+        },
+        {
+          "type": "text",
+          "text": "La carpeta está vacía y hay Node 22 disponible. Voy a construir un carrito de compra en JavaScript (ES modules, sin dependencias) con arquitectura extensible: motor de precios basado en estrategias, cupones, stock, eventos y persistencia intercambiable."
+        },
+        {
+          "type": "tool",
+          "id": "call_b9fc76f754114f1d81ad700b",
+          "name": "write",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "/var/tmp/bench/ws-9yqcsX2U/package.json",
+              "content": "{\n  \"name\": \"carrito-compra\",\n  \"version\": \"1.0.0\",\n  \"description\": \"Carrito de la compra escalable: motor de precios por estrategias, cupones, stock, eventos y persistencia intercambiable.\",\n  \"type\": \"module\",\n  \"main\": \"src/index.js\",\n  \"scripts\": {\n    \"test\": \"node --test\",\n    \"demo\": \"node examples/demo.js\"\n  },\n  \"engines\": {\n    \"node\": \">=18\"\n  },\n  \"keywords\": [\n    \"carrito\",\n    \"shopping-cart\",\n    \"ecommerce\"\n  ],\n  \"license\": \"MIT\"\n}\n"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Created file successfully: package.json"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796600157364,
+            "ran": 1796600157466,
+            "completed": 1796600157515
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_450e965fe9a5457788fa057f",
+          "name": "write",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "/var/tmp/bench/ws-9yqcsX2U/src/errors.js",
+              "content": "/**\n * Errores tipados del dominio del carrito.\n * Todos heredan de CartError para poder capturarlos de forma genérica.\n */\nexport class CartError extends Error {\n  constructor(message, { cause } = {}) {\n    super(message);\n    this.name = 'CartError';\n    if (cause !== undefined) this.cause = cause;\n  }\n}\n\n/** Datos de entrada inválidos (producto, cantidad, opciones...). */\nexport class ValidationError extends CartError {\n  constructor(message, options) {\n    super(message, options);\n    this.name = 'ValidationError';\n  }\n}\n\n/** La línea solicitada no existe en el carrito. */\nexport class LineNotFoundError extends CartError {\n  constructor(message, options) {\n    super(message, options);\n    this.name = 'LineNotFoundError';\n  }\n}\n\n/** No hay stock suficiente para la operación solicitada. */\nexport class OutOfStockError extends CartError {\n  constructor(message, options) {\n    super(message, options);\n    this.name = 'OutOfStockError';\n  }\n}\n\n/** Cupón inexistente o catálogo de cupones no configurado. */\nexport class CouponError extends CartError {\n  constructor(message, options) {\n    super(message, options);\n    this.name = 'CouponError';\n  }\n}\n\n/** Estado persistido incompatible o corrupto. */\nexport class StateError extends CartError {\n  constructor(message, options) {\n    super(message, options);\n    this.name = 'StateError';\n  }\n}\n"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Created file successfully: src/errors.js"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796600157368,
+            "ran": 1796600157472,
+            "completed": 1796600157518
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_832fc02abcbe4d4d9b5c9ce4",
+          "name": "write",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "/var/tmp/bench/ws-9yqcsX2U/src/emitter.js",
+              "content": "/**\n * Emisor de eventos mínimo, sin dependencias.\n * - Los errores de un listener no interrumpen la operación del carrito:\n *   se reenvían al canal \"error\" ({ event, error }).\n * - Si nadie escucha el canal \"error\", el error se descarta para no romper el flujo.\n */\nexport class Emitter {\n  #handlers = new Map();\n\n  on(event, handler) {\n    if (typeof handler !== 'function') {\n      throw new TypeError('El handler debe ser una función');\n    }\n    if (!this.#handlers.has(event)) this.#handlers.set(event, new Set());\n    this.#handlers.get(event).add(handler);\n    return () => this.off(event, handler);\n  }\n\n  once(event, handler) {\n    const off = this.on(event, (...args) => {\n      off();\n      handler(...args);\n    });\n    return off;\n  }\n\n  off(event, handler) {\n    this.#handlers.get(event)?.delete(handler);\n  }\n\n  emit(event, payload) {\n    const handlers = this.#handlers.get(event);\n    if (!handlers || handlers.size === 0) return;\n    for (const handler of [...handlers]) {\n      try {\n        handler(payload);\n      } catch (error) {\n        this.#dispatchError(event, error);\n      }\n    }\n  }\n\n  #dispatchError(event, error) {\n    const handlers = this.#handlers.get('error');\n    if (!handlers || handlers.size === 0) return;\n    for (const handler of [...handlers]) {\n      try {\n        handler({ event, error });\n      } catch {\n        // Un listener del canal \"error\" tampoco debe romper el flujo.\n      }\n    }\n  }\n}\n"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Created file successfully: src/emitter.js"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796600157371,
+            "ran": 1796600157481,
+            "completed": 1796600157521
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_93db270b5fc04448b6f3f8da",
+          "name": "write",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "/var/tmp/bench/ws-9yqcsX2U/src/money.js",
+              "content": "import { ValidationError } from './errors.js';\n\n/**\n * Convierte un importe en unidades de moneda (19.99) a céntimos enteros (1999).\n * El carrito trabaja siempre en céntimos para evitar errores de redondeo\n * propios de los números en coma flotante.\n *\n * @param {number|string} amount - Importe en unidades de moneda (p. ej. 19.99 o \"19.99\").\n * @returns {number} Céntimos (entero).\n */\nexport function toCents(amount) {\n  const value = typeof amount === 'string' ? Number(amount) : amount;\n  if (!Number.isFinite(value)) {\n    throw new ValidationError(`Importe inválido: ${String(amount)}`);\n  }\n  return Math.round(value * 100);\n}\n\n/**\n * Formatea céntimos como moneda legible.\n *\n * @param {number} cents - Importe en céntimos.\n * @param {{ currency?: string, locale?: string }} [options]\n * @returns {string}\n */\nexport function formatCents(cents, { currency = 'EUR', locale = 'es-ES' } = {}) {\n  if (!Number.isInteger(cents)) {\n    throw new ValidationError(`formatCents espera céntimos enteros, recibido: ${cents}`);\n  }\n  return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(cents / 100);\n}\n"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Created file successfully: src/money.js"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796600157373,
+            "ran": 1796600157486,
+            "completed": 1796600157526
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_f0270b34618b406694e10827",
+          "name": "write",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "/var/tmp/bench/ws-9yqcsX2U/src/models.js",
+              "content": "import { ValidationError } from './errors.js';\n\n/**\n * Valida el contrato mínimo de un producto:\n * { id: string, name: string, priceCents: entero >= 0 }.\n * Se permiten campos adicionales (categoría, peso, imágenes...).\n *\n * @param {object} product\n * @returns {object} El mismo producto, ya validado.\n */\nexport function validateProduct(product) {\n  if (product === null || typeof product !== 'object') {\n    throw new ValidationError('El producto debe ser un objeto');\n  }\n  const { id, name, priceCents } = product;\n  if (typeof id !== 'string' || id.trim() === '') {\n    throw new ValidationError('El producto requiere un \"id\" no vacío');\n  }\n  if (typeof name !== 'string' || name.trim() === '') {\n    throw new ValidationError('El producto requiere un \"name\" no vacío');\n  }\n  if (!Number.isInteger(priceCents) || priceCents < 0) {\n    throw new ValidationError(\n      `El producto \"${id}\" requiere \"priceCents\" entero >= 0, recibido: ${priceCents}`\n    );\n  }\n  return product;\n}\n\n/**\n * Fábrica de productos inmutables.\n *\n * @param {{ id: string, name: string, priceCents: number } & object} data\n * @returns {Readonly<object>}\n */\nexport function createProduct(data) {\n  validateProduct(data);\n  return Object.freeze({ ...data });\n}\n"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Created file successfully: src/models.js"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796600157375,
+            "ran": 1796600157494,
+            "completed": 1796600157523
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 14367,
+        "output": 1669,
+        "reasoning": 0,
+        "cache": {
+          "read": 5376,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_24db6d569001airHcCc6WxloDP",
+      "time": {
+        "created": 1796600157553,
+        "firstToken": 1796600158907,
+        "streamed": 1796600194401,
+        "completed": 1796600194414
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "glm-5.4",
+        "providerID": "ol",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Now the pricing engine, coupons, storage, and Cart.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1796600158909,
+            "completed": 1796600194382
+          }
+        },
+        {
+          "type": "text",
+          "text": "Ahora el motor de precios (estrategias), catálogo de cupones y almacenamiento:"
+        },
+        {
+          "type": "tool",
+          "id": "call_5b74468473c94ec3a73eeed6",
+          "name": "write",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "content": "import { ValidationError } from './errors.js';\n\n/**\n * Motor de precios basado en estrategias.\n *\n * Pipeline de cálculo:\n *   subtotal -> descuento (cupón) -> envío -> impuestos -> total\n *\n * Cada etapa es una estrategia `(contexto) => céntimos`, por lo que se puede\n * sustituir cualquier regla de negocio sin tocar el resto del sistema.\n *\n * Contexto que reciben las estrategias:\n * - descuento: { lines, subtotalCents }\n * - envío:    { lines, subtotalCents, discountCents, netSubtotalCents }\n * - impuestos:{ lines, subtotalCents, discountCents, netSubtotalCents, shippingCents }\n *\n * Todas las estrategias devuelven céntimos; el motor las sanea (sin negativos,\n * sin NaN) y recorta el descuento para que nunca supere el subtotal.\n */\n\nexport class PricingEngine {\n  #tax;\n  #shipping;\n\n  /**\n   * @param {{ tax?: Function, shipping?: Function }} [options]\n   */\n  constructor({ tax = noTax, shipping = freeShipping } = {}) {\n    if (typeof tax !== 'function') throw new TypeError('La estrategia \"tax\" debe ser una función');\n    if (typeof shipping !== 'function') throw new TypeError('La estrategia \"shipping\" debe ser una función');\n    this.#tax = tax;\n    this.#shipping = shipping;\n  }\n\n  /**\n   * Calcula el desglose completo del carrito.\n   *\n   * @param {Array<object>} items - Líneas del carrito (productId, name, unitPriceCents, quantity, options).\n   * @param {{ discount?: Function | null }} [options] - Estrategia de descuento activa (p. ej. el cupón aplicado).\n   * @returns {Readonly<object>} Desglose con líneas y totales en céntimos.\n   */\n  compute(items, { discount = null } = {}) {\n    if (discount !== null && typeof discount !== 'function') {\n      throw new TypeError('La estrategia \"discount\" debe ser una función');\n    }\n\n    const lines = Object.freeze(\n      items.map((item) =>\n        Object.freeze({\n          key: item.key,\n          productId: item.productId,\n          name: item.name,\n          quantity: item.quantity,\n          unitPriceCents: item.unitPriceCents,\n          options: item.options,\n          lineTotalCents: item.unitPriceCents * item.quantity,\n        })\n      )\n    );\n\n    const subtotalCents = lines.reduce((sum, line) => sum + line.lineTotalCents, 0);\n    const baseContext = Object.freeze({ lines, subtotalCents });\n\n    const discountCents = discount\n      ? saneCents(discount(baseContext), subtotalCents)\n      : 0;\n    const netSubtotalCents = subtotalCents - discountCents;\n\n    // Un carrito vacío no paga envío.\n    const shippingCents =\n      lines.length > 0\n        ? saneCents(this.#shipping({ ...baseContext, discountCents, netSubtotalCents }))\n        : 0;\n    const taxCents = saneCents(\n      this.#tax({ ...baseContext, discountCents, netSubtotalCents, shippingCents })\n    );\n\n    return Object.freeze({\n      lines,\n      subtotalCents,\n      discountCents,\n      netSubtotalCents,\n      shippingCents,\n      taxCents,\n      totalCents: netSubtotalCents + shippingCents + taxCents,\n    });\n  }\n}\n\n/** Sanea un importe devuelto por una estrategia: céntimos enteros en [0, max]. */\nfunction saneCents(value, max = Number.MAX_SAFE_INTEGER) {\n  const cents = Number(value);\n  if (!Number.isFinite(cents) || cents <= 0) return 0;\n  return Math.min(Math.round(cents), max);\n}\n\n/* ------------------------------------------------------------------ */\n/* Estrategias de descuento (cupones)                                   */\n/* ------------------------------------------------------------------ */\n\n/**\n * Descuento porcentual sobre el subtotal.\n * @param {number} percent - Porcentaje en [0, 100].\n */\nexport function percentageDiscount(percent) {\n  const pct = Number(percent);\n  if (!Number.isFinite(pct) || pct < 0 || pct > 100) {\n    throw new ValidationError(`El porcentaje de descuento debe estar entre 0 y 100, recibido: ${percent}`);\n  }\n  return ({ subtotalCents }) => Math.round((subtotalCents * pct) / 100);\n}\n\n/**\n * Descuento de cantidad fija (en céntimos). El motor lo recorta al subtotal.\n * @param {number} amountCents\n */\nexport function fixedDiscount(amountCents) {\n  if (!Number.isInteger(amountCents) || amountCents < 0) {\n    throw new ValidationError(`La cantidad fija de descuento debe ser un entero >= 0, recibido: ${amountCents}`);\n  }\n  return () => amountCents;\n}\n\n/* ------------------------------------------------------------------ */\n/* Estrategias de envío                                                 */\n/* ------------------------------------------------------------------ */\n\n/** Envío gratuito. */\nexport function freeShipping() {\n  return 0;\n}\n\n/**\n * Tarifa plana de envío.\n * @param {number} amountCents\n */\nexport function flatShipping(amountCents) {\n  if (!Number.isInteger(amountCents) || amountCents < 0) {\n    throw new ValidationError(`La tarifa de envío debe ser un entero >= 0, recibido: ${amountCents}`);\n  }\n  return () => amountCents;\n}\n\n/**\n * Envío gratuito a partir de un umbral (sobre el subtotal con descuento);\n * por debajo del umbral se aplica una tarifa plana.\n * @param {number} thresholdCents\n * @param {number} feeBelowThresholdCents\n */\nexport function freeShippingOver(thresholdCents, feeBelowThresholdCents) {\n  if (!Number.isInteger(thresholdCents) || thresholdCents < 0) {\n    throw new ValidationError(`El umbral de envío debe ser un entero >= 0, recibido: ${thresholdCents}`);\n  }\n  if (!Number.isInteger(feeBelowThresholdCents) || feeBelowThresholdCents < 0) {\n    throw new ValidationError(`La tarifa bajo umbral debe ser un entero >= 0, recibido: ${feeBelowThresholdCents}`);\n  }\n  return ({ netSubtotalCents }) => (netSubtotalCents >= thresholdCents ? 0 : feeBelowThresholdCents);\n}\n\n/* ------------------------------------------------------------------ */\n/* Estrategias de impuestos                                              */\n/* ------------------------------------------------------------------ */\n\n/** Sin impuestos (valor por defecto). */\nexport function noTax() {\n  return 0;\n}\n\n/**\n * Impuesto porcentual sobre la base imponible.\n * @param {number} ratePercent - Tipo impositivo (p. ej. 21 para el 21 %).\n * @param {{ includeShipping?: boolean }} [options] - Si la base incluye el envío.\n */\nexport function percentageTax(ratePercent, { includeShipping = false } = {}) {\n  const rate = Number(ratePercent);\n  if (!Number.isFinite(rate) || rate < 0) {\n    throw new ValidationError(`El tipo impositivo debe ser >= 0, recibido: ${ratePercent}`);\n  }\n  return ({ netSubtotalCents, shippingCents }) =>\n    Math.round(((netSubtotalCents + (includeShipping ? shippingCents : 0)) * rate) / 100);\n}\n",
+              "path": "/var/tmp/bench/ws-9yqcsX2U/src/pricing.js"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Created file successfully: src/pricing.js"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796600194315,
+            "ran": 1796600194388,
+            "completed": 1796600194410
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_381a36d04cc64702bc0759ab",
+          "name": "write",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "content": "import { ValidationError } from './errors.js';\n\n/**\n * Normaliza un código de cupón: sin espacios y en mayúsculas.\n * @param {string} code\n * @returns {string}\n */\nexport function normalizeCouponCode(code) {\n  if (typeof code !== 'string') {\n    throw new ValidationError('El código de cupón debe ser una cadena de texto');\n  }\n  const normalized = code.trim().toUpperCase();\n  if (normalized === '') {\n    throw new ValidationError('El código de cupón no puede estar vacío');\n  }\n  return normalized;\n}\n\n/**\n * Catálogo de cupones disponibles. Cada cupón asocia un código a una\n * estrategia de descuento (ver `pricing.js`) y una descripción opcional.\n *\n * Es inyectable en el carrito (`new Cart({ couponBook })`), de modo que la\n * procedencia de los cupones (base de datos, API, configuración...) es\n * irrelevante para el núcleo.\n */\nexport class CouponBook {\n  #coupons = new Map();\n\n  /**\n   * Registra un cupón.\n   * @param {string} code\n   * @param {{ description?: string, discount: Function }} definition\n   * @returns {CouponBook} this (permite encadenar).\n   */\n  register(code, { description = '', discount } = {}) {\n    if (typeof discount !== 'function') {\n      throw new TypeError('La definición del cupón requiere una estrategia \"discount\"');\n    }\n    const normalized = normalizeCouponCode(code);\n    this.#coupons.set(normalized, Object.freeze({ code: normalized, description, discount }));\n    return this;\n  }\n\n  /** @param {string} code */\n  has(code) {\n    return this.#coupons.has(normalizeCouponCode(code));\n  }\n\n  /** @param {string} code */\n  get(code) {\n    return this.#coupons.get(normalizeCouponCode(code));\n  }\n\n  get size() {\n    return this.#coupons.size;\n  }\n}\n",
+              "path": "/var/tmp/bench/ws-9yqcsX2U/src/coupons.js"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Created file successfully: src/coupons.js"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796600194318,
+            "ran": 1796600194392,
+            "completed": 1796600194408
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_dce103f9818d4c15a09f1cc7",
+          "name": "write",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "content": "/**\n * @typedef {Object} StorageAdapter\n * @property {(key: string) => string | null | Promise<string | null>} getItem\n *   Devuelve el estado serializado, o null si no existe.\n *   NOTA: el carrito restaura el estado de forma síncrona en el constructor,\n *   por lo que `getItem` debe devolver el valor directamente (no una Promise).\n * @property {(key: string, value: string) => void | Promise<void>} setItem\n *   Guarda el estado serializado. Puede ser asíncrono.\n * @property {(key: string) => void | Promise<void>} removeItem\n *   Elimina el estado persistido. Puede ser asíncrono.\n */\n\n/**\n * Adaptador en memoria. Útil en tests, SSR o entornos sin localStorage.\n */\nexport class InMemoryStorageAdapter {\n  #data = new Map();\n\n  getItem(key) {\n    return this.#data.get(key) ?? null;\n  }\n\n  setItem(key, value) {\n    this.#data.set(key, String(value));\n  }\n\n  removeItem(key) {\n    this.#data.delete(key);\n  }\n}\n\n/**\n * Adaptador para `localStorage` del navegador.\n * @example\n * const cart = new Cart({ storage: new LocalStorageAdapter(), storageKey: 'cart:tienda' });\n */\nexport class LocalStorageAdapter {\n  #backing;\n\n  constructor(backing = globalThis.localStorage) {\n    if (!backing || typeof backing.getItem !== 'function') {\n      throw new TypeError('LocalStorageAdapter requiere un objeto compatible con localStorage');\n    }\n    this.#backing = backing;\n  }\n\n  getItem(key) {\n    return this.#backing.getItem(key);\n  }\n\n  setItem(key, value) {\n    this.#backing.setItem(key, String(value));\n  }\n\n  removeItem(key) {\n    this.#backing.removeItem(key);\n  }\n}\n",
+              "path": "/var/tmp/bench/ws-9yqcsX2U/src/storage.js"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Created file successfully: src/storage.js"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796600194320,
+            "ran": 1796600194397,
+            "completed": 1796600194412
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 15956,
+        "output": 2575,
+        "reasoning": 0,
+        "cache": {
+          "read": 5504,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_24db76579001FM3k0hvhs2HCTq",
+      "time": {
+        "created": 1796600194432,
+        "firstToken": 1796600197016,
+        "streamed": 1796600226365,
+        "completed": 1796600226381
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "glm-5.4",
+        "providerID": "ol",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Now the main Cart.js file.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1796600197019,
+            "completed": 1796600226340
+          }
+        },
+        {
+          "type": "text",
+          "text": "Ahora la clase principal `Cart`:"
+        },
+        {
+          "type": "tool",
+          "id": "call_4279996250b34c568c9465e3",
+          "name": "write",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "content": "import { Emitter } from './emitter.js';\nimport { PricingEngine } from './pricing.js';\nimport { CouponBook, normalizeCouponCode } from './coupons.js';\nimport {\n  CouponError,\n  LineNotFoundError,\n  OutOfStockError,\n  StateError,\n  ValidationError,\n} from './errors.js';\nimport { validateProduct } from './models.js';\n\nconst STATE_VERSION = 1;\n\n/** Eventos que emite el carrito. */\nexport const CartEvents = Object.freeze({\n  ITEM_ADDED: 'item:added',\n  ITEM_UPDATED: 'item:updated',\n  ITEM_REMOVED: 'item:removed',\n  CLEARED: 'cart:cleared',\n  COUPON_APPLIED: 'coupon:applied',\n  COUPON_REMOVED: 'coupon:removed',\n  RESTORED: 'cart:restored',\n  PERSISTENCE_ERROR: 'persistence:error',\n  ERROR: 'error',\n});\n\n/**\n * Clave interna de una línea. Sin opciones, es el id del producto;\n * con opciones (variante), se le añade una serialización estable\n * (las claves se ordenan, por lo que el orden de inserción no importa).\n */\nexport function lineKeyFor(productId, options = {}) {\n  const keys = Object.keys(options).sort();\n  if (keys.length === 0) return productId;\n  const serialized = keys\n    .map((key) => `${encodeURIComponent(key)}=${encodeURIComponent(String(options[key]))}`)\n    .join('&');\n  return `${productId}::${serialized}`;\n}\n\nfunction assertQuantity(quantity) {\n  if (!Number.isInteger(quantity) || quantity <= 0) {\n    throw new ValidationError(`La cantidad debe ser un entero positivo, recibido: ${quantity}`);\n  }\n  return quantity;\n}\n\nfunction assertOptions(options) {\n  if (options === null || options === undefined) return {};\n  if (typeof options !== 'object' || Array.isArray(options)) {\n    throw new ValidationError('\"options\" debe ser un objeto plano de primitivos');\n  }\n  const entries = {};\n  for (const [key, value] of Object.entries(options)) {\n    if (!['string', 'number', 'boolean'].includes(typeof value)) {\n      throw new ValidationError(`El valor de options \"${key}\" debe ser string, number o boolean`);\n    }\n    entries[key] = value;\n  }\n  return entries;\n}\n\nfunction deserializeItem(raw) {\n  if (raw === null || typeof raw !== 'object') return null;\n  const { productId, name, unitPriceCents, quantity, options } = raw;\n  if (typeof productId !== 'string' || productId === '') return null;\n  if (typeof name !== 'string' || name === '') return null;\n  if (!Number.isInteger(unitPriceCents) || unitPriceCents < 0) return null;\n  if (!Number.isInteger(quantity) || quantity <= 0) return null;\n  const opts =\n    options !== null && typeof options === 'object' && !Array.isArray(options) ? { ...options } : {};\n  return Object.freeze({\n    key: lineKeyFor(productId, opts),\n    productId,\n    name,\n    unitPriceCents,\n    quantity,\n    options: Object.freeze(opts),\n  });\n}\n\n/**\n * Carrito de la compra.\n *\n * - Importes en céntimos (enteros) para evitar errores de coma flotante.\n * - Precios, impuestos y envío se resuelven con estrategias inyectables.\n * - Estado serializable (JSON) y persistencia automática opcional.\n * - Eventos para integrar UI, analítica u otros módulos sin acoplamiento.\n */\nexport class Cart {\n  #items = new Map();\n  #couponCode = null;\n  #pricing;\n  #storage;\n  #storageKey;\n  #couponBook;\n  #stockService;\n  #autoSave;\n  #emitter = new Emitter();\n  #pendingSaves = Promise.resolve();\n\n  /**\n   * @param {object} [options]\n   * @param {PricingEngine} [options.pricing] - Motor de precios (por defecto sin impuestos ni envío).\n   * @param {StorageAdapter} [options.storage] - Adaptador de persistencia (opcional).\n   * @param {string} [options.storageKey='shopping-cart'] - Clave usada en el adaptador.\n   * @param {CouponBook} [options.couponBook] - Catálogo de cupones.\n   * @param {{ getAvailableQuantity: (productId: string) => number | null | undefined }} [options.stockService]\n   *   Servicio de stock. `null`/`undefined` = stock desconocido (sin límite).\n   * @param {boolean} [options.autoSave=true] - Guardar automáticamente tras cada mutación.\n   * @param {object} [options.initialState] - Estado inicial serializado (tiene prioridad sobre el almacenamiento).\n   */\n  constructor(options = {}) {\n    if (options === null || typeof options !== 'object') {\n      throw new TypeError('Las opciones del carrito deben ser un objeto');\n    }\n    const {\n      pricing = new PricingEngine(),\n      storage = null,\n      storageKey = 'shopping-cart',\n      couponBook = null,\n      stockService = null,\n      autoSave = true,\n      initialState = null,\n    } = options;\n\n    if (!(pricing instanceof PricingEngine)) {\n      throw new TypeError('\"pricing\" debe ser una instancia de PricingEngine');\n    }\n    if (couponBook !== null && !(couponBook instanceof CouponBook)) {\n      throw new TypeError('\"couponBook\" debe ser una instancia de CouponBook');\n    }\n    if (storage !== null && (typeof storage?.getItem !== 'function' || typeof storage?.setItem !== 'function')) {\n      throw new TypeError('\"storage\" debe implementar getItem/setItem/removeItem');\n    }\n\n    this.#pricing = pricing;\n    this.#storage = storage;\n    this.#storageKey = storageKey;\n    this.#couponBook = couponBook;\n    this.#stockService =\n      typeof stockService === 'function' ? { getAvailableQuantity: stockService } : stockService;\n    this.#autoSave = autoSave && storage !== null;\n\n    if (initialState !== null) {\n      this.#hydrateState(initialState, 'state');\n    } else if (storage !== null) {\n      this.#restoreFromStorage();\n    }\n  }\n\n  /* ------------------------------------------------------------------ */\n  /* Consulta de estado                                                   */\n  /* ------------------------------------------------------------------ */\n\n  /** @returns {Readonly<Array<object>>} Copia inmutable de las líneas. */\n  get items() {\n    return Object.freeze([...this.#items.values()]);\n  }\n\n  /** @returns {number} Número de líneas distintas. */\n  get size() {\n    return this.#items.size;\n  }\n\n  /** @returns {number} Suma de unidades de todas las líneas. */\n  get totalQuantity() {\n    let total = 0;\n    for (const item of this.#items.values()) total += item.quantity;\n    return total;\n  }\n\n  get isEmpty() {\n    return this.#items.size === 0;\n  }\n\n  /** @returns {string | null} Código del cupón aplicado. */\n  get couponCode() {\n    return this.#couponCode;\n  }\n\n  /**\n   * Devuelve una línea por su clave.\n   * @param {string} key\n   * @returns {object | undefined}\n   */\n  getItem(key) {\n    return this.#items.get(key);\n  }\n\n  /**\n   * Desglose de precios actual (en céntimos).\n   * @returns {Readonly<object>} { lines, subtotalCents, discountCents, netSubtotalCents,\n   *   shippingCents, taxCents, totalCents }\n   */\n  getTotals() {\n    return this.#pricing.compute([...this.#items.values()], { discount: this.#currentDiscount() });\n  }\n\n  /** @returns {string | null} Descripción del cupón aplicado, si existe. */\n  get couponDescription() {\n    if (!this.#couponCode || !this.#couponBook) return null;\n    return this.#couponBook.get(this.#couponCode)?.description ?? null;\n  }\n\n  /* ------------------------------------------------------------------ */\n  /* Mutaciones                                                           */\n  /* ------------------------------------------------------------------ */\n\n  /**\n   * Añade un producto. Si ya existe la misma línea (producto + opciones),\n   * se acumula la cantidad. El precio se congela en el momento de la primera\n   * inserción (snapshot) para mantener la estabilidad del carrito.\n   *\n   * @param {object} product - { id, name, priceCents }\n   * @param {number} [quantity=1] - Entero positivo.\n   * @param {Record<string, string|number|boolean>} [options] - Variante (talla, color...).\n   * @returns {Readonly<object>} La línea afectada.\n   * @throws {ValidationError} Producto o cantidad inválidos.\n   * @throws {OutOfStockError} Stock insuficiente (si hay stockService).\n   */\n  add(product, quantity = 1, options) {\n    validateProduct(product);\n    const qty = assertQuantity(quantity);\n    const opts = assertOptions(options);\n    const key = lineKeyFor(product.id, opts);\n    const existing = this.#items.get(key);\n    const newQuantity = (existing?.quantity ?? 0) + qty;\n\n    this.#assertStock(product.id, newQuantity);\n\n    if (existing) {\n      const updated = Object.freeze({ ...existing, quantity: newQuantity });\n      this.#items.set(key, updated);\n      this.#afterMutation(CartEvents.ITEM_UPDATED, { item: updated, previousQuantity: existing.quantity });\n      return updated;\n    }\n\n    const item = Object.freeze({\n      key,\n      productId: product.id,\n      name: product.name,\n      unitPriceCents: product.priceCents,\n      quantity: qty,\n      options: Object.freeze(opts),\n    });\n    this.#items.set(key, item);\n    this.#afterMutation(CartEvents.ITEM_ADDED, { item });\n    return item;\n  }\n\n  /**\n   * Actualiza la cantidad de una línea. Con `quantity === 0` se elimina.\n   * @param {string} key - Clave de la línea (ver `item.key`).\n   * @param {number} quantity - Entero >= 0.\n   * @returns {Readonly<object> | null} La línea actualizada, o null si se eliminó.\n   * @throws {LineNotFoundError} Si la línea no existe.\n   */\n  updateQuantity(key, quantity) {\n    const item = this.#items.get(key);\n    if (!item) throw new LineNotFoundError(`Línea no encontrada: ${key}`);\n    if (!Number.isInteger(quantity) || quantity < 0) {\n      throw new ValidationError(`La cantidad debe ser un entero >= 0, recibido: ${quantity}`);\n    }\n    if (quantity === 0) {\n      this.#removeItem(item);\n      return null;\n    }\n\n    this.#assertStock(item.productId, quantity);\n    const updated = Object.freeze({ ...item, quantity });\n    this.#items.set(key, updated);\n    this.#afterMutation(CartEvents.ITEM_UPDATED, { item: updated, previousQuantity: item.quantity });\n    return updated;\n  }\n\n  /**\n   * Elimina una línea.\n   * @param {string} key\n   * @returns {Readonly<object>} La línea eliminada.\n   * @throws {LineNotFoundError} Si la línea no existe.\n   */\n  removeItem(key) {\n    const item = this.#items.get(key);\n    if (!item) throw new LineNotFoundError(`Línea no encontrada: ${key}`);\n    this.#removeItem(item);\n    return item;\n  }\n\n  /** Vacía el carrito (líneas y cupón). */\n  clear() {\n    const previousItems = this.items;\n    this.#items.clear();\n    this.#couponCode = null;\n    this.#afterMutation(CartEvents.CLEARED, { items: previousItems });\n  }\n\n  /**\n   * Aplica un cupón del catálogo configurado.\n   * @param {string} code - Se normaliza (mayúsculas, sin espacios).\n   * @throws {CouponError} Si no hay catálogo o el código no existe.\n   */\n  applyCoupon(code) {\n    if (!this.#couponBook) {\n      throw new CouponError('No hay un CouponBook configurado en este carrito');\n    }\n    const normalized = normalizeCouponCode(code);\n    const coupon = this.#couponBook.get(normalized);\n    if (!coupon) {\n      throw new CouponError(`Cupón no válido: ${code}`);\n    }\n    this.#couponCode = normalized;\n    this.#afterMutation(CartEvents.COUPON_APPLIED, { code: normalized, coupon });\n  }\n\n  /** Retira el cupón aplicado (operación idempotente). */\n  removeCoupon() {\n    if (this.#couponCode === null) return;\n    const previous = this.#couponCode;\n    this.#couponCode = null;\n    this.#afterMutation(CartEvents.COUPON_REMOVED, { code: previous });\n  }\n\n  /* ------------------------------------------------------------------ */\n  /* Serialización y persistencia                                         */\n  /* ------------------------------------------------------------------ */\n\n  /**\n   * Estado serializable del carrito (versionado).\n   * @returns {object}\n   */\n  toJSON() {\n    return {\n      version: STATE_VERSION,\n      items: [...this.#items.values()].map((item) => ({ ...item, options: { ...item.options } })),\n      couponCode: this.#couponCode,\n    };\n  }\n\n  /**\n   * Reconstruye un carrito a partir de un estado serializado.\n   * Las entradas inválidas se descartan para no romper la aplicación.\n   *\n   * @param {object} state - Estado generado por `toJSON()`.\n   * @param {object} [options] - Las mismas opciones que el constructor.\n   * @returns {Cart}\n   * @throws {StateError} Si la versión del estado no es compatible.\n   */\n  static fromJSON(state, options = {}) {\n    return new Cart({ ...options, initialState: state });\n  }\n\n  /**\n   * Espera a que terminen los guardados pendientes (persistencia automática).\n   * @returns {Promise<void>}\n   */\n  flush() {\n    return this.#pendingSaves;\n  }\n\n  /* ------------------------------------------------------------------ */\n  /* Eventos                                                              */\n  /* ------------------------------------------------------------------ */\n\n  /**\n   * Suscribe un listener a un evento (ver `CartEvents`).\n   * @param {string} event\n   * @param {(payload: object) => void} handler\n   * @returns {() => void} Función para cancelar la suscripción.\n   */\n  on(event, handler) {\n    return this.#emitter.on(event, handler);\n  }\n\n  once(event, handler) {\n    return this.#emitter.once(event, handler);\n  }\n\n  off(event, handler) {\n    this.#emitter.off(event, handler);\n  }\n\n  /* ------------------------------------------------------------------ */\n  /* Internos                                                             */\n  /* ------------------------------------------------------------------ */\n\n  #currentDiscount() {\n    if (this.#couponCode === null || this.#couponBook === null) return null;\n    return this.#couponBook.get(this.#couponCode)?.discount ?? null;\n  }\n\n  #removeItem(item) {\n    this.#items.delete(item.key);\n    this.#afterMutation(CartEvents.ITEM_REMOVED, { item });\n  }\n\n  #assertStock(productId, quantity) {\n    if (!this.#stockService) return;\n    const available = this.#stockService.getAvailableQuantity?.(productId);\n    // Stock desconocido (null/undefined/no numérico) = sin límite.\n    if (typeof available !== 'number' || !Number.isFinite(available)) return;\n    if (quantity > available) {\n      throw new OutOfStockError(\n        `Stock insuficiente para \"${productId}\": solicitado ${quantity}, disponible ${available}`\n      );\n    }\n  }\n\n  #afterMutation(event, payload) {\n    this.#emitter.emit(event, payload);\n    this.#scheduleSave();\n  }\n\n  #scheduleSave() {\n    if (!this.#autoSave || this.#storage === null) return;\n    // Encadenamos los guardados para preservar el orden y no bloquear al llamador.\n    this.#pendingSaves = this.#pendingSaves.then(async () => {\n      try {\n        await this.#storage.setItem(this.#storageKey, JSON.stringify(this.toJSON()));\n      } catch (error) {\n        this.#emitter.emit(CartEvents.PERSISTENCE_ERROR, { error, key: this.#storageKey });\n      }\n    });\n  }\n\n  #restoreFromStorage() {\n    let raw;\n    try {\n      raw = this.#storage.getItem(this.#storageKey);\n    } catch (error) {\n      this.#emitter.emit(CartEvents.PERSISTENCE_ERROR, { error, key: this.#storageKey });\n      return;\n    }\n    if (raw === null || raw === undefined) return;\n\n    let state;\n    try {\n      state = JSON.parse(raw);\n    } catch (error) {\n      this.#emitter.emit(CartEvents.PERSISTENCE_ERROR, { error, key: this.#storageKey });\n      return;\n    }\n\n    try {\n      this.#hydrateState(state, 'storage');\n    } catch (error) {\n      this.#emitter.emit(CartEvents.PERSISTENCE_ERROR, { error, key: this.#storageKey });\n    }\n  }\n\n  #hydrateState(state, source) {\n    if (state === null || typeof state !== 'object') {\n      throw new StateError('Estado del carrito inválido');\n    }\n    const version = state.version ?? STATE_VERSION;\n    if (version !== STATE_VERSION) {\n      throw new StateError(`Versión de estado no soportada: ${version} (soportada: ${STATE_VERSION})`);\n    }\n\n    this.#items.clear();\n    this.#couponCode = null;\n\n    for (const raw of Array.isArray(state.items) ? state.items : []) {\n      const item = deserializeItem(raw);\n      if (item) this.#items.set(item.key, item);\n    }\n\n    if (typeof state.couponCode === 'string' && state.couponCode !== '') {\n      // Si el cupón ya no existe en el catálogo, se descarta.\n      if (!this.#couponBook || this.#couponBook.has(state.couponCode)) {\n        this.#couponCode = state.couponCode;\n      }\n    }\n\n    this.#emitter.emit(CartEvents.RESTORED, {\n      items: this.items,\n      couponCode: this.#couponCode,\n      source,\n    });\n  }\n}\n",
+              "path": "/var/tmp/bench/ws-9yqcsX2U/src/Cart.js"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Created file successfully: src/Cart.js"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796600226306,
+            "ran": 1796600226346,
+            "completed": 1796600226374
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_55072a2015e741ac9f9f7dd4",
+          "name": "write",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "content": "/**\n * Punto de entrada público del módulo.\n */\nexport * from './Cart.js';\nexport * from './pricing.js';\nexport * from './coupons.js';\nexport * from './storage.js';\nexport * from './models.js';\nexport * from './money.js';\nexport * from './errors.js';\nexport * from './emitter.js';\n",
+              "path": "/var/tmp/bench/ws-9yqcsX2U/src/index.js"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Created file successfully: src/index.js"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796600226311,
+            "ran": 1796600226354,
+            "completed": 1796600226377
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 4355,
+        "output": 4100,
+        "reasoning": 0,
+        "cache": {
+          "read": 19712,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_24db7e265001NE360eVjLDLtm2",
+      "time": {
+        "created": 1796600226417,
+        "firstToken": 1796600227325,
+        "streamed": 1796600271977,
+        "completed": 1796600271990
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "glm-5.4",
+        "providerID": "ol",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Now the tests. Two files: test/cart.test.js and test/pricing.test.js.\n\nLet me write tests carefully against the implementation.\n\ncart.test.js covers:\n1. add merges quantities\n2. invalid quantity → ValidationError\n3. invalid product → ValidationError\n4. options separate lines / key order irrelevant\n5. updateQuantity updates / 0 removes / invalid throws\n6. removeItem / LineNotFoundError\n7. clear + coupon removed\n8. percentage coupon + normalization\n9. fixed coupon clamped\n10. unknown coupon → CouponError, no book → CouponError\n11. totals with tax & shipping\n12. stock service\n13. events\n14. persistence restore + flush + persistence error\n15. toJSON/fromJSON + StateError + invalid items skipped\n16. getters totalQuantity/size/isEmpty\n17. money helpers\n\nLet me compute expected values:\n\n- Products: tee = createProduct({ id: 'tee', name: 'Camiseta', priceCents: 1999 }); mug = { id: 'mug', name: 'Taza', priceCents: 895 }.\n- add tee x2 → line total 3998; add mug x1 → subtotal 4893.\n- Coupon 10%: 489.3 → Math.round → 489. net = 4404. \n- flat shipping 590, tax 21% (no shipping in base): 4404 * 21 / 100 = 924.84 → 925. total = 4404 + 590 + 925 = 5919.\n- freeShippingOver(5000, 590): net 4404 < 5000 → 590. Then add more to reach: add tee... let's not.\n\nTest \"tax includeShipping\": percentageTax(10, {includeShipping:true}) over net 4404 + 590 = 4994 → 499.4 → 499.\n\nTest fixed coupon: subtotal 1000 (add product price 1000 x1), fixed 5000 → discount clamped 1000, total 0 (with default engine: no shipping/tax).\n\nStock: stockService returns 5 for 'tee'. add tee 3 → ok. add tee 3 more → newQuantity 6 > 5 → OutOfStockError. updateQuantity(key, 6) → throws; updateQuantity(key, 2) → ok. Also stock null → unlimited: another product with null available.\n\nEvents: collect into array via cart.on. Note: on 'item:added' etc.\n\nPersistence: \n```js\nconst storage = new InMemoryStorageAdapter();\nconst cart = new Cart({ storage, couponBook });\ncart.add(tee, 2); cart.applyCoupon('verano10'); // normalized\nawait cart.flush();\nconst raw = storage.getItem('shopping-cart'); // JSON\nconst restored = new Cart({ storage, couponBook });\nrestored.items[0].quantity === 2; restored.couponCode === 'VERANO10'.\n```\nNote: coupon 'VERANO10' must be in book for hydration to keep it. Book has it → kept. Good.\n\nPersistence error adapter: setItem throws → event 'persistence:error' emitted; also flush resolves (not rejects). getItem throwing in constructor: emits persistence error but since listener can't attach before construction... we can't observe that easily — skip getItem-throw test; test setItem throw instead (attach listener after construction, then mutate).\n\nWait: constructor restore path emits to no listeners — unobservable, fine.\n\nfromJSON: \n```js\nconst state = cart.toJSON();\nconst revived = Cart.fromJSON(state, { couponBook });\nrevieved.getTotals().totalCents ...\n```\nStateError: Cart.fromJSON({ version: 99 }) → throws StateError. Note: hydrateState throws inside constructor → constructor throws. Good.\n\nInvalid items skipped: fromJSON({ version: 1, items: [{ junk: true }, valid...] }) → only valid kept.\n\nMoney: toCents('19.99') === 1999; toCents(0.1) → 10; formatCents(1999) includes '€'? es-ES formats \"19,99 €\". With Intl full ICU, yes includes €. To be safe, assert typeof string and length > 0 and includes('€')? If ICU missing it would be \"EUR 19.99\"? Node has full-icu since 13 by default. I'll assert includes('€') — environment Node 22 full ICU. OK.\n\nRounding: percentageDiscount(10) over 1999? Let's test pricing engine directly:\n\npricing.test.js:\n- engine default: subtotal only.\n- percentageDiscount rounding: subtotal 1999, 15% → Math.round(299.85) = 300.\n- fixedDiscount clamp to subtotal.\n- custom discount strategy receives context lines.\n- shipping on empty cart = 0 even with flatShipping.\n- freeShippingOver threshold behavior (>= threshold → 0).\n- percentageTax includeShipping.\n- negative/NaN strategies sanitized to 0.\n- lines lineTotalCents computed.\n- invalid strategy type throws TypeError (constructor).\n- invalid percent throws ValidationError.\n\nCart events test details:\n\n```js\nconst events = [];\ncart.on(CartEvents.ITEM_ADDED, (p) => events.push(['added', p.item.productId]));\n```\n\nCareful: item:added payload {item}; item:updated {item, previousQuantity}; item:removed {item}; cart:cleared {items}; coupon:applied {code, coupon}.\n\nAlso Emitter error isolation test: listener throws → other listeners still called, and 'error' channel receives {event, error}. In cart context: attach after construction.\n\nLet me now write both test files fully.\n\nFor the stock test: getAvailableQuantity called with productId. Fake:\n\n```js\nconst stockService = { getAvailableQuantity: (id) => (id === 'tee' ? 5 : null) };\n```\n\nupdateQuantity for tee key: cart.items[0].key.\n\nOne subtlety in test: cart.add(tee, 2) merges → events: item:added then item:updated? First add creates, second merges → updated. Good.\n\nAlso test 'add returns frozen item'.\n\nNow the demo. examples/demo.js:\n\n```js\nimport { Cart, CartEvents, PricingEngine, CouponBook, InMemoryStorageAdapter, createProduct, percentageDiscount, fixedDiscount, percentageTax, freeShippingOver, formatCents } from '../src/index.js';\n\nconst couponBook = new CouponBook()\n  .register('VERANO10', { description: '10% de descuento', discount: percentageDiscount(10) })\n  .register('BIENVENIDA5', { description: '5€ de descuento', discount: fixedDiscount(500) });\n\nconst pricing = new PricingEngine({ tax: percentageTax(21), shipping: freeShippingOver(5000, 590) });\n\nconst cart = new Cart({ pricing, couponBook, storage: new InMemoryStorageAdapter(), storageKey: 'demo:cart' });\n\ncart.on(CartEvents.ITEM_ADDED, ...) console.log...\ncart.on(CartEvents.PERSISTENCE_ERROR, ({error}) => console.error(...));\n\ncart.add(createProduct({ id: 'camiseta', name: 'Camiseta básica', priceCents: 1999 }), 2, { talla: 'M', color: 'negro' });\ncart.add(createProduct({ id: 'taza', name: 'Taza', priceCents: 895 }), 1);\ncart.applyCoupon('verano10');\n\nprintReceipt(cart);\nawait cart.flush();\n\n// segunda \"sesión\": se restaura solo\nconst cart2 = new Cart({ pricing, couponBook, storage: ... }) \n```\n\nWait — new InMemoryStorageAdapter in session 2 must be the SAME adapter instance to restore. In demo: reuse `storage` variable.\n\nPrint receipt with formatCents:\n\n```js\nfunction printReceipt(cart) {\n  const totals = cart.getTotals();\n  console.log('--- Recibo ---');\n  for (const line of totals.lines) console.log(`${line.name} x${line.quantity} — ${formatCents(line.lineTotalCents)}`);\n  ...\n}\n```\n\nNote: `line.options` display. Fine.\n\nAlso note demo runs with node examples/demo.js from project root. Good.\n\nNow README (Spanish). Structure:\n- Título + descripción\n- Características\n- Inicio rápido (instalar no deps, ejecutar demo/tests)\n- Uso básico code sample\n- Arquitectura (árbol de archivos + explicación pipeline)\n- Extensibilidad: estrategias de precio, cupones, storage, stock, eventos (each with snippet)\n- Modelo de datos & dinero en céntimos\n- API resumen (tablas)\n- Eventos tabla\n- Persistencia & serialización\n- Tests\n\nLet me write the tests first, run them, then README last (README reflects final behavior). Actually write README after tests pass. Order: tests → run → fix → demo → README.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1796600227327,
+            "completed": 1796600271962
+          }
+        },
+        {
+          "type": "text",
+          "text": "Ahora los tests con `node:test`:"
+        },
+        {
+          "type": "tool",
+          "id": "call_0b29394adf2a4c43b0504b8b",
+          "name": "write",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "content": "import test from 'node:test';\nimport assert from 'node:assert/strict';\n\nimport {\n  Cart,\n  CartEvents,\n  CouponBook,\n  InMemoryStorageAdapter,\n  createProduct,\n  formatCents,\n  toCents,\n  fixedDiscount,\n  flatShipping,\n  freeShippingOver,\n  percentageDiscount,\n  percentageTax,\n} from '../src/index.js';\nimport { CouponError } from '../src/errors.js';\nimport { LineNotFoundError } from '../src/errors.js';\nimport { OutOfStockError } from '../src/errors.js';\nimport { StateError } from '../src/errors.js';\nimport { ValidationError } from '../src/errors.js';\n\nconst tee = createProduct({ id: 'tee', name: 'Camiseta', priceCents: 1999 });\nconst mug = createProduct({ id: 'mug', name: 'Taza', priceCents: 895 });\n\nfunction makeCouponBook() {\n  return new CouponBook()\n    .register('VERANO10', { description: '10% de descuento', discount: percentageDiscount(10) })\n    .register('BIENVENIDA5', { description: '5€ de descuento', discount: fixedDiscount(500) });\n}\n\ntest('add acumula cantidades del mismo producto y congela el precio', () => {\n  const cart = new Cart();\n  cart.add(tee, 2);\n  const merged = cart.add(tee, 3);\n\n  assert.equal(merged.quantity, 5);\n  assert.equal(merged.unitPriceCents, 1999);\n  assert.equal(cart.size, 1);\n  assert.equal(cart.totalQuantity, 5);\n  assert.equal(cart.getTotals().subtotalCents, 5 * 1999);\n  assert.ok(Object.isFrozen(merged));\n});\n\ntest('add valida la cantidad y el producto', () => {\n  const cart = new Cart();\n  assert.throws(() => cart.add(tee, 0), ValidationError);\n  assert.throws(() => cart.add(tee, -2), ValidationError);\n  assert.throws(() => cart.add(tee, 1.5), ValidationError);\n  assert.throws(() => cart.add({ id: 'x' }, 1), ValidationError);\n  assert.throws(() => cart.add({ id: 'x', name: 'X', priceCents: 12.5 }, 1), ValidationError);\n  assert.throws(() => cart.add({ id: 'x', name: 'X', priceCents: -1 }, 1), ValidationError);\n  assert.throws(() => cart.add(null, 1), ValidationError);\n});\n\ntest('options crean líneas distintas y el orden de las claves no importa', () => {\n  const cart = new Cart();\n  const a = cart.add(tee, 1, { talla: 'M', color: 'negro' });\n  const b = cart.add(tee, 1, { color: 'negro', talla: 'M' });\n  const c = cart.add(tee, 1, { talla: 'L', color: 'negro' });\n\n  assert.equal(a.key, b.key);\n  assert.equal(cart.size, 2);\n  assert.equal(cart.getItem(a.key).quantity, 2);\n  assert.notEqual(a.key, c.key);\n  assert.deepEqual(c.options, { talla: 'L', color: 'negro' });\n\n  assert.throws(() => cart.add(tee, 1, { talla: { ancho: 2 } }), ValidationError);\n  assert.throws(() => cart.add(tee, 1, ['M']), ValidationError);\n});\n\ntest('updateQuantity actualiza, elimina al llegar a 0 y valida', () => {\n  const cart = new Cart();\n  const item = cart.add(tee, 2);\n  const key = item.key;\n\n  const updated = cart.updateQuantity(key, 4);\n  assert.equal(updated.quantity, 4);\n  assert.equal(cart.totalQuantity, 4);\n\n  assert.equal(cart.updateQuantity(key, 0), null);\n  assert.equal(cart.isEmpty, true);\n\n  assert.throws(() => cart.updateQuantity('inexistente', 1), LineNotFoundError);\n  assert.throws(() => cart.updateQuantity(key, -1), ValidationError);\n  assert.throws(() => cart.updateQuantity(key, 1.5), ValidationError);\n});\n\ntest('removeItem elimina la línea', () => {\n  const cart = new Cart();\n  const item = cart.add(mug, 1);\n  const removed = cart.removeItem(item.key);\n  assert.equal(removed.key, item.key);\n  assert.equal(cart.isEmpty, true);\n  assert.throws(() => cart.removeItem(item.key), LineNotFoundError);\n});\n\ntest('clear vacía líneas y cupón', () => {\n  const cart = new Cart({ couponBook: makeCouponBook() });\n  cart.add(tee, 1);\n  cart.applyCoupon('VERANO10');\n  cart.clear();\n\n  assert.equal(cart.isEmpty, true);\n  assert.equal(cart.couponCode, null);\n  assert.equal(cart.getTotals().totalCents, 0);\n});\n\ntest('cupón porcentual: normaliza el código y aplica el descuento', () => {\n  const cart = new Cart({ couponBook: makeCouponBook() });\n  cart.add(tee, 2); // 3998\n  cart.add(mug, 1); // 895\n  cart.applyCoupon('  verano10  ');\n\n  assert.equal(cart.couponCode, 'VERANO10');\n  assert.equal(cart.couponDescription, '10% de descuento');\n\n  const totals = cart.getTotals();\n  assert.equal(totals.subtotalCents, 4893);\n  assert.equal(totals.discountCents, 489); // 489.3 redondeado\n  assert.equal(totals.netSubtotalCents, 4404);\n  assert.equal(totals.totalCents, 4404);\n\n  cart.removeCoupon();\n  assert.equal(cart.couponCode, null);\n  assert.equal(cart.getTotals().totalCents, 4893);\n  // Idempotente\n  cart.removeCoupon();\n  assert.equal(cart.couponCode, null);\n});\n\ntest('cupón de cantidad fija no supera el subtotal', () => {\n  const cart = new Cart({ couponBook: makeCouponBook() });\n  cart.add(mug, 1); // 895 < 500\n  cart.applyCoupon('BIENVENIDA5');\n\n  const totals = cart.getTotals();\n  assert.equal(totals.discountCents, 895);\n  assert.equal(totals.totalCents, 0);\n});\n\ntest('cupones desconocidos o sin catálogo lanzan CouponError', () => {\n  const cart = new Cart({ couponBook: makeCouponBook() });\n  assert.throws(() => cart.applyCoupon('NOEXISTE'), CouponError);\n\n  const sinCatalogo = new Cart();\n  assert.throws(() => sinCatalogo.applyCoupon('VERANO10'), CouponError);\n  assert.throws(() => cart.applyCoupon('   '), ValidationError);\n});\n\ntest('impuestos y envío configurables en el motor de precios', () => {\n  const pricing = new PricingEngine({\n    tax: percentageTax(21),\n    shipping: freeShippingOver(5000, 590),\n  });\n  const cart = new Cart({ pricing, couponBook: makeCouponBook() });\n  cart.add(tee, 2); // 3998\n  cart.add(mug, 1); // 895\n  cart.applyCoupon('VERANO10');\n\n  const totals = cart.getTotals();\n  assert.equal(totals.subtotalCents, 4893);\n  assert.equal(totals.discountCents, 489);\n  assert.equal(totals.netSubtotalCents, 4404);\n  assert.equal(totals.shippingCents, 590); // 4404 < 5000\n  assert.equal(totals.taxCents, 925); // 21% de 4404 = 924.84\n  assert.equal(totals.totalCents, 4404 + 590 + 925);\n});\n\ntest('envío gratuito al superar el umbral', () => {\n  const pricing = new PricingEngine({ shipping: freeShippingOver(5000, 590) });\n  const cart = new Cart({ pricing });\n  cart.add(tee, 3); // 5997\n\n  assert.equal(cart.getTotals().shippingCents, 0);\n\n  const otro = new Cart({ pricing });\n  otro.add(tee, 2); // 3998\n  assert.equal(otro.getTotals().shippingCents, 590);\n});\n\ntest('stockService bloquea operaciones por encima del stock disponible', () => {\n  const stockService = { getAvailableQuantity: (productId) => (productId === 'tee' ? 5 : null) };\n  const cart = new Cart({ stockService });\n\n  cart.add(tee, 3);\n  assert.throws(() => cart.add(tee, 3), OutOfStockError); // 6 > 5\n\n  const key = cart.items[0].key;\n  assert.throws(() => cart.updateQuantity(key, 6), OutOfStockError);\n  cart.updateQuantity(key, 2); // válido\n  assert.equal(cart.totalQuantity, 2);\n\n  // Stock desconocido (null): sin límite\n  cart.add(mug, 100);\n  assert.equal(cart.getItem(mug.id).quantity, 100);\n});\n\ntest('eventos de mutación y aislamiento de errores de listeners', () => {\n  const cart = new Cart({ couponBook: makeCouponBook() });\n  const events = [];\n  cart.on(CartEvents.ITEM_ADDED, ({ item }) => events.push(['added', item.productId]));\n  cart.on(CartEvents.ITEM_UPDATED, ({ previousQuantity, item }) =>\n    events.push(['updated', previousQuantity, item.quantity])\n  );\n  cart.on(CartEvents.ITEM_REMOVED, ({ item }) => events.push(['removed', item.productId]));\n  cart.on(CartEvents.COUPON_APPLIED, ({ code }) => events.push(['coupon', code]));\n  cart.on(CartEvents.CLEARED, () => events.push(['cleared']));\n\n  cart.add(tee, 1);\n  cart.add(tee, 2);\n  cart.applyCoupon('VERANO10');\n  cart.removeItem(cart.items[0].key);\n  cart.clear();\n\n  assert.deepEqual(events, [\n    ['added', 'tee'],\n    ['updated', 1, 3],\n    ['coupon', 'VERANO10'],\n    ['removed', 'tee'],\n    ['cleared'],\n  ]);\n\n  // Un listener que lanza no interrumpe la operación ni a otros listeners.\n  const errors = [];\n  const cart2 = new Cart();\n  cart2.on(CartEvents.ERROR, ({ event, error }) => errors.push([event, error.message]));\n  letcalled = 0;\n  let called = 0;\n  cart2.on(CartEvents.ITEM_ADDED, () => {\n    called += 1;\n  });\n  cart2.on(CartEvents.ITEM_ADDED, () => {\n    throw new Error('fallo en listener');\n  });\n  cart2.on(CartEvents.ITEM_ADDED, () => {\n    called += 1;\n  });\n  cart2.add(mug, 1);\n\n  assert.equal(called, 2);\n  assert.deepEqual(errors, [['item:added', 'fallo en listener']]);\n});\n",
+              "path": "/var/tmp/bench/ws-9yqcsX2U/test/cart.test.js"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Created file successfully: test/cart.test.js"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796600271884,
+            "ran": 1796600271970,
+            "completed": 1796600271986
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 6748,
+        "output": 4417,
+        "reasoning": 0,
+        "cache": {
+          "read": 21440,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_24db89489001XdM2qC27ijGx32",
+      "time": {
+        "created": 1796600272021,
+        "firstToken": 1796600273189,
+        "streamed": 1796600274191,
+        "completed": 1796600274203
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "glm-5.4",
+        "providerID": "ol",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Oops — I left a typo line `letcalled = 0;` in the test file. I need to fix that. Let me edit it out.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1796600273191,
+            "completed": 1796600274181
+          }
+        },
+        {
+          "type": "text",
+          "text": "Corrijo una línea errónea que se me coló en el test:"
+        },
+        {
+          "type": "tool",
+          "id": "call_667bed3a04004e409ec8028a",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "/var/tmp/bench/ws-9yqcsX2U/test/cart.test.js",
+              "oldString": "  letcalled = 0;\n  let called = 0;",
+              "newString": "  let called = 0;"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Edited test/cart.test.js (1 replacement)"
+              }
+            ],
+            "metadata": {
+              "files": [
+                {
+                  "file": "test/cart.test.js",
+                  "patch": "Index: test/cart.test.js\n===================================================================\n--- test/cart.test.js\n+++ test/cart.test.js\n@@ -225,9 +225,8 @@\n   // Un listener que lanza no interrumpe la operación ni a otros listeners.\n   const errors = [];\n   const cart2 = new Cart();\n   cart2.on(CartEvents.ERROR, ({ event, error }) => errors.push([event, error.message]));\n-  letcalled = 0;\n   let called = 0;\n   cart2.on(CartEvents.ITEM_ADDED, () => {\n     called += 1;\n   });\n",
+                  "status": "modified",
+                  "additions": 0,
+                  "deletions": 1
+                }
+              ],
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796600274110,
+            "ran": 1796600274186,
+            "completed": 1796600274199
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 4457,
+        "output": 109,
+        "reasoning": 0,
+        "cache": {
+          "read": 28160,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_24db89d2b001HxKTzRL42GNcZr",
+      "time": {
+        "created": 1796600274228,
+        "firstToken": 1796600274750,
+        "streamed": 1796600289160,
+        "completed": 1796600289168
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "glm-5.4",
+        "providerID": "ol",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Now the second test file: persistence/serialization/money/pricing engine unit tests.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1796600274752,
+            "completed": 1796600289154
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_fa4eeecdcf2a47489b3fe7a2",
+          "name": "write",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "content": "import test from 'node:test';\nimport assert from 'node:assert/strict';\n\nimport {\n  Cart,\n  CartEvents,\n  CouponBook,\n  InMemoryStorageAdapter,\n  PricingEngine,\n  createProduct,\n  fixedDiscount,\n  flatShipping,\n  formatCents,\n  percentageDiscount,\n  percentageTax,\n  toCents,\n} from '../src/index.js';\nimport { StateError, ValidationError } from '../src/errors.js';\n\nconst tee = createProduct({ id: 'tee', name: 'Camiseta', priceCents: 1999 });\nconst mug = createProduct({ id: 'mug', name: 'Taza', priceCents: 895 });\n\nfunction makeCouponBook() {\n  return new CouponBook().register('VERANO10', {\n    description: '10% de descuento',\n    discount: percentageDiscount(10),\n  });\n}\n\ntest('toJSON y fromJSON hacen un recorrido completo del estado', () => {\n  const pricing = new PricingEngine({ tax: percentageTax(21), shipping: flatShipping(590) });\n  const cart = new Cart({ pricing, couponBook: makeCouponBook() });\n  cart.add(tee, 2, { talla: 'M' });\n  cart.add(mug, 1);\n  cart.applyCoupon('VERANO10');\n\n  const state = cart.toJSON();\n  const revived = Cart.fromJSON(state, { pricing, couponBook: makeCouponBook() });\n\n  assert.equal(revived.size, 2);\n  assert.equal(revived.totalQuantity, 3);\n  assert.equal(revived.couponCode, 'VERANO10');\n  assert.equal(revived.items[0].quantity, 2);\n  assert.equal(revived.items[0].options.talla, 'M');\n  assert.deepEqual(revived.getTotals(), cart.getTotals());\n});\n\ntest('fromJSON descarta entradas inválidas y rechaza versiones no soportadas', () => {\n  const cart = Cart.fromJSON({\n    version: 1,\n    items: [\n      { productId: 'tee', name: 'Camiseta', unitPriceCents: 1999, quantity: 2, options: {} },\n      { productId: '', name: 'Roto', unitPriceCents: -5, quantity: 1 },\n      'basura',\n      null,\n    ],\n    couponCode: 'NOEXISTE',\n  });\n\n  assert.equal(cart.size, 1);\n  assert.equal(cart.items[0].productId, 'tee');\n  assert.equal(cart.couponCode, null); // el cupón no está en el catálogo\n\n  assert.throws(() => Cart.fromJSON({ version: 99, items: [] }), StateError);\n  assert.throws(() => Cart.fromJSON(null), StateError);\n});\n\ntest('persistencia: el carrito se restaura automáticamente del storage', async () => {\n  const storage = new InMemoryStorageAdapter();\n  const couponBook = makeCouponBook();\n\n  const cart = new Cart({ storage, storageKey: 'test:cart', couponBook });\n  cart.add(tee, 2);\n  cart.add(mug, 1, { color: 'rojo' });\n  cart.applyCoupon('verano10');\n  await cart.flush();\n\n  assert.ok(storage.getItem('test:cart'));\n  assert.deepEqual(JSON.parse(storage.getItem('test:cart')).items.length, 2);\n\n  const restored = new Cart({ storage, storageKey: 'test:cart', couponBook });\n  assert.equal(restored.size, 2);\n  assert.equal(restored.getItem('tee').quantity, 2);\n  assert.equal(restored.getItem('mug::color=rojo').quantity, 1);\n  assert.equal(restored.couponCode, 'VERANO10');\n});\n\ntest('persistencia: initialState tiene prioridad sobre el storage', () => {\n  const storage = new InMemoryStorageAdapter();\n  storage.setItem('test:cart', JSON.stringify({ version: 1, items: [], couponCode: null }));\n\n  const cart = new Cart({\n    storage,\n    storageKey: 'test:cart',\n    initialState: {\n      version: 1,\n      items: [{ productId: 'mug', name: 'Taza', unitPriceCents: 895, quantity: 1, options: {} }],\n      couponCode: null,\n    },\n  });\n\n  assert.equal(cart.size, 1);\n  assert.equal(cart.items[0].productId, 'mug');\n});\n\ntest('persistencia: los errores de guardado no rompen el carrito', async () => {\n  const failingStorage = {\n    getItem: () => null,\n    setItem: () => {\n      throw new Error('disco lleno');\n    },\n    removeItem: () => {},\n  };\n\n  const cart = new Cart({ storage: failingStorage });\n  const errors = [];\n  cart.on(CartEvents.PERSISTENCE_ERROR, ({ error, key }) => errors.push([error.message, key]));\n\n  cart.add(tee, 1); // no lanza\n  await cart.flush(); // la cadena de guardado no se rechaza\n\n  assert.deepEqual(errors, [['disco lleno', 'shopping-cart']]);\n  assert.equal(cart.size, 1);\n});\n\ntest('persistencia: autoSave desactivado no escribe en el storage', async () => {\n  const storage = new InMemoryStorageAdapter();\n  const cart = new Cart({ storage, autoSave: false });\n  cart.add(tee, 1);\n  await cart.flush();\n  assert.equal(storage.getItem('shopping-cart'), null);\n});\n\ntest('descuento con redondeo correcto', () => {\n  const engine = new PricingEngine();\n  // 1999 * 15 / 100 = 299.85 -> 300\n  const totals = engine.compute(\n    [{ key: 'tee', productId: 'tee', name: 'Camiseta', unitPriceCents: 1999, quantity: 1, options: {} }],\n    { discount: percentageDiscount(15) }\n  );\n  assert.equal(totals.discountCents, 300);\n  assert.equal(totals.totalCents, 1699);\n});\n\ntest('estrategias personalizadas reciben el contexto completo', () => {\n  const calls = [];\n  const engine = new PricingEngine({\n    tax: (ctx) => {\n      calls.push(ctx);\n      return 100;\n    },\n    shipping: (ctx) => (ctx.netSubtotalCents > 1000 ? 0 : 300),\n  });\n\n  const totals = engine.compute([\n    { key: 'a', productId: 'a', name: 'A', unitPriceCents: 900, quantity: 2, options: {} },\n  ], { discount: () => 100 });\n\n  assert.equal(totals.subtotalCents, 1800);\n  assert.equal(totals.discountCents, 100);\n  assert.equal(totals.netSubtotalCents, 1700);\n  assert.equal(totals.shippingCents, 0);\n  assert.equal(totals.taxCents, 100);\n  assert.equal(totals.totalCents, 1800);\n  assert.equal(calls.length, 1);\n  assert.equal(calls[0].shippingCents, 0);\n  assert.equal(calls[0].lines[0].lineTotalCents, 1800);\n});\n\ntest('estrategias inválidas se sanean a 0 céntimos', () => {\n  const engine = new PricingEngine({\n    tax: () => Number.NaN,\n    shipping: () => -50,\n  });\n  const totals = engine.compute([\n    { key: 'a', productId: 'a', name: 'A', unitPriceCents: 500, quantity: 1, options: {} },\n  ], { discount: () => 99999 });\n\n  assert.equal(totals.discountCents, 500); // recortado al subtotal\n  assert.equal(totals.shippingCents, 0);\n  assert.equal(totals.taxCents, 0);\n  assert.equal(totals.totalCents, 0);\n});\n\ntest('un carrito vacío no paga envío', () => {\n  const engine = new PricingEngine({ shipping: flatShipping(590) });\n  const totals = engine.compute([]);\n  assert.equal(totals.shippingCents, 0);\n  assert.equal(totals.totalCents, 0);\n});\n\ntest('validación de fábricas de estrategias', () => {\n  assert.throws(() => percentageDiscount(150), ValidationError);\n  assert.throws(() => percentageDiscount(-1), ValidationError);\n  assert.throws(() => fixedDiscount(-5), ValidationError);\n  assert.throws(() => flatShipping(-1), ValidationError);\n  assert.throws(() => percentageTax(-3), ValidationError);\n  assert.throws(() => new PricingEngine({ tax: 'no-funcion' }), TypeError);\n  assert.throws(() => new PricingEngine({ shipping: null }), TypeError);\n});\n\ntest('utilidades de dinero', () => {\n  assert.equal(toCents('19.99'), 1999);\n  assert.equal(toCents(0.1), 10);\n  assert.throws(() => toCents('abc'), ValidationError);\n\n  const formatted = formatCents(1999);\n  assert.equal(typeof formatted, 'string');\n  assert.ok(formatted.includes('€'), formatted);\n  assert.throws(() => formatCents(19.99), ValidationError);\n});\n",
+              "path": "/var/tmp/bench/ws-9yqcsX2U/test/pricing.test.js"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Created file successfully: test/pricing.test.js"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796600289063,
+            "ran": 1796600289158,
+            "completed": 1796600289165
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 163,
+        "output": 2051,
+        "reasoning": 0,
+        "cache": {
+          "read": 32576,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_24db8d7a0001CRBlqCDY26veBI",
+      "time": {
+        "created": 1796600289190,
+        "firstToken": 1796600291422,
+        "streamed": 1796600291492,
+        "completed": 1796600291895
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "glm-5.4",
+        "providerID": "ol",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_742696fcdade4bb8849a5877",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "npm test",
+              "workdir": "/var/tmp/bench/ws-9yqcsX2U"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "\n> carrito-compra@1.0.0 test\n> node --test\n\nTAP version 13\n# Subtest: add acumula cantidades del mismo producto y congela el precio\nok 1 - add acumula cantidades del mismo producto y congela el precio\n  ---\n  duration_ms: 1.834553\n  type: 'test'\n  ...\n# Subtest: add valida la cantidad y el producto\nok 2 - add valida la cantidad y el producto\n  ---\n  duration_ms: 0.399121\n  type: 'test'\n  ...\n# Subtest: options crean líneas distintas y el orden de las claves no importa\nok 3 - options crean líneas distintas y el orden de las claves no importa\n  ---\n  duration_ms: 0.843347\n  type: 'test'\n  ...\n# Subtest: updateQuantity actualiza, elimina al llegar a 0 y valida\nnot ok 4 - updateQuantity actualiza, elimina al llegar a 0 y valida\n  ---\n  duration_ms: 0.484225\n  type: 'test'\n  location: '/var/tmp/bench/ws-9yqcsX2U/test/cart.test.js:73:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    The error is expected to be an instance of \"ValidationError\". Received \"LineNotFoundError\"\n    \n    Error message:\n    \n    Línea no encontrada: tee\n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  stack: |-\n    TestContext.<anonymous> (file:///var/tmp/bench/ws-9yqcsX2U/test/cart.test.js:86:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)\n  ...\n# Subtest: removeItem elimina la línea\nok 5 - removeItem elimina la línea\n  ---\n  duration_ms: 0.161794\n  type: 'test'\n  ...\n# Subtest: clear vacía líneas y cupón\nok 6 - clear vacía líneas y cupón\n  ---\n  duration_ms: 0.218518\n  type: 'test'\n  ...\n# Subtest: cupón porcentual: normaliza el código y aplica el descuento\nok 7 - cupón porcentual: normaliza el código y aplica el descuento\n  ---\n  duration_ms: 0.247285\n  type: 'test'\n  ...\n# Subtest: cupón de cantidad fija no supera el subtotal\nnot ok 8 - cupón de cantidad fija no supera el subtotal\n  ---\n  duration_ms: 0.300895\n  type: 'test'\n  location: '/var/tmp/bench/ws-9yqcsX2U/test/cart.test.js:133:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    500 !== 895\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 895\n  actual: 500\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file:///var/tmp/bench/ws-9yqcsX2U/test/cart.test.js:139:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)\n  ...\n# Subtest: cupones desconocidos o sin catálogo lanzan CouponError\nok 9 - cupones desconocidos o sin catálogo lanzan CouponError\n  ---\n  duration_ms: 0.302833\n  type: 'test'\n  ...\n# Subtest: impuestos y envío configurables en el motor de precios\nnot ok 10 - impuestos y envío configurables en el motor de precios\n  ---\n  duration_ms: 0.900741\n  type: 'test'\n  location: '/var/tmp/bench/ws-9yqcsX2U/test/cart.test.js:152:1'\n  failureType: 'testCodeFailure'\n  error: 'PricingEngine is not defined'\n  code: 'ERR_TEST_FAILURE'\n  name: 'ReferenceError'\n  stack: |-\n    TestContext.<anonymous> (file:///var/tmp/bench/ws-9yqcsX2U/test/cart.test.js:153:19)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)\n  ...\n# Subtest: envío gratuito al superar el umbral\nnot ok 11 - envío gratuito al superar el umbral\n  ---\n  duration_ms: 0.141565\n  type: 'test'\n  location: '/var/tmp/bench/ws-9yqcsX2U/test/cart.test.js:171:1'\n  failureType: 'testCodeFailure'\n  error: 'PricingEngine is not defined'\n  code: 'ERR_TEST_FAILURE'\n  name: 'ReferenceError'\n  stack: |-\n    TestContext.<anonymous> (file:///var/tmp/bench/ws-9yqcsX2U/test/cart.test.js:172:19)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)\n  ...\n# Subtest: stockService bloquea operaciones por encima del stock disponible\nok 12 - stockService bloquea operaciones por encima del stock disponible\n  ---\n  duration_ms: 0.262848\n  type: 'test'\n  ...\n# Subtest: eventos de mutación y aislamiento de errores de listeners\nok 13 - eventos de mutación y aislamiento de errores de listeners\n  ---\n  duration_ms: 0.306444\n  type: 'test'\n  ...\n# Subtest: toJSON y fromJSON hacen un recorrido completo del estado\nok 14 - toJSON y fromJSON hacen un recorrido completo del estado\n  ---\n  duration_ms: 2.232786\n  type: 'test'\n  ...\n# Subtest: fromJSON descarta entradas inválidas y rechaza versiones no soportadas\nnot ok 15 - fromJSON descarta entradas inválidas y rechaza versiones no soportadas\n  ---\n  duration_ms: 0.683598\n  type: 'test'\n  location: '/var/tmp/bench/ws-9yqcsX2U/test/pricing.test.js:48:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    'NOEXISTE' !== null\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: ~\n  actual: 'NOEXISTE'\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file:///var/tmp/bench/ws-9yqcsX2U/test/pricing.test.js:62:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n# Subtest: persistencia: el carrito se restaura automáticamente del storage\nok 16 - persistencia: el carrito se restaura automáticamente del storage\n  ---\n  duration_ms: 0.368393\n  type: 'test'\n  ...\n# Subtest: persistencia: initialState tiene prioridad sobre el storage\nok 17 - persistencia: initialState tiene prioridad sobre el storage\n  ---\n  duration_ms: 0.147868\n  type: 'test'\n  ...\n# Subtest: persistencia: los errores de guardado no rompen el carrito\nok 18 - persistencia: los errores de guardado no rompen el carrito\n  ---\n  duration_ms: 0.233475\n  type: 'test'\n  ...\n# Subtest: persistencia: autoSave desactivado no escribe en el storage\nok 19 - persistencia: autoSave desactivado no escribe en el storage\n  ---\n  duration_ms: 0.09858\n  type: 'test'\n  ...\n# Subtest: descuento con redondeo correcto\nok 20 - descuento con redondeo correcto\n  ---\n  duration_ms: 0.085323\n  type: 'test'\n  ...\n# Subtest: estrategias personalizadas reciben el contexto completo\nok 21 - estrategias personalizadas reciben el contexto completo\n  ---\n  duration_ms: 0.108297\n  type: 'test'\n  ...\n# Subtest: estrategias inválidas se sanean a 0 céntimos\nok 22 - estrategias inválidas se sanean a 0 céntimos\n  ---\n  duration_ms: 1.132256\n  type: 'test'\n  ...\n# Subtest: un carrito vacío no paga envío\nok 23 - un carrito vacío no paga envío\n  ---\n  duration_ms: 0.242722\n  type: 'test'\n  ...\n# Subtest: validación de fábricas de estrategias\nok 24 - validación de fábricas de estrategias\n  ---\n  duration_ms: 0.44781\n  type: 'test'\n  ...\n# Subtest: utilidades de dinero\nok 25 - utilidades de dinero\n  ---\n  duration_ms: 21.707721\n  type: 'test'\n  ...\n1..25\n# tests 25\n# suites 0\n# pass 20\n# fail 5\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 93.528817\nnpm notice\nnpm notice New major version of npm available! 10.9.9 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"
+              },
+              {
+                "type": "text",
+                "text": "Exit code: 1"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 1
+            }
+          },
+          "time": {
+            "created": 1796600291423,
+            "ran": 1796600291490,
+            "completed": 1796600291893
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 2099,
+        "output": 31,
+        "reasoning": 0,
+        "cache": {
+          "read": 32704,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_24db8e240001aoSlG3p6X73cC2",
+      "time": {
+        "created": 1796600291909,
+        "firstToken": 1796600292900,
+        "streamed": 1796600304376,
+        "completed": 1796600304393
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "glm-5.4",
+        "providerID": "ol",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "5 failures, all in the tests themselves (my mistakes), not in the implementation:\n\n1. Test 4: `cart.updateQuantity(key, -1)` after the line was removed at qty 0 — the line no longer exists, so LineNotFoundError is thrown before quantity validation. That's correct implementation behavior. Fix test: use a fresh line to test invalid quantity. I'll re-add then assert throws ValidationError.\n\n2. Test 8: fixed coupon of 500 cents over subtotal 895 → discount = 500 (clamped to subtotal only when exceeding). I mistakenly expected 895. 500 < 895 so discount 500, total 395. Fix expectations: use `BIENVENIDA5` = 500 cents; subtotal 895 → discount 500, total 395. Also add a case where fixed > subtotal: register a bigger coupon or use mug x1 with fixed 500... Actually to test clamping, subtotal 895 < coupon? No: 500 < 895. Need coupon amount > subtotal: mug price 895, coupon 'BIENVENIDA5' is 500 → not clamped. Better test with cart where subtotal < 500: product price 300. Let me restructure: add product {priceCents: 300}, apply BIENVENIDA5 → discount clamped to 300, total 0. And also assert non-clamped case: mug (895) → discount 500, total 395.\n\n3. Test 10 & 11: `PricingEngine` not imported in cart.test.js. Add import.\n\n4. Test 15: fromJSON with couponCode 'NOEXISTE' — no couponBook configured in that Cart, so my hydrate logic keeps the coupon when `!this.#couponBook` (I coded: `if (!this.#couponBook || this.#couponBook.has(code))`). Without a book, the code is kept. Test expected null. Hmm — which behavior do I want? In test 14 (roundtrip) I pass couponBook so coupon restored. Without book, keeping the code means `couponCode` shows a coupon with no effect (discount null). I think dropping when no book is safer/less surprising? But then a cart restored without book then later... you can't set book later. Keeping the code without book is actually arguably useful (book added later? not possible). Decision: keep current behavior (keep code if no book configured) but fix the test to assert that, and separately assert that with a book the unknown coupon is dropped. Let me restructure test 15:\n\n```js\nconst cart = Cart.fromJSON({... couponCode: 'NOEXISTE'});\nassert.equal(cart.size, 1);\nassert.equal(cart.couponCode, 'NOEXISTE'); // sin catálogo se conserva el código\nconst conCatalogo = Cart.fromJSON({...same..., couponCode: 'NOEXISTE'}, { couponBook: makeCouponBook() });\nassert.equal(conCatalogo.couponCode, null); // el cupón no está en el catálogo → descartado\n```\n\nWait, but in the same test, items list contains invalid entries. Keep both checks.\n\nHmm, actually reconsider: is keeping a dead coupon code good UX? With no CouponBook, applyCoupon throws CouponError anyway; couponCode getter showing 'NOEXISTE' but getTotals discount 0. Slightly odd but harmless. Alternatively drop always when book can't verify. Simpler mental model: \"el cupón se conserva solo si el catálogo lo valida; si no hay catálogo, se conserva\". I'll keep implementation, adjust test.\n\nLet me fix the test file accordingly.\n\nAlso fix test 4:\n\n```js\ntest('updateQuantity actualiza, elimina al llegar a 0 y valida', () => {\n  const cart = new Cart();\n  const item = cart.add(tee, 2);\n  const key = item.key;\n\n  const updated = cart.updateQuantity(key, 4);\n  assert.equal(updated.quantity, 4);\n\n  assert.throws(() => cart.updateQuantity(key, -1), ValidationError);\n  assert.throws(() => cart.updateQuantity(key, 1.5), ValidationError);\n\n  assert.equal(cart.updateQuantity(key, 0), null);\n  assert.equal(cart.isEmpty, true);\n  assert.throws(() => cart.updateQuantity('inexistente', 1), LineNotFoundError);\n});\n```\n\nAnd test 8:\n\n```js\ntest('cupón de cantidad fija: descuenta y se recorta al subtotal', () => {\n  const cart = new Cart({ couponBook: makeCouponBook() });\n  cart.add(mug, 1); // 895\n  cart.applyCoupon('BIENVENIDA5');\n  let totals = cart.getTotals();\n  assert.equal(totals.discountCents, 500);\n  assert.equal(totals.totalCents, 395);\n\n  const barato = new Cart({ couponBook: makeCouponBook() });\n  barato.add({ id: 'imán', name: 'Imán', priceCents: 300 }, 1);\n  barato.applyCoupon('BIENVENIDA5');\n  totals = barato.getTotals();\n  assert.equal(totals.discountCents, 300); // recortado\n  assert.equal(totals.totalCents, 0);\n});\n```\n\nNote: product literal without createProduct — validateProduct allows plain object. Fine.\n\nFix imports: add PricingEngine to cart.test.js imports.\n\nThen rerun.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1796600292902,
+            "completed": 1796600304364
+          }
+        },
+        {
+          "type": "text",
+          "text": "Los 5 fallos son errores míos en los tests, no en la implementación. Los corrijo:"
+        },
+        {
+          "type": "tool",
+          "id": "call_4b9fbcc6340f42ae9447e47f",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "/var/tmp/bench/ws-9yqcsX2U/test/cart.test.js",
+              "newString": "import {\n  Cart,\n  CartEvents,\n  CouponBook,\n  InMemoryStorageAdapter,\n  PricingEngine,\n  createProduct,\n  formatCents,\n  toCents,\n  fixedDiscount,\n  flatShipping,\n  freeShippingOver,\n  percentageDiscount,\n  percentageTax,\n} from '../src/index.js';",
+              "oldString": "import {\n  Cart,\n  CartEvents,\n  CouponBook,\n  InMemoryStorageAdapter,\n  createProduct,\n  formatCents,\n  toCents,\n  fixedDiscount,\n  flatShipping,\n  freeShippingOver,\n  percentageDiscount,\n  percentageTax,\n} from '../src/index.js';"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Edited test/cart.test.js (1 replacement)"
+              }
+            ],
+            "metadata": {
+              "files": [
+                {
+                  "file": "test/cart.test.js",
+                  "patch": "Index: test/cart.test.js\n===================================================================\n--- test/cart.test.js\n+++ test/cart.test.js\n@@ -5,8 +5,9 @@\n   Cart,\n   CartEvents,\n   CouponBook,\n   InMemoryStorageAdapter,\n+  PricingEngine,\n   createProduct,\n   formatCents,\n   toCents,\n   fixedDiscount,\n",
+                  "status": "modified",
+                  "additions": 1,
+                  "deletions": 0
+                }
+              ],
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796600304251,
+            "ran": 1796600304367,
+            "completed": 1796600304380
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_18eefe7b0c004f3f89c0e6f1",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "/var/tmp/bench/ws-9yqcsX2U/test/cart.test.js",
+              "newString": "  const updated = cart.updateQuantity(key, 4);\n  assert.equal(updated.quantity, 4);\n  assert.equal(cart.totalQuantity, 4);\n\n  assert.throws(() => cart.updateQuantity(key, -1), ValidationError);\n  assert.throws(() => cart.updateQuantity(key, 1.5), ValidationError);\n\n  assert.equal(cart.updateQuantity(key, 0), null);\n  assert.equal(cart.isEmpty, true);\n\n  assert.throws(() => cart.updateQuantity('inexistente', 1), LineNotFoundError);",
+              "oldString": "  const updated = cart.updateQuantity(key, 4);\n  assert.equal(updated.quantity, 4);\n  assert.equal(cart.totalQuantity, 4);\n\n  assert.equal(cart.updateQuantity(key, 0), null);\n  assert.equal(cart.isEmpty, true);\n\n  assert.throws(() => cart.updateQuantity('inexistente', 1), LineNotFoundError);\n  assert.throws(() => cart.updateQuantity(key, -1), ValidationError);\n  assert.throws(() => cart.updateQuantity(key, 1.5), ValidationError);"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Edited test/cart.test.js (1 replacement)"
+              }
+            ],
+            "metadata": {
+              "files": [
+                {
+                  "file": "test/cart.test.js",
+                  "patch": "Index: test/cart.test.js\n===================================================================\n--- test/cart.test.js\n+++ test/cart.test.js\n@@ -79,14 +79,15 @@\n   const updated = cart.updateQuantity(key, 4);\n   assert.equal(updated.quantity, 4);\n   assert.equal(cart.totalQuantity, 4);\n \n+  assert.throws(() => cart.updateQuantity(key, -1), ValidationError);\n+  assert.throws(() => cart.updateQuantity(key, 1.5), ValidationError);\n+\n   assert.equal(cart.updateQuantity(key, 0), null);\n   assert.equal(cart.isEmpty, true);\n \n   assert.throws(() => cart.updateQuantity('inexistente', 1), LineNotFoundError);\n-  assert.throws(() => cart.updateQuantity(key, -1), ValidationError);\n-  assert.throws(() => cart.updateQuantity(key, 1.5), ValidationError);\n });\n \n test('removeItem elimina la línea', () => {\n   const cart = new Cart();\n",
+                  "status": "modified",
+                  "additions": 3,
+                  "deletions": 2
+                }
+              ],
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796600304254,
+            "ran": 1796600304370,
+            "completed": 1796600304385
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_30e897602bca49468386b451",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "/var/tmp/bench/ws-9yqcsX2U/test/cart.test.js",
+              "newString": "test('cupón de cantidad fija: descuenta y se recorta al subtotal', () => {\n  const cart = new Cart({ couponBook: makeCouponBook() });\n  cart.add(mug, 1); // 895\n  cart.applyCoupon('BIENVENIDA5');\n\n  let totals = cart.getTotals();\n  assert.equal(totals.discountCents, 500);\n  assert.equal(totals.totalCents, 395);\n\n  // Si el cupón supera el subtotal, se recorta (el total nunca es negativo).\n  const barato = new Cart({ couponBook: makeCouponBook() });\n  barato.add({ id: 'iman', name: 'Imán', priceCents: 300 }, 1);\n  barato.applyCoupon('BIENVENIDA5');\n  totals = barato.getTotals();\n  assert.equal(totals.discountCents, 300);\n  assert.equal(totals.totalCents, 0);\n});",
+              "oldString": "test('cupón de cantidad fija no supera el subtotal', () => {\n  const cart = new Cart({ couponBook: makeCouponBook() });\n  cart.add(mug, 1); // 895 < 500\n  cart.applyCoupon('BIENVENIDA5');\n\n  const totals = cart.getTotals();\n  assert.equal(totals.discountCents, 895);\n  assert.equal(totals.totalCents, 0);\n});"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Edited test/cart.test.js (1 replacement)"
+              }
+            ],
+            "metadata": {
+              "files": [
+                {
+                  "file": "test/cart.test.js",
+                  "patch": "Index: test/cart.test.js\n===================================================================\n--- test/cart.test.js\n+++ test/cart.test.js\n@@ -131,15 +131,23 @@\n   cart.removeCoupon();\n   assert.equal(cart.couponCode, null);\n });\n \n-test('cupón de cantidad fija no supera el subtotal', () => {\n+test('cupón de cantidad fija: descuenta y se recorta al subtotal', () => {\n   const cart = new Cart({ couponBook: makeCouponBook() });\n-  cart.add(mug, 1); // 895 < 500\n+  cart.add(mug, 1); // 895\n   cart.applyCoupon('BIENVENIDA5');\n \n-  const totals = cart.getTotals();\n-  assert.equal(totals.discountCents, 895);\n+  let totals = cart.getTotals();\n+  assert.equal(totals.discountCents, 500);\n+  assert.equal(totals.totalCents, 395);\n+\n+  // Si el cupón supera el subtotal, se recorta (el total nunca es negativo).\n+  const barato = new Cart({ couponBook: makeCouponBook() });\n+  barato.add({ id: 'iman', name: 'Imán', priceCents: 300 }, 1);\n+  barato.applyCoupon('BIENVENIDA5');\n+  totals = barato.getTotals();\n+  assert.equal(totals.discountCents, 300);\n   assert.equal(totals.totalCents, 0);\n });\n \n test('cupones desconocidos o sin catálogo lanzan CouponError', () => {\n",
+                  "status": "modified",
+                  "additions": 12,
+                  "deletions": 4
+                }
+              ],
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796600304256,
+            "ran": 1796600304373,
+            "completed": 1796600304391
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 2666,
+        "output": 1935,
+        "reasoning": 0,
+        "cache": {
+          "read": 34752,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_24db91314001ru0DNSCFrwoSvn",
+      "time": {
+        "created": 1796600304411,
+        "firstToken": 1796600306007,
+        "streamed": 1796600308444,
+        "completed": 1796600308454
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "glm-5.4",
+        "providerID": "ol",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Now fix test 15 in pricing.test.js to reflect the designed behavior (coupon kept when no book; dropped when book doesn't recognize it).",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1796600306009,
+            "completed": 1796600308438
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_68302a2fd4914933898234ab",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "/var/tmp/bench/ws-9yqcsX2U/test/pricing.test.js",
+              "newString": "test('fromJSON descarta entradas inválidas y rechaza versiones no soportadas', () => {\n  const state = {\n    version: 1,\n    items: [\n      { productId: 'tee', name: 'Camiseta', unitPriceCents: 1999, quantity: 2, options: {} },\n      { productId: '', name: 'Roto', unitPriceCents: -5, quantity: 1 },\n      'basura',\n      null,\n    ],\n    couponCode: 'NOEXISTE',\n  };\n\n  const cart = Cart.fromJSON(state);\n  assert.equal(cart.size, 1);\n  assert.equal(cart.items[0].productId, 'tee');\n  // Sin catálogo no se puede validar el cupón, pero se conserva el código.\n  assert.equal(cart.couponCode, 'NOEXISTE');\n\n  // Con catálogo, un cupón que ya no existe se descarta.\n  const conCatalogo = Cart.fromJSON(state, { couponBook: makeCouponBook() });\n  assert.equal(conCatalogo.couponCode, null);\n\n  assert.throws(() => Cart.fromJSON({ version: 99, items: [] }), StateError);\n  assert.throws(() => Cart.fromJSON(null), StateError);\n});",
+              "oldString": "test('fromJSON descarta entradas inválidas y rechaza versiones no soportadas', () => {\n  const cart = Cart.fromJSON({\n    version: 1,\n    items: [\n      { productId: 'tee', name: 'Camiseta', unitPriceCents: 1999, quantity: 2, options: {} },\n      { productId: '', name: 'Roto', unitPriceCents: -5, quantity: 1 },\n      'basura',\n      null,\n    ],\n    couponCode: 'NOEXISTE',\n  });\n\n  assert.equal(cart.size, 1);\n  assert.equal(cart.items[0].productId, 'tee');\n  assert.equal(cart.couponCode, null); // el cupón no está en el catálogo\n\n  assert.throws(() => Cart.fromJSON({ version: 99, items: [] }), StateError);\n  assert.throws(() => Cart.fromJSON(null), StateError);\n});"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Edited test/pricing.test.js (1 replacement)"
+              }
+            ],
+            "metadata": {
+              "files": [
+                {
+                  "file": "test/pricing.test.js",
+                  "patch": "Index: test/pricing.test.js\n===================================================================\n--- test/pricing.test.js\n+++ test/pricing.test.js\n@@ -45,23 +45,29 @@\n   assert.deepEqual(revived.getTotals(), cart.getTotals());\n });\n \n test('fromJSON descarta entradas inválidas y rechaza versiones no soportadas', () => {\n-  const cart = Cart.fromJSON({\n+  const state = {\n     version: 1,\n     items: [\n       { productId: 'tee', name: 'Camiseta', unitPriceCents: 1999, quantity: 2, options: {} },\n       { productId: '', name: 'Roto', unitPriceCents: -5, quantity: 1 },\n       'basura',\n       null,\n     ],\n     couponCode: 'NOEXISTE',\n-  });\n+  };\n \n+  const cart = Cart.fromJSON(state);\n   assert.equal(cart.size, 1);\n   assert.equal(cart.items[0].productId, 'tee');\n-  assert.equal(cart.couponCode, null); // el cupón no está en el catálogo\n+  // Sin catálogo no se puede validar el cupón, pero se conserva el código.\n+  assert.equal(cart.couponCode, 'NOEXISTE');\n \n+  // Con catálogo, un cupón que ya no existe se descarta.\n+  const conCatalogo = Cart.fromJSON(state, { couponBook: makeCouponBook() });\n+  assert.equal(conCatalogo.couponCode, null);\n+\n   assert.throws(() => Cart.fromJSON({ version: 99, items: [] }), StateError);\n   assert.throws(() => Cart.fromJSON(null), StateError);\n });\n \n",
+                  "status": "modified",
+                  "additions": 9,
+                  "deletions": 3
+                }
+              ],
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796600308345,
+            "ran": 1796600308442,
+            "completed": 1796600308451
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 2012,
+        "output": 533,
+        "reasoning": 0,
+        "cache": {
+          "read": 37376,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_24db922f7001Z5yTQxmjQuYYYq",
+      "time": {
+        "created": 1796600308480,
+        "firstToken": 1796600312906,
+        "streamed": 1796600313005,
+        "completed": 1796600313204
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "glm-5.4",
+        "providerID": "ol",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_621cdc2edaca4ebfa9e4da40",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "npm test 2>&1 | tail -15",
+              "workdir": "/var/tmp/bench/ws-9yqcsX2U"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "# Subtest: utilidades de dinero\nok 25 - utilidades de dinero\n  ---\n  duration_ms: 15.374207\n  type: 'test'\n  ...\n1..25\n# tests 25\n# suites 0\n# pass 24\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 85.239514\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796600312907,
+            "ran": 1796600313003,
+            "completed": 1796600313201
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 15871,
+        "output": 39,
+        "reasoning": 0,
+        "cache": {
+          "read": 24064,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_24db9357d001UiE3Sjlzw2QcRG",
+      "time": {
+        "created": 1796600313217,
+        "firstToken": 1796600344876,
+        "streamed": 1796600344939,
+        "completed": 1796600345138
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "glm-5.4",
+        "providerID": "ol",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_c5b42f8764034e7ca883cb8e",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "npm test 2>&1 | grep -A 20 \"not ok\"",
+              "workdir": "/var/tmp/bench/ws-9yqcsX2U"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "not ok 15 - fromJSON descarta entradas inválidas y rechaza versiones no soportadas\n  ---\n  duration_ms: 0.68411\n  type: 'test'\n  location: '/var/tmp/bench/ws-9yqcsX2U/test/pricing.test.js:48:1'\n  failureType: 'testCodeFailure'\n  error: 'Missing expected exception (StateError).'\n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  stack: |-\n    TestContext.<anonymous> (file:///var/tmp/bench/ws-9yqcsX2U/test/pricing.test.js:71:10)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n# Subtest: persistencia: el carrito se restaura automáticamente del storage\nok 16 - persistencia: el carrito se restaura automáticamente del storage\n  ---\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796600344878,
+            "ran": 1796600344938,
+            "completed": 1796600345136
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 707,
+        "output": 45,
+        "reasoning": 0,
+        "cache": {
+          "read": 39360,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_24db9b23c001qOArGePTagxDYF",
+      "time": {
+        "created": 1796600345153,
+        "firstToken": 1796600349457,
+        "streamed": 1796600352038,
+        "completed": 1796600352046
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "glm-5.4",
+        "providerID": "ol",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "`Cart.fromJSON(null)` doesn't throw StateError because in the constructor `initialState !== null` check — passing null means \"no initialState\", so it just creates an empty cart. My test expects a throw. The `initialState` option can't distinguish \"null state\" from \"not provided\". Options:\n\n1. Use a sentinel check in fromJSON: if state == null throw StateError before constructing. That's clean — fromJSON is the public API for this; the constructor option is lower-level.\n\nI'll add in fromJSON:\n\n```js\nstatic fromJSON(state, options = {}) {\n  if (state === null || state === undefined) {\n    throw new StateError('El estado del carrito no puede ser null');\n  }\n  return new Cart({ ...options, initialState: state });\n}\n```\n\nThat also handles undefined. Then `Cart.fromJSON(null)` throws StateError. Good.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1796600349459,
+            "completed": 1796600352030
+          }
+        },
+        {
+          "type": "text",
+          "text": "`fromJSON(null)` se colaba por el valor por defecto del constructor. Lo corrijo en la API pública:"
+        },
+        {
+          "type": "tool",
+          "id": "call_d988f80de2ef4989806b08d6",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "newString": "  static fromJSON(state, options = {}) {\n    if (state === null || state === undefined) {\n      throw new StateError('El estado del carrito no puede ser null');\n    }\n    return new Cart({ ...options, initialState: state });\n  }",
+              "oldString": "  static fromJSON(state, options = {}) {\n    return new Cart({ ...options, initialState: state });\n  }",
+              "path": "/var/tmp/bench/ws-9yqcsX2U/src/Cart.js"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Edited src/Cart.js (1 replacement)"
+              }
+            ],
+            "metadata": {
+              "files": [
+                {
+                  "file": "src/Cart.js",
+                  "patch": "Index: src/Cart.js\n===================================================================\n--- src/Cart.js\n+++ src/Cart.js\n@@ -347,8 +347,11 @@\n    * @returns {Cart}\n    * @throws {StateError} Si la versión del estado no es compatible.\n    */\n   static fromJSON(state, options = {}) {\n+    if (state === null || state === undefined) {\n+      throw new StateError('El estado del carrito no puede ser null');\n+    }\n     return new Cart({ ...options, initialState: state });\n   }\n \n   /**\n",
+                  "status": "modified",
+                  "additions": 3,
+                  "deletions": 0
+                }
+              ],
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796600351952,
+            "ran": 1796600352034,
+            "completed": 1796600352045
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 335,
+        "output": 328,
+        "reasoning": 0,
+        "cache": {
+          "read": 40064,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_24db9cd38001Mpbw6zSKkBEcQs",
+      "time": {
+        "created": 1796600352061,
+        "firstToken": 1796600353554,
+        "streamed": 1796600353630,
+        "completed": 1796600353836
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "glm-5.4",
+        "providerID": "ol",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_dee85b2415704d50b13bfb93",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "npm test 2>&1 | tail -8",
+              "workdir": "/var/tmp/bench/ws-9yqcsX2U"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "# tests 25\n# suites 0\n# pass 25\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 81.095081\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796600353556,
+            "ran": 1796600353628,
+            "completed": 1796600353833
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 356,
+        "output": 39,
+        "reasoning": 0,
+        "cache": {
+          "read": 40384,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_24db9d437001smic8C6yghqScj",
+      "time": {
+        "created": 1796600353853,
+        "firstToken": 1796600355184,
+        "streamed": 1796600361366,
+        "completed": 1796600361373
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "glm-5.4",
+        "providerID": "ol",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "All 25 tests pass. Now the demo and README. Let me write examples/demo.js and run it.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1796600355185,
+            "completed": 1796600361360
+          }
+        },
+        {
+          "type": "text",
+          "text": "25/25 tests en verde. Ahora el ejemplo ejecutable y la documentación:"
+        },
+        {
+          "type": "tool",
+          "id": "call_2cdf9a7dbef94b41abf781f6",
+          "name": "write",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "content": "/**\n * Ejemplo de uso del carrito: productos con variantes, cupones, impuestos,\n * envío, stock, eventos y persistencia.\n *\n * Ejecutar: npm run demo\n */\nimport {\n  Cart,\n  CartEvents,\n  CouponBook,\n  InMemoryStorageAdapter,\n  PricingEngine,\n  createProduct,\n  fixedDiscount,\n  formatCents,\n  freeShippingOver,\n  percentageDiscount,\n  percentageTax,\n} from '../src/index.js';\n\n// --- Catálogo de productos (los precios siempre en céntimos) ------------\nconst camiseta = createProduct({\n  id: 'camiseta',\n  name: 'Camiseta básica',\n  priceCents: 1999,\n  category: 'ropa',\n});\nconst taza = createProduct({ id: 'taza', name: 'Taza', priceCents: 895, category: 'regalos' });\n\n// --- Reglas de negocio inyectables --------------------------------------\nconst couponBook = new CouponBook()\n  .register('VERANO10', { description: '10% de descuento', discount: percentageDiscount(10) })\n  .register('BIENVENIDA5', { description: '5 € de descuento', discount: fixedDiscount(500) });\n\nconst pricing = new PricingEngine({\n  tax: percentageTax(21), // IVA del 21 %\n  shipping: freeShippingOver(5000, 590), // envío gratis a partir de 50 €\n});\n\nconst storage = new InMemoryStorageAdapter();\n\nconst cart = new Cart({ pricing, couponBook, storage, storageKey: 'demo:cart' });\n\n// --- Observabilidad: la UI o la analítica escuchan eventos --------------\ncart.on(CartEvents.ITEM_ADDED, ({ item }) =>\n  console.log(`· añadido: ${item.name} x${item.quantity} (${formatCents(item.unitPriceCents)})`)\n);\ncart.on(CartEvents.COUPON_APPLIED, ({ code }) => console.log(`· cupón aplicado: ${code}`));\ncart.on(CartEvents.PERSISTENCE_ERROR, ({ error }) => console.error('· error de persistencia:', error));\n\n// --- Operaciones ---------------------------------------------------------\ncart.add(camiseta, 2, { talla: 'M', color: 'negro' });\ncart.add(camiseta, 1, { talla: 'L', color: 'negro' });\ncart.add(taza, 1);\ncart.updateQuantity(cart.items[1].key, 2);\ncart.applyCoupon('verano10');\n\nprintReceipt('Sesión 1', cart);\nawait cart.flush();\n\n// --- Segunda sesión: el estado se restaura del almacenamiento -----------\nconst cart2 = new Cart({ pricing, couponBook, storage, storageKey: 'demo:cart' });\nprintReceipt('Sesión 2 (restaurada)', cart2);\n\nfunction printReceipt(title, c) {\n  const totals = c.getTotals();\n  console.log(`\\n=== ${title} ===`);\n  for (const line of totals.lines) {\n    const options = Object.keys(line.options).length\n      ? ` [${Object.entries(line.options).map(([k, v]) => `${k}: ${v}`).join(', ')}]`\n      : '';\n    console.log(`  ${line.name}${options}  x${line.quantity}  ${formatCents(line.lineTotalCents)}`);\n  }\n  console.log('  ---------------------------------');\n  console.log(`  Subtotal:   ${formatCents(totals.subtotalCents)}`);\n  if (totals.discountCents > 0) {\n    console.log(`  Descuento: -${formatCents(totals.discountCents)} (${c.couponDescription})`);\n  }\n  console.log(`  Envío:      ${formatCents(totals.shippingCents)}`);\n  console.log(`  Impuestos:  ${formatCents(totals.taxCents)}`);\n  console.log(`  TOTAL:      ${formatCents(totals.totalCents)}`);\n}\n",
+              "path": "/var/tmp/bench/ws-9yqcsX2U/examples/demo.js"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Created file successfully: examples/demo.js"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796600361274,
+            "ran": 1796600361363,
+            "completed": 1796600361371
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 125,
+        "output": 925,
+        "reasoning": 0,
+        "cache": {
+          "read": 40704,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_24db9f1a80011zFZuraCaLyCME",
+      "time": {
+        "created": 1796600361390,
+        "firstToken": 1796600363176,
+        "streamed": 1796600363236,
+        "completed": 1796600363438
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "glm-5.4",
+        "providerID": "ol",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_71028c8b772c4d188e15a620",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "npm run demo",
+              "workdir": "/var/tmp/bench/ws-9yqcsX2U"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "\n> carrito-compra@1.0.0 demo\n> node examples/demo.js\n\n· añadido: Camiseta básica x2 (19,99 €)\n· añadido: Camiseta básica x1 (19,99 €)\n· añadido: Taza x1 (8,95 €)\n· cupón aplicado: VERANO10\n\n=== Sesión 1 ===\n  Camiseta básica [talla: M, color: negro]  x2  39,98 €\n  Camiseta básica [talla: L, color: negro]  x2  39,98 €\n  Taza  x1  8,95 €\n  ---------------------------------\n  Subtotal:   88,91 €\n  Descuento: -8,89 € (10% de descuento)\n  Envío:      0,00 €\n  Impuestos:  16,80 €\n  TOTAL:      96,82 €\n\n=== Sesión 2 (restaurada) ===\n  Camiseta básica [talla: M, color: negro]  x2  39,98 €\n  Camiseta básica [talla: L, color: negro]  x2  39,98 €\n  Taza  x1  8,95 €\n  ---------------------------------\n  Subtotal:   88,91 €\n  Descuento: -8,89 € (10% de descuento)\n  Envío:      0,00 €\n  Impuestos:  16,80 €\n  TOTAL:      96,82 €\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796600363177,
+            "ran": 1796600363234,
+            "completed": 1796600363435
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 997,
+        "output": 32,
+        "reasoning": 0,
+        "cache": {
+          "read": 40768,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_24db9f9ba001bdAyI0YUmQDe1o",
+      "time": {
+        "created": 1796600363457,
+        "firstToken": 1796600364311,
+        "streamed": 1796600378952,
+        "completed": 1796600378959
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "glm-5.4",
+        "providerID": "ol",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Demo works and restoration works. Now the README in Spanish.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1796600364313,
+            "completed": 1796600378944
+          }
+        },
+        {
+          "type": "text",
+          "text": "El demo funciona y la restauración de sesión es correcta. Termino con el README:"
+        },
+        {
+          "type": "tool",
+          "id": "call_636baa486a4a4fbb91be5646",
+          "name": "write",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "content": "# Carrito de la compra escalable\n\nCarrito de compra para Node.js y navegador, sin dependencias, diseñado para crecer:\nel núcleo (`Cart`) es estable y toda regla de negocio (precios, impuestos, envío,\ncupones, stock, persistencia) es un componente intercambiable.\n\n```\nnpm test        # 25 tests (node:test)\nnpm run demo    # ejemplo ejecutable\n```\n\n## Características\n\n- **Importes en céntimos enteros** — evita errores de coma flotante (`priceCents: 1999`).\n- **Motor de precios por estrategias** — descuento → envío → impuestos → total,\n  cada etapa sustituible sin tocar el resto (`PricingEngine`).\n- **Cupones** — porcentaje, cantidad fija o estrategias propias (`CouponBook`).\n- **Variantes** — `options` (talla, color...) generan líneas distintas que se acumulan por separado.\n- **Stock** — servicio inyectable; desconocido (`null`) = sin límite.\n- **Eventos** — `item:added`, `item:removed`, `cart:cleared`, `coupon:applied`... para conectar UI o analítica sin acoplamiento.\n- **Persistencia** — adaptadores `InMemoryStorageAdapter` / `LocalStorageAdapter` (o el tuyo propio) con guardado automático y restauración al reconstruir el carrito.\n- **Serialización versionada** — `toJSON()` / `Cart.fromJSON()`.\n\n## Uso básico\n\n```js\nimport {\n  Cart, PricingEngine, CouponBook,\n  percentageDiscount, percentageTax, freeShippingOver,\n  InMemoryStorageAdapter, createProduct, formatCents,\n} from './src/index.js';\n\nconst couponBook = new CouponBook().register('VERANO10', {\n  description: '10% de descuento',\n  discount: percentageDiscount(10),\n});\n\nconst cart = new Cart({\n  pricing: new PricingEngine({ tax: percentageTax(21), shipping: freeShippingOver(5000, 590) }),\n  couponBook,\n  storage: new InMemoryStorageAdapter(),\n});\n\ncart.on('item:added', ({ item }) => console.log('añadido', item.name));\n\nconst camiseta = createProduct({ id: 'camiseta', name: 'Camiseta', priceCents: 1999 });\ncart.add(camiseta, 2, { talla: 'M' });\ncart.add({ id: 'taza', name: 'Taza', priceCents: 895 });\ncart.applyCoupon('verano10'); // se normaliza a \"VERANO10\"\n\nconst totals = cart.getTotals();\nconsole.log(formatCents(totals.totalCents)); // \"XX,XX €\"\n```\n\n## Arquitectura\n\n```\nsrc/\n├── Cart.js        # Núcleo: líneas, cupón, stock, eventos, persistencia\n├── pricing.js     # PricingEngine + estrategias (descuento, envío, impuestos)\n├── coupons.js     # CouponBook (código -> estrategia de descuento)\n├── storage.js     # Contrato StorageAdapter + adaptadores memory/localStorage\n├── models.js      # Validación y fábrica de productos\n├── money.js       # toCents / formatCents\n├── errors.js      # Jerarquía de errores del dominio\n├── emitter.js     # Emisor de eventos con aislamiento de errores\n└── index.js       # API pública\n```\n\nPipeline de `getTotals()`:\n\n```\nsubtotal → descuento (cupón) → envío → impuestos → total\n```\n\nEl contexto que reciben las estrategias incluye `lines`, `subtotalCents`,\n`discountCents`, `netSubtotalCents` y `shippingCents` (según la etapa), de modo\nque una estrategia personalizada puede decidir con toda la información.\n\n## Puntos de extensión\n\n| Necesidad | Extensión |\n| --- | --- |\n| Nueva regla de descuento | Función `(ctx) => céntimos`; regístrala en un `CouponBook` |\n| Impuestos por país o categoría | Estrategia `tax` propia en `new PricingEngine({ tax })` |\n| Envío por peso, zona... | Estrategia `shipping` propia (recibe las líneas del carrito) |\n| Persistencia en servidor / IndexedDB | Implementa `getItem`/`setItem`/`removeItem` (ver `storage.js`) |\n| Control de stock | Servicio con `getAvailableQuantity(productId)` |\n| Recalcular UI, analítica | Suscríbete a los eventos con `cart.on(...)` |\n| Migrar el estado guardado | `toJSON()` / `Cart.fromJSON(estado, opciones)`; el estado lleva `version` |\n\nEjemplo de estrategia de envío personalizada:\n\n```js\nconst shippingByWeight = ({ lines }) => {\n  const WEIGHT = { camiseta: 200, taza: 400 }; // gramos, datos de catálogo\n  const grams = lines.reduce((sum, l) => sum + WEIGHT[l.productId] * l.quantity, 0);\n  return Math.ceil(grams / 1000) * 350; // 3,50 € por kg fraccionado\n};\nnew PricingEngine({ shipping: shippingByWeight });\n```\n\nEjemplo de adaptador de persistencia propio:\n\n```js\nconst apiStorage = {\n  getItem: (key) => localStorage.getItem(key), // síncrono en el constructor\n  setItem: async (key, value) => fetch(`/api/cart/${key}`, { method: 'PUT', body: value }),\n  removeItem: async (key) => fetch(`/api/cart/${key}`, { method: 'DELETE' }),\n};\n```\n\n## Reglas del dominio\n\n- `add(product, quantity, options)`: si la línea ya existe acumula la cantidad;\n  el precio queda congelado en el momento de la primera inserción (snapshot).\n- Las líneas se identifican por `productId` + `options` (el orden de las claves no importa).\n- `updateQuantity(key, 0)` elimina la línea; cantidades inválidas lanzan `ValidationError`.\n- El descuento nunca supera el subtotal: el total nunca es negativo.\n- Un carrito vacío no paga envío.\n- El estado restaurado cuyos elementos no superen la validación se descartan\n  (un carrito corrupto nunca rompe la aplicación).\n- Los errores de listeners y de persistencia no interrumpen las operaciones:\n  se notifican en los canales `error` y `persistence:error`.\n\n## API principal\n\n### `new Cart(options)`\n\n| Opción | Descripción | Por defecto |\n| --- | --- | --- |\n| `pricing` | `PricingEngine` | sin impuestos ni envío |\n| `storage` | adaptador de persistencia | `null` (sin persistencia) |\n| `storageKey` | clave del estado en el adaptador | `'shopping-cart'` |\n| `couponBook` | `CouponBook` | `null` |\n| `stockService` | `{ getAvailableQuantity }` o función | `null` |\n| `autoSave` | guardar tras cada mutación | `true` |\n| `initialState` | estado inicial serializado | restauración desde `storage` |\n\n### Métodos\n\n| Método | Descripción |\n| --- | --- |\n| `add(product, qty = 1, options)` | Añade/acumula una línea |\n| `updateQuantity(key, qty)` | Actualiza cantidad (`0` elimina) |\n| `removeItem(key)` | Elimina una línea |\n| `clear()` | Vacía líneas y cupón |\n| `applyCoupon(code)` / `removeCoupon()` | Gestiona el cupón activo |\n| `getTotals()` | Desglose completo en céntimos |\n| `items`, `size`, `totalQuantity`, `isEmpty`, `couponCode`, `couponDescription` | Consultas |\n| `toJSON()` / `Cart.fromJSON(estado, opciones)` | Serialización versionada |\n| `flush()` | Espera los guardados pendientes |\n| `on` / `once` / `off` | Suscripción a eventos |\n\n### Eventos (`CartEvents`)\n\n| Evento | Payload |\n| --- | --- |\n| `item:added` | `{ item }` |\n| `item:updated` | `{ item, previousQuantity }` |\n| `item:removed` | `{ item }` |\n| `cart:cleared` | `{ items }` |\n| `coupon:applied` / `coupon:removed` | `{ code }` |\n| `cart:restored` | `{ items, couponCode, source }` |\n| `persistence:error` | `{ error, key }` |\n| `error` | `{ event, error }` — error de un listener |\n\n## Nota sobre céntimos\n\n`priceCents: 1999` son 19,99 €. Los porcentajes se redondean al céntimo más\ncercano (`Math.round`) y las estrategias devuelven céntimos enteros; usa\n`toCents(19.99)` para convertir importes y `formatCents(1999)` para mostrarlos.\n",
+              "path": "/var/tmp/bench/ws-9yqcsX2U/README.md"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Created file successfully: README.md"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796600378869,
+            "ran": 1796600378948,
+            "completed": 1796600378957
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 443,
+        "output": 2100,
+        "reasoning": 0,
+        "cache": {
+          "read": 41728,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_24dba365b001IZs7i841fWuKBC",
+      "time": {
+        "created": 1796600378977,
+        "firstToken": 1796600380301,
+        "streamed": 1796600381612,
+        "completed": 1796600381811
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "glm-5.4",
+        "providerID": "ol",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Final verification: run tests once more and list the tree.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1796600380302,
+            "completed": 1796600381601
+          }
+        },
+        {
+          "type": "text",
+          "text": "Verificación final:"
+        },
+        {
+          "type": "tool",
+          "id": "call_345f46059fd54e039744f7d8",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "npm test 2>&1 | tail -6 && find . -type f | sort",
+              "workdir": "/var/tmp/bench/ws-9yqcsX2U"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "# pass 25\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 78.102016\n./README.md\n./examples/demo.js\n./package.json\n./src/Cart.js\n./src/coupons.js\n./src/emitter.js\n./src/errors.js\n./src/index.js\n./src/models.js\n./src/money.js\n./src/pricing.js\n./src/storage.js\n./test/cart.test.js\n./test/pricing.test.js\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1796600381521,
+            "ran": 1796600381607,
+            "completed": 1796600381808
+          }
+        }
+      ],
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 2169,
+        "output": 63,
+        "reasoning": 0,
+        "cache": {
+          "read": 42112,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_24dba417d001415uCdcnN26nIN",
+      "time": {
+        "created": 1796600381827,
+        "firstToken": 1796600382697,
+        "streamed": 1796600385875,
+        "completed": 1796600385876
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "glm-5.4",
+        "providerID": "ol",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Listo. He implementado un carrito de la compra escalable en JavaScript (ES modules, sin dependencias) en la carpeta actual. Todo verificado: **25/25 tests pasan** y el demo funciona, incluida la restauración de sesión desde persistencia.\n\n## Lo que hay\n\n```\nsrc/\n├── Cart.js        Núcleo: líneas, variantes, stock, eventos, persistencia\n├── pricing.js     PricingEngine + estrategias (descuento, envío, impuestos)\n├── coupons.js     CouponBook (código → estrategia de descuento)\n├── storage.js     Contrato StorageAdapter + adaptadores memoria/localStorage\n├── models.js      Validación de productos\n├── money.js       toCents / formatCents\n├── errors.js      Errores tipados (ValidationError, OutOfStockError...)\n└── emitter.js     Eventos con aislamiento de fallos de listeners\ntest/              25 tests con node:test (npm test)\nexamples/demo.js   Recibo completo con dos sesiones (npm run demo)\nREADME.md          Documentación en español\n```\n\n## Por qué es escalable\n\n- **Estrategias inyectables**: el pipeline `subtotal → descuento → envío → impuestos → total` permite sustituir cualquier regla (IVA por país, envío por peso, descuentos por segmento) sin tocar el núcleo.\n- **Importes en céntimos enteros** para evitar errores de coma flotante, con redondeo determinista.\n- **Variantes** (`options` como talla/color) que generan líneas independientes y se acumulan correctamente.\n- **Stock, cupones y persistencia** como servicios opcionales inyectables; el estado es JSON versionado (`toJSON` / `fromJSON`) con restauración tolerante a datos corruptos.\n- **Eventos** (`item:added`, `coupon:applied`, `persistence:error`...) para conectar UI, analítica u otros módulos sin acoplamiento.\n\nEjemplo de uso mínimo:\n\n```js\nconst cart = new Cart({\n  pricing: new PricingEngine({ tax: percentageTax(21), shipping: freeShippingOver(5000, 590) }),\n  couponBook,\n  storage: new InMemoryStorageAdapter(),\n});\ncart.add(createProduct({ id: 'camiseta', name: 'Camiseta', priceCents: 1999 }), 2, { talla: 'M' });\ncart.applyCoupon('verano10');\nformatCents(cart.getTotals().totalCents);\n```"
+        }
+      ],
+      "finish": "stop",
+      "rawFinish": "stop",
+      "cost": 0,
+      "tokens": {
+        "input": 236,
+        "output": 562,
+        "reasoning": 0,
+        "cache": {
+          "read": 44224,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_24dba5157001m4cPnGpe0186Y9",
+      "time": {
+        "created": 1796600385879
+      },
+      "type": "idle",
+      "outcome": "succeeded"
+    }
+  ]
+}
