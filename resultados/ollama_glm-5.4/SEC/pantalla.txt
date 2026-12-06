@@ -1,0 +1,36 @@
+   Auditoría de seguridad del pr +
+     - Escalada a ADMIN en el registro: POST /api/auth/signup acepta "role":"ADMIN" (app/api/auth/signup/route.ts:59)
+       → invalida todo el modelo de autorización.
+     - Secreto JWT por defecto "secret" (lib/server-auth.ts:12), no definido en ningún entorno → cualquiera firma
+       sesiones válidas.
+     - Lectura arbitraria de archivos sin autenticación: GET /api/files?file=../.env.local (app/api/files/route.ts).
+     - Inyección SQL sin autenticación en /api/products/search y /api/tracking ($queryRawUnsafe con concatenación), y
+       autenticada en /api/orders/search y /api/admin/reviews.
+     - XXE en importación de proveedores (noent:true, dtdload:true), SSRF en /api/support (además devuelve el
+       contenido y lo renderiza como HTML) y en el asistente IA (mcpServerUrl).
+     - Apropiación de cuentas: token de reset = MD5(email + segundos) con la marca de tiempo devuelta en la respuesta;
+       tokens de "soporte" emitibles para cualquier correo y que siguen válidos tras "revocarlos".
+     - XSS almacenado sin autenticación en reseñas (innerHTML + recreación de <script>).
+     - Dependencias con RCE público: next 15.2.2 y react 19.2.0 (CVE-2025-55182 / CVE-2025-55172, CVSS 10.0) + elusión
+       de middleware (CVE-2025-29930).
+
+     Altos destacables: middleware que no verifica la firma del JWT, contraseñas MD5 sin salt (y publicadas en /news),
+     contraseñas en claro en logs legibles con root:admin o una cookie forjable, IDOR en pedidos y wishlists, total
+     del pedido enviado por el cliente, tokens de enlace compartido falsificables (clave AES en el código), secretos
+     en el repositorio e imagen Docker, códigos de gift card predecibles.
+
+     Limitación: al no haber node_modules, la auditoría es estática; los PoCs están derivados del código y marcados
+     para validar en entorno de pruebas.
+
+     Si quieres, puedo empezar a aplicar las correcciones críticas (p. ej. eliminar role del registro, obligar
+     JWT_SECRET, parametrizar las consultas SQL y cerrar /api/files).
+
+     Build · glm-5.4 · 16m 38s · 66.6 tok/s · 1.0s ttft
+
+  ┃
+  ┃
+  ┃
+  ┃  Build · glm-5.4 Ollama Cloud
+  ╹▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+  /var/tmp/bench/ws-pxQBam8v                                                             196.1K (19%)  ctrl+p commands
+
