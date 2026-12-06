@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alquimia Reactiva · El juego de combinaciones de Web Reactiva</title>
+<meta name="description" content="Un juego de alquimia inspirado en Infinite Craft con el contenido de Web Reactiva. Arrastra, combina y descubre.">
+<meta name="color-scheme" content="dark">
+<style>
+:root{
+  --bg:#0b0d12;
+  --panel:#11131a;
+  --card:#1a1d28;
+  --card-2:#20242f;
+  --border:rgba(255,255,255,.08);
+  --text:#e8eaf0;
+  --muted:#8b90a0;
+  --accent:#ff6b35;
+  --accent-2:#c084fc;
+  --radius:14px;
+  --card-w:104px;
+  --card-h:104px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  background:var(--bg);color:var(--text);overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(55% 45% at 15% 5%,rgba(255,107,53,.16),transparent 60%),
+    radial-gradient(45% 40% at 90% 95%,rgba(192,132,252,.14),transparent 60%);
+}
+button{font:inherit;color:inherit}
+#app{position:relative;z-index:1;display:flex;flex-direction:column;height:100vh;height:100dvh}
+
+/* ---------- Barra superior ---------- */
+#topbar{display:flex;align-items:center;gap:20px;padding:12px 20px;border-bottom:1px solid var(--border);background:rgba(11,13,18,.75);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{font-size:30px;line-height:1;filter:drop-shadow(0 4px 12px rgba(255,107,53,.4))}
+.brand-title{font-size:20px;font-weight:800;letter-spacing:-.02em;background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.brand-sub{font-size:12px;color:var(--muted);white-space:nowrap}
+.progress{flex:1;min-width:140px;max-width:420px;margin:0 auto}
+.progress-text{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted);margin-bottom:6px}
+.progress-text b{color:var(--text);font-weight:600}
+.progress-bar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+#progress-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.actions{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:var(--card);cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover{background:var(--card-2);border-color:rgba(255,255,255,.18)}
+.btn:active{transform:scale(.97)}
+.btn.icon{padding:8px 10px}
+.btn.danger{border-color:rgba(239,68,68,.35);color:#fca5a5}
+.btn.danger:hover{background:rgba(239,68,68,.12)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* ---------- Distribución ---------- */
+main{flex:1;display:flex;min-height:0}
+#sidebar{width:300px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0}
+.sidebar-head{padding:14px 14px 10px;border-bottom:1px solid var(--border)}
+.sidebar-head h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px}
+#search{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px;outline:none}
+#search:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,107,53,.2)}
+#search::placeholder{color:var(--muted)}
+#inventory{flex:1;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;align-content:start}
+#inventory:empty::after{content:"Sin resultados";grid-column:1/-1;text-align:center;color:var(--muted);font-size:12px;padding:20px}
+.sidebar-foot{padding:12px 14px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);text-align:center}
+.sidebar-foot .btn{width:100%;justify-content:center;margin-bottom:8px}
+
+.inv-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 4px 8px;border-radius:12px;border:1px solid var(--border);background:var(--card);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .12s,border-color .12s,background .12s,box-shadow .2s}
+.inv-item:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.2);background:var(--card-2)}
+.inv-item:active{transform:scale(.97);cursor:grabbing}
+.inv-emoji{font-size:26px;line-height:1}
+.inv-name{font-size:11px;font-weight:600;text-align:center;line-height:1.15;overflow-wrap:anywhere}
+.inv-item.fresh{border-color:var(--accent);box-shadow:0 0 0 2px rgba(255,107,53,.25)}
+
+/* ---------- Lienzo ---------- */
+#canvas{flex:1;position:relative;overflow:hidden;touch-action:none;background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:24px 24px}
+.canvas-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:14px;line-height:1.6;padding:20px;pointer-events:none;transition:opacity .3s}
+.canvas-hint.hidden{opacity:0}
+
+/* ---------- Fichas ---------- */
+.card{position:absolute;left:0;top:0;width:var(--card-w);height:var(--card-h);transform:translate3d(var(--x,0px),var(--y,0px),0) scale(var(--s,1));cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;will-change:transform;z-index:1}
+.card.dragging{cursor:grabbing}
+.card-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.35);transition:box-shadow .15s,border-color .15s,transform .15s}
+.card .emoji{font-size:42px;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+.card .name{font-size:12px;font-weight:700;text-align:center;line-height:1.2;padding:0 8px;overflow-wrap:anywhere}
+.card.dragging .card-inner{transform:scale(1.06);box-shadow:0 20px 40px rgba(0,0,0,.5)}
+.card.target .card-inner{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,107,53,.35),0 12px 30px rgba(0,0,0,.45);transform:scale(1.05)}
+.card.pop .card-inner{animation:pop .4s cubic-bezier(.2,.9,.3,1.3)}
+.card.vanish .card-inner{animation:vanish .18s ease-in forwards}
+.card.shake .card-inner{animation:shake .4s ease}
+.card.ghost{position:fixed;z-index:1000;transform:none;transition:none;pointer-events:none;opacity:.92}
+.card.ghost .card-inner{transform:scale(1.05) rotate(-2deg)}
+@keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes vanish{to{transform:scale(.2);opacity:0}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+.particle{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:500;animation:fly .7s ease-out forwards}
+@keyframes fly{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+.float-text{position:absolute;z-index:600;pointer-events:none;font-size:13px;font-weight:600;color:#c9ccd6;background:rgba(17,19,26,.92);border:1px solid var(--border);padding:6px 10px;border-radius:999px;white-space:nowrap;transform:translate(-50%,-50%);animation:floatUp 1.3s ease-out forwards}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,-50%) translateY(6px)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) translateY(-36px)}}
+
+/* ---------- Avisos ---------- */
+#toasts{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:2000;display:flex;flex-direction:column;gap:10px;align-items:center;pointer-events:none;width:min(92vw,420px)}
+.toast{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;background:rgba(26,29,40,.96);border:1px solid rgba(255,107,53,.45);box-shadow:0 16px 40px rgba(0,0,0,.5);animation:toastIn .35s cubic-bezier(.2,.9,.3,1.2);pointer-events:none;max-width:100%}
+.toast.hide{animation:toastOut .3s ease-in forwards}
+.toast-emoji{font-size:36px;line-height:1;flex-shrink:0}
+.toast-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.toast-name{font-size:16px;font-weight:800}
+.toast-desc{font-size:12px;color:var(--muted);margin-top:2px}
+.toast.info{border-color:var(--border)}
+.toast.info .toast-title{color:var(--accent-2)}
+@keyframes toastIn{from{opacity:0;transform:translateY(-12px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-8px) scale(.97)}}
+
+/* ---------- Modal ---------- */
+#modal{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
+#modal.hidden{display:none}
+.modal-box{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:28px;max-width:520px;width:100%;max-height:86vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.6);position:relative;animation:toastIn .3s ease}
+.modal-box h2{font-size:22px;margin-bottom:14px;background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.modal-box h3{font-size:14px;margin:18px 0 8px;color:var(--accent)}
+.modal-box p,.modal-box li{font-size:14px;line-height:1.6;color:#c9ccd6}
+.modal-box ol,.modal-box ul{padding-left:20px}
+.modal-box li{margin-bottom:6px}
+.modal-box .close{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--card);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+.modal-box .close:hover{background:var(--card-2)}
+.modal-foot{margin-top:20px;padding-top:14px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+.modal-foot .btn{margin-bottom:12px;color:var(--text);border-color:var(--border)}
+.modal-foot .btn:hover{background:var(--card-2)}
+
+/* ---------- Móvil ---------- */
+@media (max-width:760px){
+  #topbar{flex-wrap:wrap;gap:10px;padding:10px 12px}
+  .brand-sub{display:none}
+  .brand-title{font-size:17px}
+  .progress{order:3;flex-basis:100%;max-width:none}
+  .btn span{display:none}
+  main{flex-direction:column-reverse}
+  #sidebar{width:100%;height:172px;border-right:none;border-top:1px solid var(--border)}
+  .sidebar-head{display:flex;align-items:center;gap:10px;padding:8px 12px}
+  .sidebar-head h2{margin:0;white-space:nowrap}
+  #inventory{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84px;overflow-x:auto;overflow-y:hidden;padding:10px 12px;gap:8px}
+  .sidebar-foot{display:none}
+  #toasts{top:auto;bottom:190px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">⚗️</span>
+      <div>
+        <h1 class="brand-title">Alquimia Reactiva</h1>
+        <p class="brand-sub">Combina elementos y descubre el universo Web Reactiva</p>
+      </div>
+    </div>
+    <div class="progress" aria-live="polite">
+      <div class="progress-text">
+        <span><b id="count-elements">0</b> / <span id="total-elements">0</span> elementos</span>
+        <span><b id="count-recipes">0</b> recetas</span>
+      </div>
+      <div class="progress-bar"><div id="progress-fill"></div></div>
+    </div>
+    <div class="actions">
+      <button id="btn-hint" class="btn" type="button" title="Conseguir una pista">💡 <span>Pista</span></button>
+      <button id="btn-undo" class="btn" type="button" title="Deshacer la última combinación">↩️ <span>Deshacer</span></button>
+      <button id="btn-clear" class="btn" type="button" title="Vaciar el lienzo">🧹 <span>Limpiar</span></button>
+      <button id="btn-sound" class="btn icon" type="button" title="Activar o silenciar el sonido" aria-label="Sonido">🔊</button>
+      <button id="btn-help" class="btn icon" type="button" title="Cómo se juega" aria-label="Ayuda">❓</button>
+    </div>
+  </header>
+  <main>
+    <aside id="sidebar">
+      <div class="sidebar-head">
+        <h2>Inventario</h2>
+        <input id="search" type="search" placeholder="Buscar elemento…" autocomplete="off" spellcheck="false" aria-label="Buscar elemento">
+      </div>
+      <div id="inventory"></div>
+      <div class="sidebar-foot">
+        <button id="btn-reset" class="btn danger" type="button">🔄 Reiniciar progreso</button>
+        <div>Hecho con ❤️ para la comunidad Web Reactiva</div>
+      </div>
+    </aside>
+    <section id="canvas" aria-label="Lienzo de trabajo">
+      <div class="canvas-hint" id="canvas-hint">Arrastra elementos del inventario hasta aquí<br>y suelta uno encima de otro para combinarlos</div>
+    </section>
+  </main>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<div id="modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-box">
+    <button class="close" type="button" id="modal-close" aria-label="Cerrar">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+<noscript>Este juego necesita JavaScript para funcionar.</noscript>
+<script>
+(function () {
+  'use strict';
+
+  /* ================================================================
+     CONTENIDO DEL JUEGO
+     ================================================================ */
+  const BASE = ['HTML', 'CSS', 'JavaScript', 'Café', 'Comunidad', 'Micrófono'];
+
+  // nombre → [emoji, descripción]
+  const E = {
+    /* ----- Elementos básicos ----- */
+    'HTML': ['🧱', 'La estructura de toda la web. Empieza por aquí.'],
+    'CSS': ['🎨', 'Color, tipografía y maquetación. La parte bonita.'],
+    'JavaScript': ['⚡', 'El lenguaje de la web. Y de casi todo lo demás.'],
+    'Café': ['☕', 'El combustible oficial de la comunidad.'],
+    'Comunidad': ['🫂', 'Gente con la misma pasión: hacer webs.'],
+    'Micrófono': ['🎙️', 'Para hablar de web durante horas.'],
+
+    /* ----- Primeras mezclas ----- */
+    'Página Web': ['🌐', 'El primer paso de todo proyecto que nunca terminas.'],
+    'DOM': ['🌳', 'Ese árbol que se renderiza solo cuando nadie mira.'],
+    'Página Estática': ['📄', 'HTML sin JavaScript. Carga rápido y no rompe nada.'],
+    'Foro': ['📌', 'Donde se pregunta lo mismo que hace diez años.'],
+    'Transcripción': ['📝', 'El episodio en texto, para quien no tiene tiempo de escucharlo.'],
+    'Animación': ['✨', 'Movimiento en la web. Mola mola.'],
+    'Modo Oscuro': ['🌑', 'Lo primero que pide cualquier comunidad.'],
+    'La Mercha': ['👕', 'Camisetas, tazas y pegatinas de la comunidad.'],
+    'Intro de Podcast': ['🎬', 'Ese «¡Hola!» con música y efectos.'],
+    'Código Nocturno': ['🌙', 'Escrito a las tres de la madrugada. Funciona, pero nadie sabe por qué.'],
+    'Bot de Discord': ['🤖', 'Un bot que saluda a todos y se cae a las dos semanas.'],
+    'Efecto de Sonido': ['🔊', 'Bip, bop. Todo suena mejor con un poco de código.'],
+    'Coffee Break': ['🛋️', 'El descanso donde de verdad se ponen al día las noticias.'],
+    'Charla de Café': ['🗣️', 'Una conversación que empieza con «¿y has probado ya…?»'],
+    'Podcast': ['🎧', 'Dos amigos hablando de web durante dos horas. O tres.'],
+    'HTML Semántico': ['🏛️', 'Menos divs, más significado.'],
+    'Cascada': ['🌊', 'Lo de abajo gana. Salvo que alguien ponga un !important.'],
+    'TypeScript': ['🟦', 'JavaScript con superpoderes (y errores antes de producción).'],
+    'Doble Café': ['😵‍💫', 'Dos cafés seguidos. Las manos tiemblan, el código vuela.'],
+    'Multitud': ['👥', 'Mucha gente con opiniones sobre qué framework es mejor.'],
+    'Entrevista': ['🎤', 'Dos personas hablando y una tercera en el chat pidiendo que suban el volumen.'],
+
+    /* ----- Segunda ronda ----- */
+    'Internet': ['🌍', 'Un montón de páginas enlazadas. Y gatos.'],
+    'SPA': ['🌀', 'Una sola página que lo hace todo… y tarda en cargar.'],
+    'Blog': ['📚', 'Escribir sobre lo que aprendes. O planear hacerlo.'],
+    'Responsive': ['📱', 'Que se vea bien en el móvil, en el portátil y en la tele.'],
+    'Git': ['🌿', 'Para compartir código sin enviar ZIPs por correo.'],
+    'React': ['⚛️', 'Componentes, props y un estado que se actualiza solo.'],
+    'JSX': ['🧩', 'HTML dentro de JavaScript. Funciona. No lo cuestiones.'],
+    'Tailwind': ['🌬️', 'Clases utilitarias. Adiós a los archivos CSS de cinco mil líneas.'],
+    'Canvas': ['🖼️', 'Píxeles dibujados a mano, frame a frame.'],
+    'Landing Page': ['🚁', 'Una página con formulario y muchas ganas de convertir.'],
+    'Discord': ['💬', 'El sitio donde está la comunidad a las dos de la madrugada.'],
+    'Bug en Producción': ['🐛', 'En mi máquina funcionaba.'],
+    'Hilo de Discord': ['🧵', 'Doscientos mensajes para resolver una coma mal puesta.'],
+    'Stickers': ['🏷️', 'Para responder en Discord sin escribir una palabra.'],
+    'Spam de Emojis': ['😂', 'Reacciones infinitas a cualquier mensaje.'],
+    'Charla Infinita': ['♾️', 'Un coffee break que se alarga hasta el siguiente directo.'],
+    'Manuel Pineda': ['🧔', '«¡Hola, guapo!». Café, metal y mucho código en directo.'],
+    'Antonio Sarrión': ['👨‍💻', 'El que le pone estilo a todo. Detalle, diseño y una manzana.'],
+    'Radio': ['📻', 'Antes del podcast, todo esto era radio.'],
+    'SEO': ['🔍', 'Para que Google te encuentre (y no te abandone).'],
+    'Jingle': ['🎵', 'Música pegadiza que no se te va de la cabeza.'],
+    'Invitado': ['🎩', 'Alguien que viene al podcast y acaba volviendo.'],
+    'Bun': ['🥯', 'Un runtime rapidísimo con nombre de comida.'],
+    'Accesibilidad': ['♿', 'Que todo el mundo pueda usar tu web.'],
+    'Discusión': ['🔥', '¿CSS vanilla o framework? Nunca se acaba.'],
+    'Streaming': ['📺', 'Gente viendo cómo alguien programa en vivo.'],
+    'IA': ['🧠', 'Una máquina que predice la siguiente palabra. Y a veces acierta.'],
+    'Node.js': ['🟢', 'JavaScript en el servidor. Ya no hay excusa.'],
+    'Navegador': ['🖥️', 'Chrome, Firefox, Safari… y ese que usa tu tío.'],
+    'Cookies': ['🍪', 'Pequeños archivos que te siguen por toda la web.'],
+    'Internet Explorer': ['🗿', 'Ya no está, pero su recuerdo nos persigue.'],
+    'jQuery': ['📜', 'Todavía está ahí. En producción. Aguantando.'],
+    'Red Social': ['🤳', 'Donde se discute de todo y se arregla poco.'],
+
+    /* ----- El universo Web Reactiva ----- */
+    'Web Reactiva': ['🔴', 'La comunidad de desarrollo web en español más guapa.'],
+    'El Directo': ['🎦', 'La comunidad en vivo: news, reto y charla.'],
+    '¡Guapo!': ['😎', '«¡Hola, guapo!». El saludo oficial.'],
+    'Cariño': ['💖', '«Cariño, eso no se hace así.»'],
+    'Tipografía Perfecta': ['🖋️', 'Kerning, interlineado y una fuente que no es Comic Sans.'],
+    'El Servidor de Discord': ['🪩', 'El lugar donde está pasando todo esto.'],
+    '¡Hola, Web Reactiva!': ['👋', 'La frase que abre cada episodio.'],
+    '¡Mola Mola!': ['🤩', 'La reacción oficial ante un framework nuevo.'],
+    'Taza de Web Reactiva': ['🍵', 'Para el café de los directos.'],
+    'El Reto': ['🏆', 'Cada semana, un reto para la comunidad.'],
+    'Spoilers del Reto': ['🙊', 'Los que lo hacen el lunes y lo cuentan el martes.'],
+    'La News': ['📰', 'Las noticias de la semana en el mundo del desarrollo web.'],
+    'Newsletter': ['📧', 'Las noticias de la semana, directo a tu correo.'],
+    'Canal de Noticias': ['📣', 'Donde la comunidad comparte todo lo que encuentra.'],
+    'Episodio Completo': ['🎞️', 'News, reto y charla. El formato perfecto.'],
+    'Demo en Vivo': ['🎭', 'Si puede fallar, falla. Especialmente con trescientas personas mirando.'],
+    'Midudev': ['🧑‍🚀', 'Invitado habitual, streamer y fan de la IA.'],
+
+    /* ----- Backend e infraestructura ----- */
+    'Deno': ['🦕', 'Node.js, pero hecho por la misma persona… otra vez.'],
+    'npm': ['📦', 'El gestor de paquetes más grande del mundo.'],
+    'npm install': ['⏳', 'Espera… espera… todavía puedes ir a por un café.'],
+    'npm run dev': ['▶️', 'El comando que abre la puerta a todo.'],
+    'node_modules': ['🐘', 'Pesa más que un elefante. Nadie lo mira, pero está ahí.'],
+    '.gitignore': ['🙈', 'La línea más importante de tu repositorio.'],
+    'GitHub': ['🐙', 'Donde vive el código abierto y tus proyectos a medio hacer.'],
+    'Fork': ['🍴', 'Copiar un repositorio para hacer con él lo que te dé la gana.'],
+    'Pull Request': ['🔀', '«¿Puedes revisarme el código?» Y llegan los cambios pedidos.'],
+    'Merge Conflict': ['💥', 'Alguien tocó la misma línea que tú. Suerte.'],
+    'Merge': ['🎉', '¡Mergeado! A celebrar.'],
+    'git push --force': ['🚀', 'La solución rápida. Tus compañeros no lo agradecerán.'],
+    'Code Review': ['👀', '«Nit: cambia esto.»'],
+    'LGTM': ['✅', 'Looks Good To Me. Merge y a correr.'],
+    'Deploy en Viernes': ['📅', 'Nadie debería. Todos lo hacemos.'],
+    'Rollback': ['🔙', 'Volvemos a la versión anterior y fingimos que no pasó nada.'],
+    'README.md': ['📖', 'Ese archivo que nadie lee pero todos deben escribir.'],
+    'Open Source': ['🆓', 'Código abierto para todo el mundo.'],
+    'Star': ['⭐', 'Lo más parecido a un «me gusta» en el mundo del código.'],
+    'API': ['🔌', 'El puente entre el frontend y el backend.'],
+    'REST': ['📇', 'El estilo clásico de hacer APIs.'],
+    'GraphQL': ['◈', 'Pide exactamente lo que necesitas, ni un campo más.'],
+    'tRPC': ['🧬', 'APIs con tipos de punta a punta.'],
+    'Chat en Vivo': ['🗨️', 'Mensajes en tiempo real mientras se rompe la demo.'],
+    'SSR': ['🔄', 'Renderizar en el servidor. La moda que vuelve cada cinco años.'],
+    'Next.js': ['▲', 'React en el servidor, con rutas y mucho hype.'],
+    'Nuxt': ['🏔️', 'El Next.js de Vue. Y con estilo.'],
+    'Astro': ['🛰️', 'Islas de interactividad en un mar de HTML estático.'],
+    'Jamstack': ['🥞', 'JavaScript, APIs y Markup. Suena a desayuno.'],
+    'PWA': ['📲', 'Una web que se instala en el móvil. Casi nativa.'],
+    'Vercel': ['🔺', 'Deploy en un clic y preview en cada PR.'],
+    'Serverless': ['☁️', 'Funciones sin servidor. Bueno, hay servidores, pero no son tuyos.'],
+    'Edge': ['🗡️', 'Código corriendo cerca del usuario. Rápido y con latencia mínima.'],
+    'Docker': ['🐳', 'Contenedores. «En mi contenedor funciona.»'],
+    'Kubernetes': ['☸️', 'Orquestar contenedores. Para cuando Docker se queda pequeño.'],
+    'localStorage': ['💾', 'Guarda cosas en el navegador. Este juego también lo usa.'],
+    'Caché': ['🗃️', 'Hay dos problemas difíciles en informática: invalidar caché, nombrar cosas y errores de uno.'],
+
+    /* ----- Frontend ----- */
+    'Componente': ['🪟', 'Una pieza reutilizable de interfaz.'],
+    'Vue': ['💚', 'React, pero con plantillas que parecen HTML.'],
+    'Angular': ['🅰️', 'Un framework completo con opinión incluida.'],
+    'Svelte': ['🧡', 'El framework que compila y desaparece.'],
+    'Hooks': ['🎣', 'useState, useEffect y un montón de dependencias.'],
+    'useEffect': ['💫', 'El efecto que se ejecuta… cuando quiere.'],
+    'CSS Modules': ['🔒', 'CSS que no se pisa con el de otros componentes.'],
+    'Design System': ['📐', 'Botones, colores y tipografías que combinan entre sí.'],
+    'Guerra de Frameworks': ['⚔️', 'La discusión eterna. Nadie gana.'],
+    'Solid': ['🟣', 'React sin virtual DOM. Reactividad de verdad.'],
+    'Lighthouse': ['💡', 'El auditor que te dice lo que ya sabías.'],
+    'Rendimiento': ['🏎️', 'Core Web Vitals en verde. Por fin.'],
+    'WebAssembly': ['⚙️', 'Código rapidísimo corriendo en el navegador.'],
+    'Vite': ['🧨', 'El bundler que arranca antes de que parpadees.'],
+    'Hot Reload': ['🔂', 'Cambias el código y la página se actualiza sola. Magia.'],
+    'DevTools': ['🛠️', 'F12 y a investigar.'],
+    'Terminal': ['⌨️', 'Donde se escribe npm run dev y se reza.'],
+    'VS Code': ['🆚', 'El editor que usan todos (menos los de Vim).'],
+    'Extensiones': ['🪄', 'Tema bonito, iconos y un montón de cosas que ralentizan el editor.'],
+    'Copilot': ['👨‍✈️', 'El copiloto que escribe contigo. A veces hasta acierta.'],
+    'Vibe Coding': ['🎹', 'Programar pidiéndole cosas a la IA y confiando.'],
+    'Videojuego': ['🎮', 'Hecho con JavaScript y sin dormir.'],
+    'Flexbox': ['↔️', 'Alinea cosas en una dirección. Hasta que aparece el wrap.'],
+    'Grid': ['#️⃣', 'Dos dimensiones. El santo grial de los layouts.'],
+    'Centrar un Div': ['😅', 'El chiste más viejo del front-end. Hoy es fácil.'],
+    'Post Viral': ['📈', 'Cinco minutos de fama y mil notificaciones.'],
+
+    /* ----- Bugs, calidad y oficio ----- */
+    'Testing': ['🧪', 'Para que el bug no vuelva a pasar.'],
+    'TDD': ['♻️', 'Tests primero, código después. En teoría.'],
+    'Stack Overflow': ['❓', 'Tu pregunta ya fue respondida en 2012.'],
+    'Copiar y Pegar': ['📋', 'La solución definitiva. Casi siempre.'],
+    'Rubber Duck': ['🦆', 'Explicarle el problema a un pato de goma. Funciona.'],
+    'Pair Programming': ['👯', 'Dos personas, un teclado y muchos «¿y si…?»'],
+    'console.log': ['🖨️', 'El debugger más usado del mundo.'],
+    'Try/Catch': ['🛡️', 'Captura el error y sigue como si nada.'],
+    'Regex': ['🧙', 'Ahora tienes dos problemas.'],
+    'Error Off-by-One': ['🔢', 'El bug clásico. Siempre en el límite.'],
+    'ESLint': ['🧹', 'Para que no se te olvide un console.log.'],
+    'Prettier': ['💅', 'Formatea el código y acaba con las discusiones del equipo.']
+  };
+
+  // [ingrediente A, ingrediente B, resultado]
+  const RECIPES = [
+    /* Los seis elementos básicos entre sí */
+    ['HTML', 'CSS', 'Página Web'],
+    ['HTML', 'JavaScript', 'DOM'],
+    ['HTML', 'Café', 'Página Estática'],
+    ['HTML', 'Comunidad', 'Foro'],
+    ['HTML', 'Micrófono', 'Transcripción'],
+    ['CSS', 'JavaScript', 'Animación'],
+    ['CSS', 'Café', 'Modo Oscuro'],
+    ['CSS', 'Comunidad', 'La Mercha'],
+    ['CSS', 'Micrófono', 'Intro de Podcast'],
+    ['JavaScript', 'Café', 'Código Nocturno'],
+    ['JavaScript', 'Comunidad', 'Bot de Discord'],
+    ['JavaScript', 'Micrófono', 'Efecto de Sonido'],
+    ['Café', 'Comunidad', 'Coffee Break'],
+    ['Café', 'Micrófono', 'Charla de Café'],
+    ['Comunidad', 'Micrófono', 'Podcast'],
+    ['HTML', 'HTML', 'HTML Semántico'],
+    ['CSS', 'CSS', 'Cascada'],
+    ['JavaScript', 'JavaScript', 'TypeScript'],
+    ['Café', 'Café', 'Doble Café'],
+    ['Comunidad', 'Comunidad', 'Multitud'],
+    ['Micrófono', 'Micrófono', 'Entrevista'],
+
+    /* Segunda ronda */
+    ['Página Web', 'Página Web', 'Internet'],
+    ['Página Web', 'JavaScript', 'SPA'],
+    ['Página Web', 'CSS', 'Responsive'],
+    ['Página Web', 'Café', 'Blog'],
+    ['Página Web', 'Comunidad', 'Git'],
+    ['DOM', 'JavaScript', 'React'],
+    ['DOM', 'TypeScript', 'JSX'],
+    ['DOM', 'Bug en Producción', 'jQuery'],
+    ['Animación', 'CSS', 'Tailwind'],
+    ['Animación', 'JavaScript', 'Canvas'],
+    ['Animación', 'Canvas', 'Videojuego'],
+    ['Página Estática', 'JavaScript', 'Landing Page'],
+    ['Modo Oscuro', 'Comunidad', 'Discord'],
+    ['Código Nocturno', 'Café', 'Bug en Producción'],
+    ['Código Nocturno', 'Doble Café', 'IA'],
+    ['Foro', 'Comunidad', 'Hilo de Discord'],
+    ['La Mercha', 'Comunidad', 'Stickers'],
+    ['Bot de Discord', 'Comunidad', 'Spam de Emojis'],
+    ['Coffee Break', 'Café', 'Charla Infinita'],
+    ['Podcast', 'Café', 'Manuel Pineda'],
+    ['Podcast', 'CSS', 'Antonio Sarrión'],
+    ['Podcast', 'Comunidad', 'El Reto'],
+    ['Charla de Café', 'Micrófono', 'Radio'],
+    ['Transcripción', 'Blog', 'SEO'],
+    ['Intro de Podcast', 'Efecto de Sonido', 'Jingle'],
+    ['Entrevista', 'Micrófono', 'Invitado'],
+    ['TypeScript', 'Café', 'Bun'],
+    ['HTML Semántico', 'CSS', 'Accesibilidad'],
+    ['Cascada', 'Comunidad', 'Discusión'],
+    ['Multitud', 'Micrófono', 'Streaming'],
+
+    /* El universo Web Reactiva */
+    ['Manuel Pineda', 'Antonio Sarrión', 'Web Reactiva'],
+    ['Manuel Pineda', 'Café', '¡Guapo!'],
+    ['Manuel Pineda', 'CSS', 'Cariño'],
+    ['Manuel Pineda', 'React', '¡Mola Mola!'],
+    ['Antonio Sarrión', 'CSS', 'Tipografía Perfecta'],
+    ['Web Reactiva', 'Streaming', 'El Directo'],
+    ['Web Reactiva', 'Discord', 'El Servidor de Discord'],
+    ['Web Reactiva', 'Podcast', '¡Hola, Web Reactiva!'],
+    ['Web Reactiva', 'Café', 'Taza de Web Reactiva'],
+    ['El Directo', 'IA', 'Midudev'],
+    ['El Directo', 'Bug en Producción', 'Demo en Vivo'],
+    ['El Reto', 'Discord', 'Spoilers del Reto'],
+    ['Blog', 'SEO', 'Newsletter'],
+    ['Newsletter', 'Comunidad', 'La News'],
+    ['La News', 'Discord', 'Canal de Noticias'],
+    ['La News', 'El Reto', 'Episodio Completo'],
+
+    /* Backend e infraestructura */
+    ['Internet', 'JavaScript', 'Node.js'],
+    ['Internet', 'HTML', 'Navegador'],
+    ['Internet', 'Comunidad', 'Red Social'],
+    ['Internet', 'Node.js', 'API'],
+    ['Node.js', 'TypeScript', 'Deno'],
+    ['Node.js', 'Café', 'npm'],
+    ['npm', 'Café', 'npm install'],
+    ['npm', 'Terminal', 'npm run dev'],
+    ['npm', 'npm', 'node_modules'],
+    ['node_modules', 'Git', '.gitignore'],
+    ['API', 'JavaScript', 'REST'],
+    ['API', 'TypeScript', 'tRPC'],
+    ['API', 'API', 'GraphQL'],
+    ['API', 'El Directo', 'Chat en Vivo'],
+    ['API', 'Página Estática', 'Jamstack'],
+    ['SPA', 'Node.js', 'SSR'],
+    ['React', 'SSR', 'Next.js'],
+    ['Vue', 'SSR', 'Nuxt'],
+    ['Next.js', 'Internet', 'Vercel'],
+    ['Vercel', 'Node.js', 'Serverless'],
+    ['Serverless', 'Café', 'Edge'],
+    ['Navegador', 'Café', 'Cookies'],
+    ['Navegador', 'Bug en Producción', 'Internet Explorer'],
+    ['Navegador', 'JavaScript', 'DevTools'],
+    ['Navegador', 'Node.js', 'Terminal'],
+    ['Navegador', 'SPA', 'PWA'],
+    ['Cookies', 'JavaScript', 'localStorage'],
+    ['localStorage', 'Café', 'Caché'],
+    ['Red Social', 'Café', 'Post Viral'],
+    ['Terminal', 'TypeScript', 'VS Code'],
+    ['VS Code', 'Café', 'Extensiones'],
+    ['Extensiones', 'IA', 'Copilot'],
+    ['Copilot', 'Código Nocturno', 'Vibe Coding'],
+    ['Terminal', 'Node.js', 'Docker'],
+    ['Docker', 'Docker', 'Kubernetes'],
+
+    /* Frontend */
+    ['React', 'JSX', 'Componente'],
+    ['React', 'HTML', 'Vue'],
+    ['React', 'TypeScript', 'Angular'],
+    ['React', 'CSS', 'Svelte'],
+    ['React', 'React', 'Hooks'],
+    ['React', 'Vue', 'Guerra de Frameworks'],
+    ['React', 'Rendimiento', 'Solid'],
+    ['Componente', 'Tailwind', 'Design System'],
+    ['Componente', 'CSS', 'CSS Modules'],
+    ['Hooks', 'Café', 'useEffect'],
+    ['Página Estática', 'React', 'Astro'],
+    ['Responsive', 'CSS', 'Flexbox'],
+    ['Flexbox', 'CSS', 'Grid'],
+    ['Flexbox', 'Grid', 'Centrar un Div'],
+    ['DevTools', 'Animación', 'Lighthouse'],
+    ['Lighthouse', 'Café', 'Rendimiento'],
+    ['TypeScript', 'Rendimiento', 'WebAssembly'],
+    ['Node.js', 'Animación', 'Vite'],
+    ['Vite', 'Café', 'Hot Reload'],
+
+    /* Git, bugs y calidad */
+    ['Git', 'Internet', 'GitHub'],
+    ['Git', 'Git', 'Merge Conflict'],
+    ['Merge Conflict', 'Café', 'git push --force'],
+    ['Git', 'Blog', 'README.md'],
+    ['README.md', 'Comunidad', 'Open Source'],
+    ['Open Source', 'GitHub', 'Star'],
+    ['Git', 'GitHub', 'Fork'],
+    ['Fork', 'GitHub', 'Pull Request'],
+    ['Pull Request', 'LGTM', 'Merge'],
+    ['Pair Programming', 'Git', 'Code Review'],
+    ['Code Review', 'Café', 'LGTM'],
+    ['LGTM', 'Café', 'Deploy en Viernes'],
+    ['Deploy en Viernes', 'Bug en Producción', 'Rollback'],
+    ['Bug en Producción', 'Café', 'Testing'],
+    ['Bug en Producción', 'Bug en Producción', 'Error Off-by-One'],
+    ['Bug en Producción', 'JavaScript', 'console.log'],
+    ['Bug en Producción', 'TypeScript', 'ESLint'],
+    ['console.log', 'TypeScript', 'Try/Catch'],
+    ['Try/Catch', 'Café', 'Regex'],
+    ['Copiar y Pegar', 'Bug en Producción', 'Rubber Duck'],
+    ['Rubber Duck', 'Comunidad', 'Pair Programming'],
+    ['Stack Overflow', 'Café', 'Copiar y Pegar'],
+    ['Hilo de Discord', 'Bug en Producción', 'Stack Overflow'],
+    ['Testing', 'TypeScript', 'TDD'],
+    ['ESLint', 'CSS', 'Prettier']
+  ];
+
+  const FAIL_MESSAGES = [
+    'No pasa nada… 🤷',
+    'Esos dos no reaccionan. Ni caso.',
+    'Mmm, eso no mola. Prueba otra cosa.',
+    'Nada de nada. A por otra combinación.',
+    'Sin reacción. Como un deploy en viernes, pero sin consecuencias.',
+    'Aquí no hay magia. Sigue probando.',
+    'Ni caso. Los mejores descubrimientos llegan por casualidad.'
+  ];
+
+  /* ================================================================
+     ESTADO Y UTILIDADES
+     ================================================================ */
+  const SAVE_KEY = 'alquimia-reactiva-v1';
+  const CARD_W = 104, CARD_H = 104;
+  const TOTAL = Object.keys(E).length;
+
+  const state = {
+    discovered: new Set(BASE),
+    recipesFound: new Set(),
+    muted: false,
+    lastDiscovered: null,
+    interacted: false,
+    undo: []
+  };
+
+  function pairKey(a, b) { return a < b ? a + '\u0000' + b : b + '\u0000' + a; }
+  const RECIPE_MAP = new Map(RECIPES.map(([a, b, r]) => [pairKey(a, b), r]));
+  const emojiOf = n => E[n][0];
+  const descOf = n => E[n][1];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const $ = id => document.getElementById(id);
+  const canvas = $('canvas'), inventory = $('inventory'), search = $('search'), canvasHint = $('canvas-hint');
+  const toasts = $('toasts'), modal = $('modal'), modalContent = $('modal-content');
+  const btnUndo = $('btn-undo'), btnSound = $('btn-sound');
+
+  /* ================================================================
+     PERSISTENCIA
+     ================================================================ */
+  function save() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        d: [...state.discovered], r: [...state.recipesFound], m: state.muted
+      }));
+    } catch (e) { /* almacenamiento no disponible: se juega sin guardar */ }
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return false;
+      const data = JSON.parse(raw);
+      state.discovered = new Set(BASE.concat((data.d || []).filter(n => E[n])));
+      state.recipesFound = new Set((data.r || []).filter(k => RECIPE_MAP.has(k)));
+      state.muted = !!data.m;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ================================================================
+     SONIDO (Web Audio, sin archivos externos)
+     ================================================================ */
+  let audioCtx = null;
+  function sfx(kind) {
+    if (state.muted) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t = audioCtx.currentTime;
+      const tone = (freq, start, dur, type, vol) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type; o.frequency.setValueAtTime(freq, t + start);
+        g.gain.setValueAtTime(0.0001, t + start);
+        g.gain.exponentialRampToValueAtTime(vol, t + start + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + start + dur);
+        o.connect(g).connect(audioCtx.destination);
+        o.start(t + start); o.stop(t + start + dur + 0.05);
+      };
+      if (kind === 'success') { tone(523, 0, 0.18, 'sine', 0.15); tone(659, 0.08, 0.18, 'sine', 0.15); tone(784, 0.16, 0.3, 'sine', 0.15); }
+      else if (kind === 'known') { tone(440, 0, 0.12, 'triangle', 0.08); }
+      else if (kind === 'fail') { tone(160, 0, 0.14, 'square', 0.05); tone(120, 0.1, 0.16, 'square', 0.05); }
+      else if (kind === 'drop') { tone(300, 0, 0.08, 'triangle', 0.06); }
+    } catch (e) { /* sin audio */ }
+  }
+
+  /* ================================================================
+     AVISOS Y MODAL
+     ================================================================ */
+  function showToast(html, type, ms) {
+    const el = document.createElement('div');
+    el.className = 'toast ' + (type || 'info');
+    el.innerHTML = html;
+    toasts.appendChild(el);
+    while (toasts.children.length > 3) toasts.firstChild.remove();
+    setTimeout(() => { el.classList.add('hide'); setTimeout(() => el.remove(), 300); }, ms || 3500);
+  }
+
+  function discoveryToast(name) {
+    showToast(
+      '<div class="toast-emoji">' + emojiOf(name) + '</div>' +
+      '<div class="toast-body">' +
+        '<div class="toast-title">✨ Nuevo descubrimiento</div>' +
+        '<div class="toast-name">' + esc(name) + '</div>' +
+        '<div class="toast-desc">' + esc(descOf(name)) + '</div>' +
+      '</div>', 'discovery', 4200);
+  }
+
+  function simpleToast(emoji, title, desc, ms) {
+    showToast(
+      '<div class="toast-emoji">' + emoji + '</div>' +
+      '<div class="toast-body"><div class="toast-title">' + esc(title) + '</div>' +
+      (desc ? '<div class="toast-desc">' + desc + '</div>' : '') + '</div>', 'info', ms);
+  }
+
+  function openModal(html) { modalContent.innerHTML = html; modal.classList.remove('hidden'); }
+  function closeModal() { modal.classList.add('hidden'); }
+
+  function showHelp() {
+    openModal(
+      '<h2 id="modal-title">Cómo se juega</h2>' +
+      '<ol>' +
+        '<li>Arrastra un elemento del <b>inventario</b> hasta el lienzo (o haz clic en él para añadirlo).</li>' +
+        '<li>Arrastra un elemento y <b>suéltalo encima de otro</b>.</li>' +
+        '<li>Si la combinación existe, aparecerá algo nuevo. Si es la primera vez, ¡lo descubrirás!</li>' +
+        '<li>Si no existe, no pasa nada. Prueba otra cosa: hay <b>' + TOTAL + ' elementos</b> y <b>' + RECIPES.length + ' combinaciones</b> esperando.</li>' +
+      '</ol>' +
+      '<h3>Consejos</h3>' +
+      '<ul>' +
+        '<li>Usa el buscador para encontrar elementos en tu inventario.</li>' +
+        '<li>El botón 💡 <b>Pista</b> te sugiere una combinación que todavía no has descubierto.</li>' +
+        '<li>↩️ <b>Deshacer</b> revierte la última combinación y 🧹 <b>Limpiar</b> vacía el lienzo sin borrar tu progreso.</li>' +
+        '<li>Tu progreso se guarda automáticamente en este navegador.</li>' +
+      '</ul>' +
+      '<h3>¿Y esto qué es?</h3>' +
+      '<p><b>Alquimia Reactiva</b> es un juego no oficial hecho por y para la comunidad de <b>Web Reactiva</b>, la comunidad de desarrollo web en español. Es un homenaje a <b>Infinite Craft</b>, de Neal Agarwal (neal.fun).</p>' +
+      '<div class="modal-foot"><button class="btn danger" id="btn-reset-modal" type="button">🔄 Reiniciar progreso</button><div>Hecho con ❤️ (y algo de café) para la comunidad.</div></div>');
+    $('btn-reset-modal').addEventListener('click', () => { closeModal(); resetGame(); });
+  }
+
+  /* ================================================================
+     FICHAS EN EL LIENZO
+     ================================================================ */
+  let cards = [];
+  let nextId = 1;
+  let zTop = 10;
+
+  function createCardEl(name) {
+    const el = document.createElement('div');
+    el.className = 'card';
+    const inner = document.createElement('div');
+    inner.className = 'card-inner';
+    const emoji = document.createElement('div'); emoji.className = 'emoji'; emoji.textContent = emojiOf(name);
+    const label = document.createElement('div'); label.className = 'name'; label.textContent = name;
+    inner.append(emoji, label);
+    el.appendChild(inner);
+    return el;
+  }
+
+  function setCardPos(card, x, y) {
+    card.x = Math.round(x); card.y = Math.round(y);
+    card.el.style.setProperty('--x', card.x + 'px');
+    card.el.style.setProperty('--y', card.y + 'px');
+  }
+
+  function clampCard(card) {
+    const r = canvas.getBoundingClientRect();
+    setCardPos(card,
+      Math.min(Math.max(8, card.x), Math.max(8, r.width - CARD_W - 8)),
+      Math.min(Math.max(8, card.y), Math.max(8, r.height - CARD_H - 8)));
+  }
+
+  function addCard(name, x, y, pop) {
+    const el = createCardEl(name);
+    const card = { id: nextId++, name: name, x: 0, y: 0, el: el };
+    el.__card = card;
+    setCardPos(card, x, y);
+    el.style.zIndex = ++zTop;
+    if (pop) el.classList.add('pop');
+    el.addEventListener('pointerdown', onCardPointerDown);
+    canvas.appendChild(el);
+    cards.push(card);
+    updateCanvasHint();
+    return card;
+  }
+
+  function removeCard(card) {
+    const i = cards.indexOf(card);
+    if (i === -1) return;
+    cards.splice(i, 1);
+    const el = card.el;
+    el.classList.remove('target');
+    el.classList.add('vanish');
+    el.style.pointerEvents = 'none';
+    card.el = null;
+    setTimeout(() => el.remove(), 180);
+    updateCanvasHint();
+  }
+
+  function bringToFront(card) { card.el.style.zIndex = ++zTop; }
+
+  function updateCanvasHint() {
+    canvasHint.classList.toggle('hidden', cards.length > 0);
+  }
+
+  /* ================================================================
+     ARRASTRE DE FICHAS
+     ================================================================ */
+  let drag = null;
+
+  function onCardPointerDown(e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    const card = e.currentTarget.__card;
+    if (!card || drag) return;
+    e.preventDefault();
+    state.interacted = true;
+    bringToFront(card);
+    drag = { card: card, startX: e.clientX, startY: e.clientY, origX: card.x, origY: card.y, target: null };
+    card.el.classList.add('dragging');
+    try { card.el.setPointerCapture(e.pointerId); } catch (err) { /* sin captura */ }
+    card.el.addEventListener('pointermove', onCardPointerMove);
+    card.el.addEventListener('pointerup', onCardPointerUp);
+    card.el.addEventListener('pointercancel', onCardPointerUp);
+  }
+
+  function onCardPointerMove(e) {
+    if (!drag) return;
+    const c = drag.card;
+    setCardPos(c, drag.origX + (e.clientX - drag.startX), drag.origY + (e.clientY - drag.startY));
+    const t = findTarget(c);
+    if (t !== drag.target) {
+      if (drag.target) drag.target.el.classList.remove('target');
+      drag.target = t;
+      if (t) t.el.classList.add('target');
+    }
+  }
+
+  function onCardPointerUp(e) {
+    if (!drag) return;
+    const d = drag; drag = null;
+    const c = d.card;
+    c.el.classList.remove('dragging');
+    c.el.removeEventListener('pointermove', onCardPointerMove);
+    c.el.removeEventListener('pointerup', onCardPointerUp);
+    c.el.removeEventListener('pointercancel', onCardPointerUp);
+    const target = d.target;
+    if (target) target.el.classList.remove('target');
+    if (target) combine(c, target);
+    else clampCard(c);
+  }
+
+  function overlapArea(a, b) {
+    const w = Math.min(a.x + CARD_W, b.x + CARD_W) - Math.max(a.x, b.x);
+    const h = Math.min(a.y + CARD_H, b.y + CARD_H) - Math.max(a.y, b.y);
+    return (w > 0 && h > 0) ? w * h : 0;
+  }
+
+  function findTarget(card) {
+    let best = null, bestArea = CARD_W * CARD_H * 0.15;
+    for (const c of cards) {
+      if (c === card || !c.el) continue;
+      const area = overlapArea(card, c);
+      if (area > bestArea) { best = c; bestArea = area; }
+    }
+    return best;
+  }
+
+  /* ================================================================
+     COMBINACIONES
+     ================================================================ */
+  function combine(a, b) {
+    const key = pairKey(a.name, b.name);
+    const resultName = RECIPE_MAP.get(key);
+    if (!resultName) { failCombine(a, b); return; }
+    state.interacted = true;
+
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    const snapshot = {
+      a: { name: a.name, x: a.x, y: a.y },
+      b: { name: b.name, x: b.x, y: b.y },
+      result: null
+    };
+    removeCard(a);
+    removeCard(b);
+    const result = addCard(resultName, mx, my, true);
+    clampCard(result);
+    snapshot.result = result;
+    state.undo.push(snapshot);
+    if (state.undo.length > 25) state.undo.shift();
+    updateUndoButton();
+
+    state.recipesFound.add(key);
+    if (!state.discovered.has(resultName)) {
+      state.discovered.add(resultName);
+      state.lastDiscovered = resultName;
+      discoveryToast(resultName);
+      burst(result.x + CARD_W / 2, result.y + CARD_H / 2);
+      sfx('success');
+      renderInventory();
+      updateProgress();
+      if (state.discovered.size === TOTAL) {
+        setTimeout(() => showToast(
+          '<div class="toast-emoji">🏆</div><div class="toast-body">' +
+          '<div class="toast-title">Enhorabuena</div><div class="toast-name">¡Lo has descubierto todo!</div>' +
+          '<div class="toast-desc">Eres oficialmente un alquimista reactivo.</div></div>', 'discovery', 8000), 1200);
+      }
+    } else {
+      sfx('known');
+    }
+    save();
+  }
+
+  function failCombine(a, b) {
+    for (const c of [a, b]) {
+      if (!c.el) continue;
+      const inner = c.el.querySelector('.card-inner');
+      inner.classList.remove('shake');
+      void inner.offsetWidth;
+      inner.classList.add('shake');
+      setTimeout(() => inner.classList.remove('shake'), 450);
+    }
+    const msg = FAIL_MESSAGES[Math.floor(Math.random() * FAIL_MESSAGES.length)];
+    floatText((a.x + b.x) / 2 + CARD_W / 2, Math.min(a.y, b.y) - 4, msg);
+    sfx('fail');
+  }
+
+  function floatText(x, y, text) {
+    const el = document.createElement('div');
+    el.className = 'float-text';
+    el.textContent = text;
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    canvas.appendChild(el);
+    setTimeout(() => el.remove(), 1300);
+  }
+
+  function burst(x, y) {
+    const n = 12;
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const ang = (Math.PI * 2 * i) / n + Math.random() * 0.6;
+      const dist = 50 + Math.random() * 60;
+      p.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+      p.style.setProperty('--dy', Math.sin(ang) * dist + 'px');
+      p.style.left = (x - 4) + 'px';
+      p.style.top = (y - 4) + 'px';
+      p.style.background = i % 2 ? '#ff6b35' : '#c084fc';
+      canvas.appendChild(p);
+      setTimeout(() => p.remove(), 750);
+    }
+  }
+
+  function undo() {
+    const u = state.undo.pop();
+    if (!u) return;
+    if (!u.result || !u.result.el || !cards.includes(u.result)) {
+      simpleToast('🤷', 'Nada que deshacer', 'Ese resultado ya se ha usado en otra combinación.', 2500);
+      updateUndoButton();
+      return;
+    }
+    removeCard(u.result);
+    addCard(u.a.name, u.a.x, u.a.y, true);
+    addCard(u.b.name, u.b.x, u.b.y, true);
+    sfx('drop');
+    updateUndoButton();
+  }
+
+  function updateUndoButton() { btnUndo.disabled = state.undo.length === 0; }
+
+  function clearCanvas() {
+    for (const c of cards.slice()) removeCard(c);
+    state.undo = [];
+    updateUndoButton();
+  }
+
+  function layoutBase() {
+    const r = canvas.getBoundingClientRect();
+    const gap = 24, margin = 16;
+    // Tres columnas si caben holgadas; si la pantalla es estrecha, dos.
+    const cols = r.width >= 3 * CARD_W + 2 * gap + 2 * margin ? 3 : 2;
+    const rows = Math.ceil(BASE.length / cols);
+    const ox = (r.width - (cols * CARD_W + (cols - 1) * gap)) / 2;
+    const oy = (r.height - (rows * CARD_H + (rows - 1) * gap)) / 2;
+    BASE.forEach((name, i) => {
+      addCard(name, ox + (i % cols) * (CARD_W + gap), oy + Math.floor(i / cols) * (CARD_H + gap));
+    });
+  }
+
+  let canvasSize = null;
+  function onResize() {
+    const r = canvas.getBoundingClientRect();
+    if (!canvasSize) { canvasSize = { w: r.width, h: r.height }; return; }
+    if (r.width === canvasSize.w && r.height === canvasSize.h) return;
+    // Si nadie ha tocado nada todavía, basta con recolocar los básicos.
+    if (!state.interacted) {
+      clearCanvas();
+      canvasSize = { w: r.width, h: r.height };
+      layoutBase();
+      return;
+    }
+    const kx = r.width / canvasSize.w, ky = r.height / canvasSize.h;
+    canvasSize = { w: r.width, h: r.height };
+    for (const c of cards) {
+      if (!c.el) continue;
+      setCardPos(c, c.x * kx, c.y * ky);
+    }
+    separateCards();
+  }
+
+  // Empuja suavemente las fichas que se han quedado encima unas de otras.
+  function separateCards() {
+    const PAD = 6;
+    for (let iter = 0; iter < 12; iter++) {
+      let moved = false;
+      for (let i = 0; i < cards.length; i++) {
+        for (let j = i + 1; j < cards.length; j++) {
+          const a = cards[i], b = cards[j];
+          if (!a.el || !b.el) continue;
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const ox = CARD_W + PAD - Math.abs(dx), oy = CARD_H + PAD - Math.abs(dy);
+          if (ox <= 0 || oy <= 0) continue;
+          moved = true;
+          if (ox < oy) {
+            const push = (ox / 2) * (dx >= 0 ? 1 : -1);
+            setCardPos(a, a.x - push, a.y); setCardPos(b, b.x + push, b.y);
+          } else {
+            const push = (oy / 2) * (dy >= 0 ? 1 : -1);
+            setCardPos(a, a.x, a.y - push); setCardPos(b, b.x, b.y + push);
+          }
+        }
+      }
+      if (!moved) break;
+    }
+    for (const c of cards) if (c.el) clampCard(c);
+  }
+
+  /* ================================================================
+     INVENTARIO
+     ================================================================ */
+  let suppressClick = false;
+
+  function renderInventory() {
+    const q = search.value.trim().toLowerCase();
+    inventory.innerHTML = '';
+    const names = [...state.discovered].sort((a, b) => {
+      const ba = BASE.indexOf(a), bb = BASE.indexOf(b);
+      if (ba !== -1 || bb !== -1) return (ba === -1 ? 999 : ba) - (bb === -1 ? 999 : bb);
+      return a.localeCompare(b, 'es');
+    });
+    const frag = document.createDocumentFragment();
+    for (const name of names) {
+      if (q && !name.toLowerCase().includes(q)) continue;
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'inv-item' + (name === state.lastDiscovered ? ' fresh' : '');
+      item.title = descOf(name);
+      item.innerHTML = '<span class="inv-emoji">' + emojiOf(name) + '</span><span class="inv-name">' + esc(name) + '</span>';
+      item.addEventListener('pointerdown', onInvPointerDown);
+      item.addEventListener('click', onInvClick);
+      frag.appendChild(item);
+    }
+    inventory.appendChild(frag);
+  }
+
+  function onInvPointerDown(e) {
+    if (e.pointerType === 'touch') return;          // en táctil basta con tocar
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    suppressClick = true;
+    const name = e.currentTarget.querySelector('.inv-name').textContent;
+    state.lastDiscovered = null;
+    const fresh = inventory.querySelector('.fresh');
+    if (fresh) fresh.classList.remove('fresh');
+    startGhostDrag(e, name);
+  }
+
+  function onInvClick(e) {
+    if (suppressClick) return;                      // ya lo ha manejado el arrastre
+    const name = e.currentTarget.querySelector('.inv-name').textContent;
+    state.lastDiscovered = null;
+    const fresh = inventory.querySelector('.fresh');
+    if (fresh) fresh.classList.remove('fresh');
+    state.interacted = true;
+    addCardAtCenter(name);
+    sfx('drop');
+  }
+
+  function addCardAtCenter(name) {
+    const r = canvas.getBoundingClientRect();
+    const x = (r.width - CARD_W) / 2 + (Math.random() - 0.5) * Math.min(200, r.width * 0.5);
+    const y = (r.height - CARD_H) / 2 + (Math.random() - 0.5) * Math.min(140, r.height * 0.5);
+    addCard(name, x, y, true);
+    const last = cards[cards.length - 1];
+    clampCard(last);
+    return last;
+  }
+
+  function startGhostDrag(e, name) {
+    const ghost = createCardEl(name);
+    ghost.classList.add('ghost');
+    ghost.style.left = (e.clientX - CARD_W / 2) + 'px';
+    ghost.style.top = (e.clientY - CARD_H / 2) + 'px';
+    document.body.appendChild(ghost);
+    const start = { x: e.clientX, y: e.clientY };
+    let moved = false;
+
+    const onMove = ev => {
+      if (Math.abs(ev.clientX - start.x) + Math.abs(ev.clientY - start.y) > 6) moved = true;
+      ghost.style.left = (ev.clientX - CARD_W / 2) + 'px';
+      ghost.style.top = (ev.clientY - CARD_H / 2) + 'px';
+      ghost.style.opacity = isOverCanvas(ev) ? '1' : '0.5';
+    };
+    const onUp = ev => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      ghost.remove();
+      setTimeout(() => { suppressClick = false; }, 0);
+      state.interacted = true;
+      if (moved && isOverCanvas(ev)) {
+        const r = canvas.getBoundingClientRect();
+        const card = addCard(name, ev.clientX - r.left - CARD_W / 2, ev.clientY - r.top - CARD_H / 2, true);
+        clampCard(card);
+        sfx('drop');
+      } else if (!moved) {
+        addCardAtCenter(name);
+        sfx('drop');
+      }
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  }
+
+  function isOverCanvas(e) {
+    const r = canvas.getBoundingClientRect();
+    return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  }
+
+  /* ================================================================
+     PROGRESO, PISTAS Y REINICIO
+     ================================================================ */
+  function updateProgress() {
+    $('count-elements').textContent = state.discovered.size;
+    $('total-elements').textContent = TOTAL;
+    $('count-recipes').textContent = state.recipesFound.size;
+    $('progress-fill').style.width = (state.discovered.size / TOTAL * 100) + '%';
+  }
+
+  function giveHint() {
+    const candidates = RECIPES.filter(([a, b, r]) =>
+      state.discovered.has(a) && state.discovered.has(b) && !state.discovered.has(r));
+    if (!candidates.length) {
+      simpleToast('🎉', 'No quedan pistas', state.discovered.size === TOTAL
+        ? '¡Ya lo has descubierto todo!'
+        : 'Combina elementos ya conocidos entre sí para llegar a los que faltan.', 4000);
+      return;
+    }
+    const [a, b] = candidates[Math.floor(Math.random() * candidates.length)];
+    simpleToast('💡', 'Pista', 'Prueba a combinar <b>' + emojiOf(a) + ' ' + esc(a) + '</b> con <b>' + emojiOf(b) + ' ' + esc(b) + '</b>.', 5000);
+  }
+
+  function resetGame() {
+    if (!confirm('¿Seguro que quieres reiniciar? Perderás todos tus descubrimientos.')) return;
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* sin almacenamiento */ }
+    state.discovered = new Set(BASE);
+    state.recipesFound = new Set();
+    state.undo = [];
+    state.lastDiscovered = null;
+    state.interacted = false;
+    clearCanvas();
+    layoutBase();
+    renderInventory();
+    updateProgress();
+    updateUndoButton();
+    save();
+    simpleToast('🔄', 'Progreso reiniciado', 'Empieza de nuevo: arrastra un elemento sobre otro.', 3000);
+  }
+
+  function updateSoundButton() {
+    btnSound.textContent = state.muted ? '🔇' : '🔊';
+    btnSound.title = state.muted ? 'Activar el sonido' : 'Silenciar el sonido';
+  }
+
+  /* ================================================================
+     ARRANQUE
+     ================================================================ */
+  function bindEvents() {
+    search.addEventListener('input', renderInventory);
+    $('btn-hint').addEventListener('click', giveHint);
+    btnUndo.addEventListener('click', undo);
+    $('btn-clear').addEventListener('click', () => { clearCanvas(); sfx('drop'); });
+    $('btn-reset').addEventListener('click', resetGame);
+    $('btn-help').addEventListener('click', showHelp);
+    $('modal-close').addEventListener('click', closeModal);
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+    btnSound.addEventListener('click', () => { state.muted = !state.muted; updateSoundButton(); save(); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+      if (e.key === '/' && document.activeElement !== search) { e.preventDefault(); search.focus(); }
+    });
+    window.addEventListener('resize', onResize);
+  }
+
+  function init() {
+    const hadSave = load();
+    updateSoundButton();
+    renderInventory();
+    updateProgress();
+    layoutBase();
+    const r = canvas.getBoundingClientRect();
+    canvasSize = { w: r.width, h: r.height };
+    updateUndoButton();
+    bindEvents();
+    if (!hadSave) {
+      setTimeout(() => simpleToast('👋', '¡Hola, web reactiva!', 'Arrastra un elemento y suéltalo encima de otro para empezar a descubrir.', 6000), 500);
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
