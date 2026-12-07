@@ -1,0 +1,41 @@
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "no", "--save", ""]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 1s
+      retries: 10
+    ports:
+      - "6379:6379"
+
+  # Tres réplicas SIN ESTADO detrás del balanceador: es el escenario real
+  # de escalado horizontal que valida el diseño CAS.
+  api:
+    build: .
+    environment:
+      STORE: redis
+      REDIS_URL: redis://redis:6379
+      REDIS_KEY_PREFIX: "cart:"
+      AUTH_SECRET: ${AUTH_SECRET:-change-me-in-production-please-32}
+      PORT: 3000
+      NODE_ENV: production
+    depends_on:
+      redis:
+        condition: service_healthy
+    expose:
+      - "3000"
+    deploy:
+      replicas: 3
+    restart: unless-stopped
+
+  lb:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+    restart: unless-stopped

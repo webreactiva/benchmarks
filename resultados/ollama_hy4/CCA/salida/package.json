@@ -1,0 +1,30 @@
+{
+  "name": "scalable-shopping-cart",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Servicio de carrito de la compra escalable horizontalmente, sin estado en el proceso.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "typecheck:all": "tsc -p tsconfig.test.json",
+    "test": "node --import tsx --test test/*.test.ts",
+    "test:redis": "node --import tsx --test test/redis.test.ts",
+    "smoke": "bash scripts/smoke.sh"
+  },
+  "dependencies": {
+    "fastify": "^5.2.0",
+    "ioredis": "^5.4.2",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3"
+  }
+}

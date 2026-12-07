@@ -1,0 +1,11 @@
+{
+ "extra": [
+  "✔ en una copia: npm ci, typecheck de src y tests, build; 38 de 38 tests en verde, 6 de ellos con los scripts Lua contra Redis real",
+  "✔ su smoke (crear, añadir con idempotencia, cupón, fusión invitado → usuario, checkout) pasa contra el binario compilado",
+  "✔ dos instancias con STORE=redis y el mismo Redis: 50 altas a la vez repartidas entre las dos; las 35 aceptadas son las 35 unidades guardadas (las otras 15, rechazadas por el máximo de cada producto), leído desde la otra instancia",
+  "✔ dinero en céntimos enteros con IVA por producto; un carrito en USD rechaza un producto en EUR (CURRENCY_MISMATCH)",
+  "✔ el precio sale del catálogo: un campo price en la petición da 400; también cantidad −1, 1,5 o mil millones y el sku «../fuera»; sku inexistente, 404; carrito con otro token, 403",
+  "✔ README de 305 líneas con siete decisiones de escalado, garantías y lo pendiente para producción",
+  "~ docker compose (3 réplicas, Redis y nginx) no se probó aquí"
+ ]
+}

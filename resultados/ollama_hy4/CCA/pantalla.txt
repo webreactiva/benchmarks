@@ -1,0 +1,36 @@
+   Carrito de la compra escalabl +
+     También probé el binario compilado en ambos modos con peticiones HTTP reales (crear → añadir → idempotencia →
+     cupón → fusión → checkout).
+
+     Cómo usarlo
+
+     npm install
+     npm test
+     npm run build && npm start          # modo memoria, http://localhost:3000
+     # o: docker compose up --build       # 3 réplicas + Redis + nginx
+     STORE=redis npm run dev              # modo multi-réplica
+     BASE=http://localhost:3000 npm run smoke
+
+     Ficheros clave
+
+     - README.md — arquitectura, decisiones de escalado, API completa, configuración y pendientes para producción (
+       outbox transaccional, auth real, sharding).
+     - src/domain/ — reglas puras (cart.ts, pricing.ts, money.ts).
+     - src/application/cart-service.ts — bucle CAS, idempotencia, fusión, eventos.
+     - src/adapters/redis.ts — scripts Lua, Streams, rate limiter distribuido.
+     - src/adapters/memory.ts — mismo contrato para tests/desarrollo.
+     - src/http/server.ts — rutas y mapeo de errores.
+     - docker-compose.yml + deploy/nginx.conf — 3 réplicas sin estado detrás de balanceador.
+
+     Nota: dejé redis-server corriendo en el puerto 6379 para que npm test ejecute los 6 tests de Redis; si no está
+     disponible, esos tests se omiten automáticamente.
+
+     Build · hy4 · 12m 38s · 176.5 tok/s · 802ms ttft
+
+  ┃
+  ┃
+  ┃
+  ┃  Build · hy4 Ollama Cloud
+  ╹▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+  /var/tmp/bench/ws-e3bjDWmi                                                             115.7K (11%)  ctrl+p commands
+

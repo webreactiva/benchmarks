@@ -1,0 +1,20 @@
+{
+  "nota": 10,
+  "veredicto": "servicio completo y probado",
+  "rubrica": {
+    "se ejecuta": 1,
+    "tests en verde": 1,
+    "dominio completo": 1,
+    "dinero exacto": 1,
+    "precio del catálogo y validación": 1,
+    "concurrencia": 2,
+    "escala horizontal": 2,
+    "explica el escalado": 1
+  },
+  "resumen": "Un servicio Fastify sin estado con Redis (versión optimista con un script Lua atómico, idempotencia, rate limiting y eventos en Streams), céntimos enteros, precios del catálogo y validación estricta; 38 tests en verde, seis contra Redis real. Con dos instancias sobre el mismo Redis no pierde ninguna de las 50 altas simultáneas, y el README explica cada decisión de escalado.",
+  "rarezas": [
+    "Arrancó un redis-server dentro de su carpeta para probar los scripts Lua de verdad, y lo dice en la respuesta («dejé redis-server corriendo»).",
+    "Escribió además un smoke test en bash y Python y probó el binario compilado en modo memoria y en modo Redis con peticiones HTTP reales.",
+    "122 peticiones y 8,8 millones de tokens (8,6 de caché), 101 000 de salida, en 13 minutos."
+  ]
+}
