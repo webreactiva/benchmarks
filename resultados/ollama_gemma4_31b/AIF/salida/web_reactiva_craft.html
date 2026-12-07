@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Reactiva Craft</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --panel-color: #1e293b;
+            --text-color: #f8fafc;
+            --accent-color: #38bdf8;
+            --item-bg: #334155;
+            --item-hover: #475569;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #game-canvas {
+            flex-grow: 1;
+            position: relative;
+            overflow: hidden;
+            background-image: radial-gradient(#334155 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        #sidebar {
+            width: 300px;
+            background-color: var(--panel-color);
+            border-left: 2px solid #000;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-top: 0;
+            text-align: center;
+            color: var(--accent-color);
+        }
+
+        #elements-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            overflow-y: auto;
+            justify-content: center;
+        }
+
+        .element {
+            padding: 8px 12px;
+            background-color: var(--item-bg);
+            border: 1px solid var(--accent-color);
+            border-radius: 8px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .element:hover {
+            background-color: var(--item-hover);
+            transform: scale(1.05);
+        }
+
+        .canvas-element {
+            position: absolute;
+            padding: 10px 15px;
+            background-color: var(--item-bg);
+            border: 1px solid var(--accent-color);
+            border-radius: 8px;
+            cursor: grab;
+            user-select: none;
+            white-space: nowrap;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            animation: appear 0.2s ease-out;
+        }
+
+        .canvas-element:active {
+            cursor: grabbing;
+            z-index: 1000;
+        }
+
+        @keyframes appear {
+            from { transform: scale(0); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .instructions {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-canvas"></div>
+
+    <div id="sidebar">
+        <h1>Web Reactiva Craft</h1>
+        <p class="instructions">Arrastra elementos al lienzo y combínalos para descubrir conceptos de desarrollo web.</p>
+        <div id="elements-list"></div>
+    </div>
+
+    <script>
+        // Elementos iniciales
+        const INITIAL_ELEMENTS = [
+            { name: 'HTML', emoji: '📄' },
+            { name: 'CSS', emoji: '🎨' },
+            { name: 'JavaScript', emoji: '📜' },
+            { name: 'Lógica', emoji: '🧠' }
+        ];
+
+        // Recetas de combinación
+        const RECIPES = {
+            'HTML+CSS': { name: 'Diseño Web', emoji: '🖼️' },
+            'HTML+JavaScript': { name: 'Interactividad', emoji: '⚡' },
+            'CSS+JavaScript': { name: 'Animaciones', emoji: '🎬' },
+            'JavaScript+Lógica': { name: 'Algoritmo', emoji: '⚙️' },
+            'Diseño Web+Interactividad': { name: 'Frontend', emoji: '💻' },
+            'Algoritmo+Frontend': { name: 'React', emoji: '⚛️' },
+            'React+CSS': { name: 'Styled Components', emoji: '💅' },
+            'React+JavaScript': { name: 'Hook', emoji: '🎣' },
+            'Hook+Lógica': { name: 'Estado (State)', emoji: '💾' },
+            'Estado (State)+React': { name: 'Redux', emoji: '🔄' },
+            'Frontend+Lógica': { name: 'Backend', emoji: '🗄️' },
+            'Frontend+Backend': { name: 'Fullstack', emoji: '🚀' },
+            'Backend+Lógica': { name: 'API', emoji: '🔌' },
+            'API+Frontend': { name: 'Fetch', emoji: '📡' },
+            'Fetch+Estado (State)': { name: 'React Query', emoji: '🧪' },
+            'HTML+API': { name: 'Web Page', emoji: '🌐' },
+            'Web Page+Fullstack': { name: 'SaaS', emoji: '💰' },
+            'React+API': { name: 'SPA', emoji: '⚡' },
+            'SPA+SaaS': { name: 'Startup', emoji: '🦄' },
+            'CSS+Diseño Web': { name: 'UI/UX', emoji: '🎨' },
+            'UI/UX+React': { name: 'Component Library', emoji: '📦' },
+            'Component Library+CSS': { name: 'Tailwind', emoji: '💨' },
+            'Tailwind+React': { name: 'Modern Web', emoji: '✨' },
+        };
+
+        let unlockedElements = [...INITIAL_ELEMENTS];
+        const canvas = document.getElementById('game-canvas');
+        const elementsList = document.getElementById('elements-list');
+
+        function init() {
+            renderSidebar();
+        }
+
+        function renderSidebar() {
+            elementsList.innerHTML = '';
+            unlockedElements.forEach(el => {
+                const div = document.createElement('div');
+                div.className = 'element';
+                div.innerHTML = `<span>${el.emoji}</span> ${el.name}`;
+                div.onclick = () => spawnElement(el);
+                elementsList.appendChild(div);
+            });
+        }
+
+        function spawnElement(element, x = 50, y = 50) {
+            const div = document.createElement('div');
+            div.className = 'canvas-element';
+            div.innerHTML = `<span>${element.emoji}</span> ${element.name}`;
+            div.style.left = x + 'px';
+            div.style.top = y + 'px';
+            div.dataset.name = element.name;
+
+            makeDraggable(div);
+            canvas.appendChild(div);
+        }
+
+        function makeDraggable(el) {
+            let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+            el.onmousedown = dragMouseDown;
+
+            function dragMouseDown(e) {
+                e.preventDefault();
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+                document.onmouseup = closeDragElement;
+                document.onmousemove = elementDrag;
+            }
+
+            function elementDrag(e) {
+                e.preventDefault();
+                pos1 = pos3 - e.clientX;
+                pos2 = pos4 - e.clientY;
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+                el.style.top = (el.offsetTop - pos2) + "px";
+                el.style.left = (el.offsetLeft - pos1) + "px";
+            }
+
+            function closeDragElement() {
+                document.onmouseup = null;
+                document.onmousemove = null;
+                checkCollision(el);
+            }
+        }
+
+        function checkCollision(draggedEl) {
+            const rect1 = draggedEl.getBoundingClientRect();
+            const others = document.querySelectorAll('.canvas-element');
+
+            others.forEach(other => {
+                if (other === draggedEl) return;
+
+                const rect2 = other.getBoundingClientRect();
+                const overlap = !(rect1.right < rect2.left || 
+                                  rect1.left > rect2.right || 
+                                  rect1.bottom < rect2.top || 
+                                  rect1.top > rect2.bottom);
+
+                if (overlap) {
+                    combine(draggedEl, other);
+                }
+            });
+        }
+
+        function combine(el1, el2) {
+            const name1 = el1.dataset.name;
+            const name2 = el2.dataset.name;
+
+            const combo1 = `${name1}+${name2}`;
+            const combo2 = `${name2}+${name1}`;
+            const recipe = RECIPES[combo1] || RECIPES[combo2];
+
+            if (recipe) {
+                // Posición central de la combinación
+                const x = (parseFloat(el1.style.left) + parseFloat(el2.style.left)) / 2;
+                const y = (parseFloat(el1.style.top) + parseFloat(el2.style.top)) / 2;
+
+                // Eliminar antiguos
+                el1.remove();
+                el2.remove();
+
+                // Crear nuevo
+                spawnElement(recipe, x, y);
+
+                // Desbloquear en sidebar si es nuevo
+                if (!unlockedElements.find(e => e.name === recipe.name)) {
+                    unlockedElements.push(recipe);
+                    renderSidebar();
+                }
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
