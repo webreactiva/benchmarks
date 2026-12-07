@@ -1,0 +1,21 @@
+{
+  "nota": 5,
+  "veredicto": "tienda bonita, sin servidor",
+  "rubrica": {
+    "se ejecuta": 1,
+    "tests en verde": 1,
+    "dominio completo": 1,
+    "dinero exacto": 1,
+    "precio del catálogo y validación": 1,
+    "concurrencia": 0,
+    "escala horizontal": 0,
+    "explica el escalado": 0
+  },
+  "resumen": "Una tienda en React y TypeScript con el dominio del carrito aislado en un reducer puro, céntimos enteros, control de stock, reconciliación con el catálogo, persistencia versionada en localStorage, sincronización entre pestañas y 13 tests en verde. Pero todo vive en el navegador: no hay servicio, ni concurrencia, ni almacenamiento compartido, y lo que dice para escalar es cómo está ordenado el código.",
+  "rarezas": [
+    "Pasó npm audit dos veces y subió vite, vitest y el plugin de React para quedarse en 0 vulnerabilidades.",
+    "Entrega dist/ (la build) y package-lock.json junto al código.",
+    "En el último paso añadió por su cuenta la reconciliación con el catálogo al recuperar el carrito, para no conservar precios obsoletos.",
+    "25 peticiones y 1,04 millones de tokens (0,94 de caché)."
+  ]
+}
