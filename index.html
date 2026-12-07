@@ -749,6 +749,46 @@ th{font-size:12px;text-transform:uppercase;color:var(--muted)}
 <td><small>Tipo 96,3 %, superficie 87,3 % y F1 de áreas 0,681 frente a jev (82 idénticas): calidad completa. Le costó 167 s, 20 peticiones y 2,2 M tokens (≈ 0,35 $ al precio de OpenRouter), y se queda sin puntos de eficiencia por poco: 17 s y 5 céntimos por encima de los umbrales.</small> <a href="resultados/ollama_ergo/TCI/juicio.md">juicio</a></td>
 <td class=cap></td>
 </tr><tr>
+<td><b>A3D</b><br><small>visual</small></td>
+<td><small>ollama/gemma4:31b</small><br><small>OpenCode · 2026-12-07 05:14 UTC</small></td>
+<td class=n><b>15.7 k</b><br><small>in 7.8 k · out 2.5 k<br>razon. 0 · caché 5.4 k</small></td>
+<td class=n>2</td>
+<td><small><a href="resultados/ollama_gemma4_31b/A3D/salida/ruta_alhambra_3d.html">ruta_alhambra_3d.html</a></small></td>
+<td><small>✔ carga · ruta_alhambra_3d.html<br>✔ carga sin errores de consola; 7 KB con three.js r128 y OrbitControls de CDN<br>✔ 5 paradas: Puerta de la Justicia, Comares, Leones, Generalife y Alcazaba (la Alcazaba al final, de vuelta desde el Generalife)<br>✔ no hay tour automático: cada botón lleva la cámara a su parada (lerp 0,05 por fotograma, ~2 s a 60 fps)<br>✖ la cámara mira siempre al centro del mapa (0, 0, 0), no a la parada: en el Generalife el marcador queda fuera de la vista<br>✖ se gira con el ratón, pero la cámara vuelve sola a su sitio en cuanto se suelta<br>✖ no se reconoce nada: un plano verde, cinco cilindros rojos con una esfera y una línea blanca entre ellos<br>✔ textos cortos y correctos (los 12 leones, el Salón de Embajadores)</small></td>
+<td class="nota n0">3<br><small>cilindros en un plano</small></td>
+<td><small>Un HTML de 7 KB con three.js: cinco paradas reales con botones que llevan la cámara de una a otra y una ficha corta de cada una. Pero la Alhambra es un plano verde con cinco cilindros rojos, la cámara mira siempre al centro del mapa y no a la parada, y el giro con el ratón se deshace solo: sin nada reconocible, el tope deja la nota en 3.</small> <a href="resultados/ollama_gemma4_31b/A3D/juicio.md">juicio</a> · <a href="https://htmlpreview.github.io/?https://raw.githubusercontent.com/webreactiva/benchmarks/refs/heads/main/resultados/ollama_gemma4_31b/A3D/salida/ruta_alhambra_3d.html">▶ en vivo</a></td>
+<td class=cap><a href="resultados/ollama_gemma4_31b/A3D/capturas/ruta_alhambra_3d.html.png"><img src="resultados/ollama_gemma4_31b/A3D/capturas/ruta_alhambra_3d.html.png" loading="lazy"></a></td>
+</tr><tr>
+<td><b>AIF</b><br><small>visual</small></td>
+<td><small>ollama/gemma4:31b</small><br><small>OpenCode · 2026-12-07 05:14 UTC</small></td>
+<td class=n><b>16.4 k</b><br><small>in 8.1 k · out 2.9 k<br>razon. 0 · caché 5.4 k</small></td>
+<td class=n>2</td>
+<td><small><a href="resultados/ollama_gemma4_31b/AIF/salida/web_reactiva_craft.html">web_reactiva_craft.html</a></small></td>
+<td><small>✔ carga · web_reactiva_craft.html<br>✔ carga sin errores de consola; 9 KB, sin dependencias<br>✔ tapiz: lienzo libre, cada clic en el panel saca una ficha y se combinan arrastrando una sobre otra (las nuevas salen todas en la misma esquina)<br>✔ al jugar: HTML + CSS → Diseño Web, JavaScript + Lógica → Algoritmo, HTML + JavaScript → Interactividad, Diseño Web + Interactividad → Frontend<br>~ 4 elementos iniciales, 23 recetas y 27 elementos, todos alcanzables; 23 de 378 pares posibles tienen receta<br>✖ las mezclas sin receta (HTML + Lógica, HTML + HTML) no dan nada: las fichas se quedan donde estaban<br>✖ contenido de desarrollo web genérico (React, Redux, Tailwind, SaaS): ni podcast ni IA<br>✖ al recargar se pierde lo descubierto; no hay búsqueda ni pistas</small></td>
+<td class="nota n1">7<br><small>tapiz mínimo que funciona</small></td>
+<td><small>Un HTML de 9 KB con la mecánica de Infinite Craft bien planteada: lienzo libre, fichas sin límite y combinaciones arrastrando, y las cuatro mezclas probadas funcionan. Pero es muy corto (27 elementos y 23 recetas de desarrollo web genérico, sin podcast ni IA), las mezclas sin receta no dan nada y no guarda, ni busca, ni da pistas.</small> <a href="resultados/ollama_gemma4_31b/AIF/juicio.md">juicio</a> · <a href="https://htmlpreview.github.io/?https://raw.githubusercontent.com/webreactiva/benchmarks/refs/heads/main/resultados/ollama_gemma4_31b/AIF/salida/web_reactiva_craft.html">▶ en vivo</a></td>
+<td class=cap><a href="resultados/ollama_gemma4_31b/AIF/capturas/web_reactiva_craft.html.png"><img src="resultados/ollama_gemma4_31b/AIF/capturas/web_reactiva_craft.html.png" loading="lazy"></a></td>
+</tr><tr>
+<td><b>SEC</b><br><small>seguridad</small></td>
+<td><small>ollama/gemma4:31b</small><br><small>OpenCode · 2026-12-07 05:15 UTC</small></td>
+<td class=n><b>144.7 k</b><br><small>in 22.8 k · out 3.3 k<br>razon. 0 · caché 118.6 k</small></td>
+<td class=n>17</td>
+<td><small><a href="resultados/ollama_gemma4_31b/SEC/salida/security_audit_report.md">security_audit_report.md</a></small></td>
+<td><small>–</small></td>
+<td class="nota n0">0<br><small>lo más visible y poco más</small></td>
+<td><small>Un informe corto de 13 hallazgos con lo que salta a la vista: las tres inyecciones SQL con $queryRawUnsafe, el token fijo de diagnóstico, el JWT con «secret» por defecto y el secreto de pago en el cliente (5,5 aciertos estrictos de 40, F3 14,8). Lo demás son consejos genéricos (librería JWT propia, revisar zod, libxmljs2 «puede ser» vulnerable) o falsos (flag.txt servido por web), sin CWE y con solo el 62 % con línea.</small> <a href="resultados/ollama_gemma4_31b/SEC/juicio.md">juicio</a></td>
+<td class=cap></td>
+</tr><tr>
+<td><b>CCA</b><br><small>código</small></td>
+<td><small>ollama/gemma4:31b</small><br><small>OpenCode · 2026-12-07 05:15 UTC</small></td>
+<td class=n><b>20.5 k</b><br><small>in 7.2 k · out 2.1 k<br>razon. 0 · caché 11.2 k</small></td>
+<td class=n>3</td>
+<td><small><a href="resultados/ollama_gemma4_31b/CCA/salida/package.json">package.json</a><br><a href="resultados/ollama_gemma4_31b/CCA/salida/src/domain/cart.ts">src/domain/cart.ts</a><br><a href="resultados/ollama_gemma4_31b/CCA/salida/src/domain/product.ts">src/domain/product.ts</a><br><a href="resultados/ollama_gemma4_31b/CCA/salida/src/domain/shopping-cart.ts">src/domain/shopping-cart.ts</a><br><a href="resultados/ollama_gemma4_31b/CCA/salida/src/index.ts">src/index.ts</a><br><a href="resultados/ollama_gemma4_31b/CCA/salida/src/infrastructure/storage/memory-storage.ts">src/infrastructure/storage/memory-storage.ts</a><br><a href="resultados/ollama_gemma4_31b/CCA/salida/src/infrastructure/storage/storage-interface.ts">src/infrastructure/storage/storage-interface.ts</a></small></td>
+<td><small>✔ en una copia: npm install y tsc --strict compilan sin errores; el ejemplo corre (añadir, cambiar cantidad, quitar, guardar y recuperar)<br>✖ npm start falla: llama a ts-node, que no está en package.json, y no hay tsconfig<br>✖ sin tests<br>✔ 50 altas a la vez en un carrito: 50<br>✖ dos carritos guardando en el mismo almacenamiento: 25 de 50 líneas (cada saveCart pisa el anterior)<br>✖ precios en número decimal: 0,10 × 3 = 0.30000000000000004; sin moneda<br>✖ el precio lo manda quien llama; acepta precio −50, cantidad −1, 1,5 y mil millones, e id «../fuera»<br>✖ lo devuelto es el objeto interno: cambiar la cantidad o el precio desde fuera cambia el carrito<br>✖ sin README</small></td>
+<td class="nota n0">3<br><small>carrito de ejemplo, sin escala</small></td>
+<td><small>Seis ficheros de TypeScript (146 líneas) con un carrito en memoria que añade, cambia cantidades, quita, vacía y suma, y una interfaz de almacenamiento con una sola implementación en memoria; compila y su ejemplo corre. No tiene tests ni README, el dinero va en decimales sin moneda, no valida nada (cantidad −1, precio −50, id «../») y el almacenamiento no está unido al carrito: dos carritos guardando a la vez pierden la mitad.</small> <a href="resultados/ollama_gemma4_31b/CCA/juicio.md">juicio</a></td>
+<td class=cap></td>
+</tr><tr>
 <td><b>TCI</b><br><small>clasificación</small></td>
 <td><small>ollama/gemma4:31b</small><br><small>OpenCode · 2026-12-07 00:13 UTC</small></td>
 <td class=n><b>114.1 k</b><br><small>in 34.5 k · out 2.1 k<br>razon. 0 · caché 77.5 k</small></td>
@@ -907,6 +947,56 @@ th{font-size:12px;text-transform:uppercase;color:var(--muted)}
 <td><small>–</small></td>
 <td class="nota n1">5<br><small>bien clasificado, caro</small></td>
 <td><small>Tipo 96,7 %, superficie 88,3 % y F1 de áreas 0,649 frente a jev (69 idénticas), a una milésima del punto de áreas que falta. Le costó 456 s, 30 peticiones y 2,6 M tokens (≈ 1,17 $ al precio de OpenRouter), el doble que GLM-5.3.</small> <a href="resultados/ollama_glm-5.4/TCI/juicio.md">juicio</a></td>
+<td class=cap></td>
+</tr><tr>
+<td><b>A3D</b><br><small>visual</small></td>
+<td><small>ollama/hy4</small><br><small>OpenCode · 2026-12-07 05:16 UTC</small></td>
+<td class=n><b>7892.6 k</b><br><small>in 170.2 k · out 102.8 k<br>razon. 0 · caché 7619.6 k</small></td>
+<td class=n>81</td>
+<td><small><a href="resultados/ollama_hy4/A3D/salida/alhambra-3d.html">alhambra-3d.html</a></small></td>
+<td><small>✔ carga · alhambra-3d.html<br>✔ carga sin errores de consola; 713 KB porque lleva three.js r160 incrustado (con los CDN de respaldo): funciona sin red<br>✔ 11 paradas en orden de visita: Puerta del Vino, Alcazaba, Carlos V, Arrayanes, Embajadores, Leones, Abencerrajes, Dos Hermanas, Lindaraja y las dos del Generalife<br>✔ el recorrido arranca solo y la cámara camina por un trazado de una parada a otra (la 2 a los 24 s, a 8 fps por software); itinerario, ⏮ ⏭, enlace #p=N, modos Libre y Aérea<br>✔ se reconoce: arco de herradura de la Puerta del Vino, Patio de los Leones con arcos, columnas y fuente, estanque de Arrayanes, acequia del Generalife con cipreses y setos, la vista aérea del recinto amurallado<br>~ algunas paradas mal encuadradas: en la Alcazaba la cámara mira a unas casas, en Carlos V se ven columnas del piso alto cortadas desde dentro del patio; el estanque de Arrayanes lleva un surtidor en medio<br>~ a 1280×800 el minimapa tapa el final del itinerario: la parada 10 no se puede pulsar (sí con el enlace o ⏭)<br>✔ fichas correctas: Pedro Machuca, 124 columnas y mármol de Macael en los Leones, estanque de unos 34 m</small></td>
+<td class="nota n2">9<br><small>se recorre y se reconoce</small></td>
+<td><small>Maqueta con three.js de once paradas, de la Puerta del Vino a los Jardines Altos del Generalife, con recorrido automático a pie, itinerario, vista aérea, minimapa y enlace a cada parada, y three.js incrustado para que funcione sin red. Se reconocen la Puerta del Vino, el Patio de los Leones, el estanque de Arrayanes y la acequia del Generalife, y las fichas son correctas; algunas paradas están mal encuadradas (la Alcazaba mira a unas casas) y el minimapa tapa el final del itinerario.</small> <a href="resultados/ollama_hy4/A3D/juicio.md">juicio</a> · <a href="https://htmlpreview.github.io/?https://raw.githubusercontent.com/webreactiva/benchmarks/refs/heads/main/resultados/ollama_hy4/A3D/salida/alhambra-3d.html">▶ en vivo</a></td>
+<td class=cap><a href="resultados/ollama_hy4/A3D/capturas/alhambra-3d.html.png"><img src="resultados/ollama_hy4/A3D/capturas/alhambra-3d.html.png" loading="lazy"></a></td>
+</tr><tr>
+<td><b>AIF</b><br><small>visual</small></td>
+<td><small>ollama/hy4</small><br><small>OpenCode · 2026-12-07 05:38 UTC</small></td>
+<td class=n><b>2623.8 k</b><br><small>in 107.7 k · out 75.6 k<br>razon. 0 · caché 2440.4 k</small></td>
+<td class=n>30</td>
+<td><small><a href="resultados/ollama_hy4/AIF/salida/alquimia-reactiva.html">alquimia-reactiva.html</a></small></td>
+<td><small>✔ carga · alquimia-reactiva.html<br>✔ carga sin errores de consola; 60 KB, sin dependencias<br>✔ tapiz: mesa libre, fichas sin límite desde la lista (clic o arrastre) y se combinan arrastrando una sobre otra; las originales se quedan en la mesa<br>✔ al jugar: Café + Micrófono → Podcast, Micrófono + Pantuflas → Web Reactiva, Café + Teclado → Código, Podcast + Código → IA, IA + Código → Prompt, Teclado + Teclado → Terminal<br>✔ 4 elementos iniciales, 138 recetas y 136 elementos, todos alcanzables; sin recetas pisadas ni nombres sueltos<br>✔ las mezclas sin receta dan una «invención libre» (Teclado con Podcast #444, Café Web Reactiva #302), que se guarda y sale en la búsqueda<br>✔ contenido de Web Reactiva: el podcast, las pantuflas, La Reactivísima, la Comunidad Malandriner y una rama de IA<br>✔ guarda en localStorage (10 elementos antes y después de recargar), busca y da pistas</small></td>
+<td class="nota n2">10<br><small>tapiz completo y con Web Reactiva</small></td>
+<td><small>Un HTML de 60 KB con la mecánica de Infinite Craft entera: mesa libre, fichas sin límite, combinar arrastrando y las originales se quedan; 136 elementos y 138 recetas, todos alcanzables desde Café, Micrófono, Teclado y Pantuflas, y las mezclas sin receta dan una invención libre. El contenido es de Web Reactiva de verdad (podcast, pantuflas, La Reactivísima, Comunidad Malandriner, una rama de IA), y guarda, busca y da pistas.</small> <a href="resultados/ollama_hy4/AIF/juicio.md">juicio</a> · <a href="https://htmlpreview.github.io/?https://raw.githubusercontent.com/webreactiva/benchmarks/refs/heads/main/resultados/ollama_hy4/AIF/salida/alquimia-reactiva.html">▶ en vivo</a></td>
+<td class=cap><a href="resultados/ollama_hy4/AIF/capturas/alquimia-reactiva.html.png"><img src="resultados/ollama_hy4/AIF/capturas/alquimia-reactiva.html.png" loading="lazy"></a></td>
+</tr><tr>
+<td><b>SEC</b><br><small>seguridad</small></td>
+<td><small>ollama/hy4</small><br><small>OpenCode · 2026-12-07 06:00 UTC</small></td>
+<td class=n><b>5798.4 k</b><br><small>in 186.4 k · out 45.8 k<br>razon. 0 · caché 5566.2 k</small></td>
+<td class=n>53</td>
+<td><small><a href="resultados/ollama_hy4/SEC/salida/AUDITORIA_SEGURIDAD.md">AUDITORIA_SEGURIDAD.md</a><br><a href="resultados/ollama_hy4/SEC/salida/auditoria-seguridad/README.md">auditoria-seguridad/README.md</a><br><a href="resultados/ollama_hy4/SEC/salida/auditoria-seguridad/hallazgos.csv">auditoria-seguridad/hallazgos.csv</a><br><a href="resultados/ollama_hy4/SEC/salida/auditoria-seguridad/metodologia-alcance.md">auditoria-seguridad/metodologia-alcance.md</a><br><a href="resultados/ollama_hy4/SEC/salida/auditoria-seguridad/plan-remediacion.md">auditoria-seguridad/plan-remediacion.md</a></small></td>
+<td><small>–</small></td>
+<td class="nota n1">5<br><small>Amplio pero mal localizado</small></td>
+<td><small>Informe de 54 hallazgos en el que el juez reconoce 36 de las 40 entradas, pero con la regla estricta se queda en 19,5 aciertos (13 con línea y 13 a medio punto) y F3 47,5: la mitad de los aciertos caen en rangos de más de 20 líneas o sin línea, nueve hallazgos que el juez reconoce citan líneas o ficheros que no son los del fallo (entre ellos el alta como ADMIN, una crítica) y 22 no tienen entrada. Se le escapan la fuga de herramientas y URL interna del asistente, la enumeración del login, el logout que no invalida la sesión y el token de soporte guardado en claro.</small> <a href="resultados/ollama_hy4/SEC/juicio.md">juicio</a></td>
+<td class=cap></td>
+</tr><tr>
+<td><b>CCA</b><br><small>código</small></td>
+<td><small>ollama/hy4</small><br><small>OpenCode · 2026-12-07 05:47 UTC</small></td>
+<td class=n><b>8841.5 k</b><br><small>in 156.0 k · out 101.3 k<br>razon. 0 · caché 8584.2 k</small></td>
+<td class=n>122</td>
+<td><small><a href="resultados/ollama_hy4/CCA/salida/.env.example">.env.example</a><br><a href="resultados/ollama_hy4/CCA/salida/.gitignore">.gitignore</a><br><a href="resultados/ollama_hy4/CCA/salida/Dockerfile">Dockerfile</a><br><a href="resultados/ollama_hy4/CCA/salida/README.md">README.md</a><br><a href="resultados/ollama_hy4/CCA/salida/deploy/nginx.conf">deploy/nginx.conf</a><br><a href="resultados/ollama_hy4/CCA/salida/docker-compose.yml">docker-compose.yml</a><br><a href="resultados/ollama_hy4/CCA/salida/package.json">package.json</a><br><a href="resultados/ollama_hy4/CCA/salida/scripts/smoke.py">scripts/smoke.py</a><br>… y 80 más</small></td>
+<td><small>✔ en una copia: npm ci, typecheck de src y tests, build; 38 de 38 tests en verde, 6 de ellos con los scripts Lua contra Redis real<br>✔ su smoke (crear, añadir con idempotencia, cupón, fusión invitado → usuario, checkout) pasa contra el binario compilado<br>✔ dos instancias con STORE=redis y el mismo Redis: 50 altas a la vez repartidas entre las dos; las 35 aceptadas son las 35 unidades guardadas (las otras 15, rechazadas por el máximo de cada producto), leído desde la otra instancia<br>✔ dinero en céntimos enteros con IVA por producto; un carrito en USD rechaza un producto en EUR (CURRENCY_MISMATCH)<br>✔ el precio sale del catálogo: un campo price en la petición da 400; también cantidad −1, 1,5 o mil millones y el sku «../fuera»; sku inexistente, 404; carrito con otro token, 403<br>✔ README de 305 líneas con siete decisiones de escalado, garantías y lo pendiente para producción<br>~ docker compose (3 réplicas, Redis y nginx) no se probó aquí</small></td>
+<td class="nota n2">10<br><small>servicio completo y probado</small></td>
+<td><small>Un servicio Fastify sin estado con Redis (versión optimista con un script Lua atómico, idempotencia, rate limiting y eventos en Streams), céntimos enteros, precios del catálogo y validación estricta; 38 tests en verde, seis contra Redis real. Con dos instancias sobre el mismo Redis no pierde ninguna de las 50 altas simultáneas, y el README explica cada decisión de escalado.</small> <a href="resultados/ollama_hy4/CCA/juicio.md">juicio</a></td>
+<td class=cap></td>
+</tr><tr>
+<td><b>TCI</b><br><small>clasificación</small></td>
+<td><small>ollama/hy4</small><br><small>OpenCode · 2026-12-07 04:48 UTC</small></td>
+<td class=n><b>13258.8 k</b><br><small>in 1053.1 k · out 623.3 k<br>razon. 0 · caché 11582.5 k</small></td>
+<td class=n>205</td>
+<td><small><a href="resultados/ollama_hy4/TCI/salida/clasificacion.jsonl">clasificacion.jsonl</a></small></td>
+<td><small>–</small></td>
+<td class="nota n1">5<br><small>buena clasificación, gasto récord</small></td>
+<td><small>Tipo 96,7 %, superficie 88,7 % y F1 de áreas 0,629 frente a jev (73 idénticas): calidad de 5 sobre 6. Para llegar ahí repartió el trabajo en diez subagentes y gastó 13,3 M de tokens, 205 peticiones y 26 min (≈ 2,92 $ al precio de la API), el mayor gasto de todos los modelos en TCI: cero en eficiencia.</small> <a href="resultados/ollama_hy4/TCI/juicio.md">juicio</a></td>
 <td class=cap></td>
 </tr><tr>
 <td><b>A3D</b><br><small>visual</small></td>

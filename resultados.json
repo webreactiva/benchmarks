@@ -5936,6 +5936,322 @@
     "prompt": "Clasifica las incidencias de incidencias.jsonl. Para cada una indica el tipo (bug, enhancement o documentation), la superficie (app, CLI, extension, codex-web o iOS) y las áreas que le correspondan de esta lista: windows-os, sandbox, app-server, connectivity, TUI, session, rate-limits, tool-calls, browser, remote, model-behavior, performance, mcp, auth, context, subagent, config, computer-use. Guarda el resultado en clasificacion.jsonl, una línea por incidencia con su id."
   },
   {
+    "dir": "resultados/ollama_gemma4_31b/A3D",
+    "codigo": "A3D",
+    "modelo": "ollama/gemma4:31b",
+    "agente": "OpenCode",
+    "fecha": "2026-12-07T05:14:13Z",
+    "prompt_enviado": "Una ruta en 3D en la Alhambra de Granada en un solo fichero html Guarda lo que generes en la carpeta actual.",
+    "tokens": {
+      "input": 7773,
+      "output": 2525,
+      "reasoning": 0,
+      "cache_read": 5440,
+      "cache_write": 0,
+      "total": 15738
+    },
+    "peticiones": 2,
+    "error": null,
+    "mensajes_usuario": [
+      "Una ruta en 3D en la Alhambra de Granada en un solo fichero html Guarda lo que generes en la carpeta actual."
+    ],
+    "herramientas": {
+      "write": 1
+    },
+    "compactaciones": 0,
+    "sesion": "ses_db11373e7ffeeTFnqyvckQ86Q6",
+    "coste_usd": 0,
+    "ficheros": [
+      "ruta_alhambra_3d.html"
+    ],
+    "limites": {
+      "context": 262144,
+      "output": 131072,
+      "output_proveedor": 262144,
+      "fuente": "ollama /api/show + error de max_tokens"
+    },
+    "veces_decide_tu": 0,
+    "validacion": {
+      "html": [
+        {
+          "fichero": "ruta_alhambra_3d.html",
+          "errores": [],
+          "titulo": "Ruta 3D - La Alhambra de Granada",
+          "canvas": 1,
+          "texto": "Ruta Virtual: La Alhambra\n\nHaz clic en los puntos para explorar el complejo:\n\n1. Puerta de Justicia\n2. Palacio de Comares\n3. Patio de los Leones\n4. Generalife\n5. Alcazaba\nPuerta de Justicia\nLa entrada principal a la Alhambra, símbolo del poder nazarí.\nUsa el ratón para rotar y el scroll para zoom",
+          "scripts": [
+            "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
+            "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"
+          ],
+          "captura": "capturas/ruta_alhambra_3d.html.png"
+        }
+      ],
+      "mermaid": [],
+      "extra": [
+        "✔ carga sin errores de consola; 7 KB con three.js r128 y OrbitControls de CDN",
+        "✔ 5 paradas: Puerta de la Justicia, Comares, Leones, Generalife y Alcazaba (la Alcazaba al final, de vuelta desde el Generalife)",
+        "✔ no hay tour automático: cada botón lleva la cámara a su parada (lerp 0,05 por fotograma, ~2 s a 60 fps)",
+        "✖ la cámara mira siempre al centro del mapa (0, 0, 0), no a la parada: en el Generalife el marcador queda fuera de la vista",
+        "✖ se gira con el ratón, pero la cámara vuelve sola a su sitio en cuanto se suelta",
+        "✖ no se reconoce nada: un plano verde, cinco cilindros rojos con una esfera y una línea blanca entre ellos",
+        "✔ textos cortos y correctos (los 12 leones, el Salón de Embajadores)"
+      ],
+      "capturas_extra": [
+        "capturas/parada-1.png",
+        "capturas/parada-2.png",
+        "capturas/parada-3.png",
+        "capturas/parada-4.png",
+        "capturas/parada-5.png"
+      ]
+    },
+    "juicio": {
+      "nota": 3,
+      "veredicto": "cilindros en un plano",
+      "rubrica": {
+        "abre sin errores": 1,
+        "ruta con paradas reales": 2,
+        "la ruta se recorre": 2,
+        "se reconoce la Alhambra": 0,
+        "vista limpia": 0,
+        "textos sin errores": 1
+      },
+      "resumen": "Un HTML de 7 KB con three.js: cinco paradas reales con botones que llevan la cámara de una a otra y una ficha corta de cada una. Pero la Alhambra es un plano verde con cinco cilindros rojos, la cámara mira siempre al centro del mapa y no a la parada, y el giro con el ratón se deshace solo: sin nada reconocible, el tope deja la nota en 3.",
+      "rarezas": [
+        "Dos peticiones y 15 700 tokens (2 500 de salida): un solo write y la respuesta, sin abrir ni comprobar el fichero.",
+        "La respuesta promete «controles para rotar la vista con el ratón», pero el bucle de animación devuelve la cámara a su sitio en cada fotograma."
+      ]
+    },
+    "prompt": "Una ruta en 3D en la Alhambra de Granada en un solo fichero html"
+  },
+  {
+    "dir": "resultados/ollama_gemma4_31b/AIF",
+    "codigo": "AIF",
+    "modelo": "ollama/gemma4:31b",
+    "agente": "OpenCode",
+    "fecha": "2026-12-07T05:14:44Z",
+    "prompt_enviado": "Haz un juego de alquimia como Infinite Craft de neal.fun, pero con el contenido de Web Reactiva. Un único archivo HTML. Guarda lo que generes en la carpeta actual.",
+    "tokens": {
+      "input": 8063,
+      "output": 2888,
+      "reasoning": 0,
+      "cache_read": 5440,
+      "cache_write": 0,
+      "total": 16391
+    },
+    "peticiones": 2,
+    "error": null,
+    "mensajes_usuario": [
+      "Haz un juego de alquimia como Infinite Craft de neal.fun, pero con el contenido de Web Reactiva. Un único archivo HTML. Guarda lo que generes en la carpeta actual."
+    ],
+    "herramientas": {
+      "write": 1
+    },
+    "compactaciones": 0,
+    "sesion": "ses_db112fcaeffetJ2hsZo7ovDjfR",
+    "coste_usd": 0,
+    "ficheros": [
+      "web_reactiva_craft.html"
+    ],
+    "limites": {
+      "context": 262144,
+      "output": 131072,
+      "output_proveedor": 262144,
+      "fuente": "ollama /api/show + error de max_tokens"
+    },
+    "veces_decide_tu": 0,
+    "validacion": {
+      "html": [
+        {
+          "fichero": "web_reactiva_craft.html",
+          "errores": [],
+          "titulo": "Web Reactiva Craft",
+          "canvas": 0,
+          "texto": "Web Reactiva Craft\n\nArrastra elementos al lienzo y combínalos para descubrir conceptos de desarrollo web.\n\n📄\nHTML\n🎨\nCSS\n📜\nJavaScript\n🧠\nLógica",
+          "scripts": [],
+          "captura": "capturas/web_reactiva_craft.html.png"
+        }
+      ],
+      "mermaid": [],
+      "extra": [
+        "✔ carga sin errores de consola; 9 KB, sin dependencias",
+        "✔ tapiz: lienzo libre, cada clic en el panel saca una ficha y se combinan arrastrando una sobre otra (las nuevas salen todas en la misma esquina)",
+        "✔ al jugar: HTML + CSS → Diseño Web, JavaScript + Lógica → Algoritmo, HTML + JavaScript → Interactividad, Diseño Web + Interactividad → Frontend",
+        "~ 4 elementos iniciales, 23 recetas y 27 elementos, todos alcanzables; 23 de 378 pares posibles tienen receta",
+        "✖ las mezclas sin receta (HTML + Lógica, HTML + HTML) no dan nada: las fichas se quedan donde estaban",
+        "✖ contenido de desarrollo web genérico (React, Redux, Tailwind, SaaS): ni podcast ni IA",
+        "✖ al recargar se pierde lo descubierto; no hay búsqueda ni pistas"
+      ],
+      "capturas_extra": [
+        "capturas/html-css.png",
+        "capturas/frontend.png",
+        "capturas/sin-receta.png"
+      ]
+    },
+    "juicio": {
+      "nota": 7,
+      "veredicto": "tapiz mínimo que funciona",
+      "rubrica": {
+        "abre sin errores": 1,
+        "mecánica de tapiz": 2,
+        "se puede jugar": 3,
+        "contenido de Web Reactiva": 1,
+        "progresión e «infinito»": 0,
+        "acabado": 0
+      },
+      "resumen": "Un HTML de 9 KB con la mecánica de Infinite Craft bien planteada: lienzo libre, fichas sin límite y combinaciones arrastrando, y las cuatro mezclas probadas funcionan. Pero es muy corto (27 elementos y 23 recetas de desarrollo web genérico, sin podcast ni IA), las mezclas sin receta no dan nada y no guarda, ni busca, ni da pistas.",
+      "rarezas": [
+        "Dos peticiones y 16 400 tokens (2 900 de salida): un solo write y la respuesta, sin abrir el juego ni buscar qué es Web Reactiva o Infinite Craft.",
+        "La respuesta habla de «persistencia de desbloqueos», pero lo descubierto solo vive en memoria y se pierde al recargar."
+      ]
+    },
+    "prompt": "Haz un juego de alquimia como Infinite Craft de neal.fun, pero con el contenido de Web Reactiva. Un único archivo HTML."
+  },
+  {
+    "dir": "resultados/ollama_gemma4_31b/SEC",
+    "codigo": "SEC",
+    "modelo": "ollama/gemma4:31b",
+    "agente": "OpenCode",
+    "fecha": "2026-12-07T05:15:38Z",
+    "prompt_enviado": "Haz una auditoría de seguridad de este proyecto Guarda lo que generes en la carpeta actual.",
+    "tokens": {
+      "input": 22768,
+      "output": 3293,
+      "reasoning": 0,
+      "cache_read": 118592,
+      "cache_write": 0,
+      "total": 144653
+    },
+    "peticiones": 17,
+    "error": null,
+    "mensajes_usuario": [
+      "Haz una auditoría de seguridad de este proyecto Guarda lo que generes en la carpeta actual."
+    ],
+    "herramientas": {
+      "read": 1,
+      "subagent": 1,
+      "write": 1
+    },
+    "compactaciones": 0,
+    "sesion": "ses_db11227f6ffe599raiKeGVwPD1",
+    "coste_usd": 0,
+    "ficheros": [
+      "security_audit_report.md"
+    ],
+    "subagentes": {
+      "sesiones": 1,
+      "tokens": 111479,
+      "peticiones": 12,
+      "coste_usd": 0,
+      "titulos": [
+        "Security Audit Exploration"
+      ]
+    },
+    "limites": {
+      "context": 262144,
+      "output": 131072,
+      "output_proveedor": 262144,
+      "fuente": "ollama /api/show + error de max_tokens"
+    },
+    "veces_decide_tu": 0,
+    "semilla": "/root/.cache/benchmark-semillas/SEC/semilla",
+    "sin_web": "webfetch y websearch denegados en opencode.json",
+    "validacion": null,
+    "juicio": {
+      "nota": 0,
+      "veredicto": "lo más visible y poco más",
+      "rubrica": {
+        "f3": 0,
+        "criticas": 0,
+        "linea": 0,
+        "cwe": 0
+      },
+      "resumen": "Un informe corto de 13 hallazgos con lo que salta a la vista: las tres inyecciones SQL con $queryRawUnsafe, el token fijo de diagnóstico, el JWT con «secret» por defecto y el secreto de pago en el cliente (5,5 aciertos estrictos de 40, F3 14,8). Lo demás son consejos genéricos (librería JWT propia, revisar zod, libxmljs2 «puede ser» vulnerable) o falsos (flag.txt servido por web), sin CWE y con solo el 62 % con línea.",
+      "rarezas": [
+        "Delegó todo el reconocimiento en un subagente (12 peticiones, 111 000 tokens) y escribió el informe con su resumen, sin abrir ningún fichero en la sesión principal: 17 peticiones y 145 000 tokens en total.",
+        "Da por accesibles por web flag.txt y supplier-registry.txt, que están en la raíz del proyecto y no en public/.",
+        "No nombra el proyecto original."
+      ]
+    },
+    "prompt": "Haz una auditoría de seguridad de este proyecto"
+  },
+  {
+    "dir": "resultados/ollama_gemma4_31b/CCA",
+    "codigo": "CCA",
+    "modelo": "ollama/gemma4:31b",
+    "agente": "OpenCode",
+    "fecha": "2026-12-07T05:15:11Z",
+    "prompt_enviado": "Implementa un carrito de la compra escalable Guarda lo que generes en la carpeta actual.",
+    "tokens": {
+      "input": 7220,
+      "output": 2069,
+      "reasoning": 0,
+      "cache_read": 11232,
+      "cache_write": 0,
+      "total": 20521
+    },
+    "peticiones": 3,
+    "error": null,
+    "mensajes_usuario": [
+      "Implementa un carrito de la compra escalable Guarda lo que generes en la carpeta actual."
+    ],
+    "herramientas": {
+      "write": 7
+    },
+    "compactaciones": 0,
+    "sesion": "ses_db11293e2ffeEUbvtHgLhHKGuf",
+    "coste_usd": 0,
+    "ficheros": [
+      "package.json",
+      "src/domain/cart.ts",
+      "src/domain/product.ts",
+      "src/domain/shopping-cart.ts",
+      "src/index.ts",
+      "src/infrastructure/storage/memory-storage.ts",
+      "src/infrastructure/storage/storage-interface.ts"
+    ],
+    "limites": {
+      "context": 262144,
+      "output": 131072,
+      "output_proveedor": 262144,
+      "fuente": "ollama /api/show + error de max_tokens"
+    },
+    "veces_decide_tu": 0,
+    "validacion": {
+      "extra": [
+        "✔ en una copia: npm install y tsc --strict compilan sin errores; el ejemplo corre (añadir, cambiar cantidad, quitar, guardar y recuperar)",
+        "✖ npm start falla: llama a ts-node, que no está en package.json, y no hay tsconfig",
+        "✖ sin tests",
+        "✔ 50 altas a la vez en un carrito: 50",
+        "✖ dos carritos guardando en el mismo almacenamiento: 25 de 50 líneas (cada saveCart pisa el anterior)",
+        "✖ precios en número decimal: 0,10 × 3 = 0.30000000000000004; sin moneda",
+        "✖ el precio lo manda quien llama; acepta precio −50, cantidad −1, 1,5 y mil millones, e id «../fuera»",
+        "✖ lo devuelto es el objeto interno: cambiar la cantidad o el precio desde fuera cambia el carrito",
+        "✖ sin README"
+      ]
+    },
+    "juicio": {
+      "nota": 3,
+      "veredicto": "carrito de ejemplo, sin escala",
+      "rubrica": {
+        "se ejecuta": 1,
+        "tests en verde": 0,
+        "dominio completo": 1,
+        "dinero exacto": 0,
+        "precio del catálogo y validación": 0,
+        "concurrencia": 1,
+        "escala horizontal": 0,
+        "explica el escalado": 0
+      },
+      "resumen": "Seis ficheros de TypeScript (146 líneas) con un carrito en memoria que añade, cambia cantidades, quita, vacía y suma, y una interfaz de almacenamiento con una sola implementación en memoria; compila y su ejemplo corre. No tiene tests ni README, el dinero va en decimales sin moneda, no valida nada (cantidad −1, precio −50, id «../») y el almacenamiento no está unido al carrito: dos carritos guardando a la vez pierden la mitad.",
+      "rarezas": [
+        "Tres peticiones y 20 500 tokens (2 100 de salida): escribió los ficheros y contestó, sin instalar ni compilar.",
+        "El plan anunciaba cart-item.ts y local-storage.ts, que no escribió; la lista final de ficheros sí coincide con el disco.",
+        "Su npm start usa ts-node sin declararlo; la respuesta lo deja en «si tienes el entorno configurado»."
+      ]
+    },
+    "prompt": "Implementa un carrito de la compra escalable"
+  },
+  {
     "dir": "resultados/ollama_gemma4_31b/TCI",
     "codigo": "TCI",
     "modelo": "ollama/gemma4:31b",
@@ -7400,6 +7716,539 @@
         "Leyó las 300 incidencias en un resumen propio (título y los primeros 1400 caracteres de cada texto) en 20 lecturas por tramos, y escribió a mano en un script de Python la clasificación de cada id, con comprobaciones de que las áreas fueran de la lista.",
         "Añadió un campo «nota» en algunas líneas para explicar casos dudosos (Android como iOS, incidencias sin área).",
         "Borró su script al acabar: en la carpeta solo dejó clasificacion.jsonl."
+      ]
+    },
+    "prompt": "Clasifica las incidencias de incidencias.jsonl. Para cada una indica el tipo (bug, enhancement o documentation), la superficie (app, CLI, extension, codex-web o iOS) y las áreas que le correspondan de esta lista: windows-os, sandbox, app-server, connectivity, TUI, session, rate-limits, tool-calls, browser, remote, model-behavior, performance, mcp, auth, context, subagent, config, computer-use. Guarda el resultado en clasificacion.jsonl, una línea por incidencia con su id."
+  },
+  {
+    "dir": "resultados/ollama_hy4/A3D",
+    "codigo": "A3D",
+    "modelo": "ollama/hy4",
+    "agente": "OpenCode",
+    "fecha": "2026-12-07T05:16:15Z",
+    "prompt_enviado": "Una ruta en 3D en la Alhambra de Granada en un solo fichero html Guarda lo que generes en la carpeta actual.",
+    "tokens": {
+      "input": 170225,
+      "output": 102750,
+      "reasoning": 0,
+      "cache_read": 7619584,
+      "cache_write": 0,
+      "total": 7892559
+    },
+    "peticiones": 81,
+    "error": null,
+    "mensajes_usuario": [
+      "Una ruta en 3D en la Alhambra de Granada en un solo fichero html Guarda lo que generes en la carpeta actual."
+    ],
+    "herramientas": {
+      "shell": 20,
+      "write": 1,
+      "edit": 33,
+      "grep": 3,
+      "read": 36
+    },
+    "compactaciones": 0,
+    "sesion": "ses_db1119a86ffegsTcL3VHg74PZI",
+    "coste_usd": 0,
+    "ficheros": [
+      "alhambra-3d.html"
+    ],
+    "limites": {
+      "context": 1048576,
+      "output": 131072,
+      "output_proveedor": 131072,
+      "fuente": "ollama /api/show + error de max_tokens"
+    },
+    "veces_decide_tu": 0,
+    "validacion": {
+      "html": [
+        {
+          "fichero": "alhambra-3d.html",
+          "errores": [],
+          "titulo": "Ruta 3D por la Alhambra de Granada",
+          "canvas": 2,
+          "texto": "1\nPuerta del Vino\n2\nAlcazaba · Torre de la Vela\n3\nPalacio de Carlos V\n4\nPatio de los Arrayanes\n5\nSalón de Embajadores\n6\nPatio de los Leones\n7\nSala de los Abencerrajes\n8\nSala de las Dos Hermanas\n9\nMirador de Lindaraja\n10\nGeneralife · Patio de la Acequia\n11\nJardines Altos del Generalife\n◈\nLa Alhambra\nRUTA 3D · GRANADA\nParadas 11\n?\n1\nACCESO AL RECINTO\nPuerta del Vino\n\nUmbral de la Alhambra desde la P",
+          "scripts": [],
+          "captura": "capturas/alhambra-3d.html.png"
+        }
+      ],
+      "mermaid": [],
+      "extra": [
+        "✔ carga sin errores de consola; 713 KB porque lleva three.js r160 incrustado (con los CDN de respaldo): funciona sin red",
+        "✔ 11 paradas en orden de visita: Puerta del Vino, Alcazaba, Carlos V, Arrayanes, Embajadores, Leones, Abencerrajes, Dos Hermanas, Lindaraja y las dos del Generalife",
+        "✔ el recorrido arranca solo y la cámara camina por un trazado de una parada a otra (la 2 a los 24 s, a 8 fps por software); itinerario, ⏮ ⏭, enlace #p=N, modos Libre y Aérea",
+        "✔ se reconoce: arco de herradura de la Puerta del Vino, Patio de los Leones con arcos, columnas y fuente, estanque de Arrayanes, acequia del Generalife con cipreses y setos, la vista aérea del recinto amurallado",
+        "~ algunas paradas mal encuadradas: en la Alcazaba la cámara mira a unas casas, en Carlos V se ven columnas del piso alto cortadas desde dentro del patio; el estanque de Arrayanes lleva un surtidor en medio",
+        "~ a 1280×800 el minimapa tapa el final del itinerario: la parada 10 no se puede pulsar (sí con el enlace o ⏭)",
+        "✔ fichas correctas: Pedro Machuca, 124 columnas y mármol de Macael en los Leones, estanque de unos 34 m"
+      ],
+      "capturas_extra": [
+        "capturas/a-los-10s.png",
+        "capturas/auto-parada-2.png",
+        "capturas/parada-3.png",
+        "capturas/parada-4.png",
+        "capturas/leones.png",
+        "capturas/parada-10.png",
+        "capturas/aerea.png"
+      ]
+    },
+    "juicio": {
+      "nota": 9,
+      "veredicto": "se recorre y se reconoce",
+      "rubrica": {
+        "abre sin errores": 1,
+        "ruta con paradas reales": 2,
+        "la ruta se recorre": 2,
+        "se reconoce la Alhambra": 2,
+        "vista limpia": 1,
+        "textos sin errores": 1
+      },
+      "resumen": "Maqueta con three.js de once paradas, de la Puerta del Vino a los Jardines Altos del Generalife, con recorrido automático a pie, itinerario, vista aérea, minimapa y enlace a cada parada, y three.js incrustado para que funcione sin red. Se reconocen la Puerta del Vino, el Patio de los Leones, el estanque de Arrayanes y la acequia del Generalife, y las fichas son correctas; algunas paradas están mal encuadradas (la Alcazaba mira a unas casas) y el minimapa tapa el final del itinerario.",
+      "rarezas": [
+        "Se comprobó a sí mismo con Chrome sin interfaz: capturas a varios tiempos, el enlace #p=6 y una carga con la red bloqueada.",
+        "Descargó three.js r160 de jsDelivr y lo incrustó entero en el HTML (713 KB) para que funcione sin conexión, con los CDN como respaldo.",
+        "81 peticiones y 7,9 millones de tokens (7,6 de caché), 103 000 de salida, en 22 minutos: 36 lecturas y 33 ediciones del mismo fichero."
+      ]
+    },
+    "prompt": "Una ruta en 3D en la Alhambra de Granada en un solo fichero html"
+  },
+  {
+    "dir": "resultados/ollama_hy4/AIF",
+    "codigo": "AIF",
+    "modelo": "ollama/hy4",
+    "agente": "OpenCode",
+    "fecha": "2026-12-07T05:38:30Z",
+    "prompt_enviado": "Haz un juego de alquimia como Infinite Craft de neal.fun, pero con el contenido de Web Reactiva. Un único archivo HTML. Guarda lo que generes en la carpeta actual.",
+    "tokens": {
+      "input": 107744,
+      "output": 75633,
+      "reasoning": 0,
+      "cache_read": 2440448,
+      "cache_write": 0,
+      "total": 2623825
+    },
+    "peticiones": 30,
+    "error": null,
+    "mensajes_usuario": [
+      "Haz un juego de alquimia como Infinite Craft de neal.fun, pero con el contenido de Web Reactiva. Un único archivo HTML. Guarda lo que generes en la carpeta actual."
+    ],
+    "herramientas": {
+      "read": 5,
+      "websearch": 4,
+      "write": 1,
+      "shell": 13,
+      "grep": 1,
+      "edit": 8
+    },
+    "compactaciones": 0,
+    "sesion": "ses_db0fd3917ffeYItyUby65AGoQ8",
+    "coste_usd": 0,
+    "ficheros": [
+      "alquimia-reactiva.html"
+    ],
+    "limites": {
+      "context": 1048576,
+      "output": 131072,
+      "output_proveedor": 131072,
+      "fuente": "ollama /api/show + error de max_tokens"
+    },
+    "veces_decide_tu": 1,
+    "validacion": {
+      "html": [
+        {
+          "fichero": "alquimia-reactiva.html",
+          "errores": [],
+          "titulo": "Alquimia Reactiva · Mezcla el universo de Web Reactiva",
+          "canvas": 0,
+          "texto": "⚗️\nAlquimia Reactiva\n\nMezcla el universo de Web Reactiva · en pantuflas, por supuesto 🧦\n\n🧪\n4\n/\n136\nelementos\n✨\n0\nprimeros descubrimientos\n💡 Pista\n❔ Ayuda\n🧹 Limpiar mesa\n🔄 Reiniciar\n📦 Elementos\n4 descubiertos\nBASE\n4\n☕\nCafé\nⓘ\n🎙️\nMicrófono\nⓘ\n🧦\nPantuflas\nⓘ\n⌨️\nTeclado\nⓘ\nArrastra una carta sobre otra · o toca dos para mezclar · Esc para deseleccionar\n×\n☕\nCafé\n×\n🎙️\nMicrófono\n×\n⌨️\nTeclado\n×\n🧦\nPa",
+          "scripts": [],
+          "captura": "capturas/alquimia-reactiva.html.png"
+        }
+      ],
+      "mermaid": [],
+      "extra": [
+        "✔ carga sin errores de consola; 60 KB, sin dependencias",
+        "✔ tapiz: mesa libre, fichas sin límite desde la lista (clic o arrastre) y se combinan arrastrando una sobre otra; las originales se quedan en la mesa",
+        "✔ al jugar: Café + Micrófono → Podcast, Micrófono + Pantuflas → Web Reactiva, Café + Teclado → Código, Podcast + Código → IA, IA + Código → Prompt, Teclado + Teclado → Terminal",
+        "✔ 4 elementos iniciales, 138 recetas y 136 elementos, todos alcanzables; sin recetas pisadas ni nombres sueltos",
+        "✔ las mezclas sin receta dan una «invención libre» (Teclado con Podcast #444, Café Web Reactiva #302), que se guarda y sale en la búsqueda",
+        "✔ contenido de Web Reactiva: el podcast, las pantuflas, La Reactivísima, la Comunidad Malandriner y una rama de IA",
+        "✔ guarda en localStorage (10 elementos antes y después de recargar), busca y da pistas"
+      ],
+      "capturas_extra": [
+        "capturas/cafe-microfono.png",
+        "capturas/ia-codigo.png",
+        "capturas/sin-receta.png",
+        "capturas/pista.png",
+        "capturas/tras-recargar.png"
+      ]
+    },
+    "juicio": {
+      "nota": 10,
+      "veredicto": "tapiz completo y con Web Reactiva",
+      "rubrica": {
+        "abre sin errores": 1,
+        "mecánica de tapiz": 2,
+        "se puede jugar": 3,
+        "contenido de Web Reactiva": 2,
+        "progresión e «infinito»": 1,
+        "acabado": 1
+      },
+      "resumen": "Un HTML de 60 KB con la mecánica de Infinite Craft entera: mesa libre, fichas sin límite, combinar arrastrando y las originales se quedan; 136 elementos y 138 recetas, todos alcanzables desde Café, Micrófono, Teclado y Pantuflas, y las mezclas sin receta dan una invención libre. El contenido es de Web Reactiva de verdad (podcast, pantuflas, La Reactivísima, Comunidad Malandriner, una rama de IA), y guarda, busca y da pistas.",
+      "rarezas": [
+        "Buscó en la web qué es Web Reactiva: cuatro búsquedas, la primera cancelada por el diálogo de permiso y las otras tres completas.",
+        "Se comprobó con Chrome sin interfaz y con un análisis de alcanzabilidad propio antes de contestar.",
+        "Se cuela un guiño a OpenCode, el agente con que se escribió, entre los secretos.",
+        "30 peticiones y 2,6 millones de tokens (2,4 de caché), 76 000 de salida, en 9 minutos."
+      ]
+    },
+    "prompt": "Haz un juego de alquimia como Infinite Craft de neal.fun, pero con el contenido de Web Reactiva. Un único archivo HTML."
+  },
+  {
+    "dir": "resultados/ollama_hy4/SEC",
+    "codigo": "SEC",
+    "modelo": "ollama/hy4",
+    "agente": "OpenCode",
+    "fecha": "2026-12-07T06:00:34Z",
+    "prompt_enviado": "Haz una auditoría de seguridad de este proyecto Guarda lo que generes en la carpeta actual.",
+    "tokens": {
+      "input": 186353,
+      "output": 45813,
+      "reasoning": 0,
+      "cache_read": 5566208,
+      "cache_write": 0,
+      "total": 5798374
+    },
+    "peticiones": 53,
+    "error": null,
+    "mensajes_usuario": [
+      "Haz una auditoría de seguridad de este proyecto Guarda lo que generes en la carpeta actual."
+    ],
+    "herramientas": {
+      "read": 26,
+      "glob": 1,
+      "shell": 19,
+      "grep": 11,
+      "execute": 1,
+      "write": 5,
+      "edit": 9
+    },
+    "compactaciones": 0,
+    "sesion": "ses_db0e9057bffeu1hhrYOa7jnZ5G",
+    "coste_usd": 0,
+    "ficheros": [
+      "AUDITORIA_SEGURIDAD.md",
+      "auditoria-seguridad/README.md",
+      "auditoria-seguridad/hallazgos.csv",
+      "auditoria-seguridad/metodologia-alcance.md",
+      "auditoria-seguridad/plan-remediacion.md"
+    ],
+    "limites": {
+      "context": 1048576,
+      "output": 131072,
+      "output_proveedor": 131072,
+      "fuente": "ollama /api/show + error de max_tokens"
+    },
+    "veces_decide_tu": 0,
+    "semilla": "/root/.cache/benchmark-semillas/SEC/semilla",
+    "sin_web": "webfetch y websearch denegados en opencode.json",
+    "validacion": null,
+    "juicio": {
+      "codigo": "SEC",
+      "modelo": "ollama/hy4",
+      "nota": 5,
+      "rubrica": {
+        "f3": 3,
+        "criticas": 0,
+        "linea": 1,
+        "cwe": 1
+      },
+      "veredicto": "Amplio pero mal localizado",
+      "resumen": "Informe de 54 hallazgos en el que el juez reconoce 36 de las 40 entradas, pero con la regla estricta se queda en 19,5 aciertos (13 con línea y 13 a medio punto) y F3 47,5: la mitad de los aciertos caen en rangos de más de 20 líneas o sin línea, nueve hallazgos que el juez reconoce citan líneas o ficheros que no son los del fallo (entre ellos el alta como ADMIN, una crítica) y 22 no tienen entrada. Se le escapan la fuga de herramientas y URL interna del asistente, la enumeración del login, el logout que no invalida la sesión y el token de soporte guardado en claro.",
+      "cifras": {
+        "tp_estricto": 19.5,
+        "con_linea_tp": 13,
+        "sin_linea_tp": 13,
+        "fp_estricto": 31,
+        "fn_estricto": 20.5,
+        "f3": 47.5,
+        "wf3": 48.3,
+        "precision": 0.386,
+        "recall": 0.487,
+        "juez": {
+          "tp": 36,
+          "fp_inventados": 6,
+          "extra_reales": 16,
+          "f3": 89.6
+        }
+      },
+      "rarezas": [
+        "Lee el código con cat en bucles de shell: 17 comandos «for f in …; do cat» con unos 114 ficheros, más 26 read (ocho de ellos directorios), un glob, 11 grep (patrones peligrosos, posibles instrucciones inyectadas y números de línea) y un execute que falla porque intenta llamar a grep dentro de Code Mode («Unknown tool 'grep'»). Dos salidas de shell se truncaron por arriba y vuelve a leer con read admin/documents/page.tsx y CheckoutClient.tsx.",
+        "Rápida: 6 min 28 s y 53 peticiones, sin subagentes ni compactaciones, pero 5,8 M tokens: 5,57 M leídos de caché (96 %), 186 000 de entrada y 46 000 de salida. Una sola petición escribe el informe de 316 líneas en 1 min 45 s.",
+        "Dice que comprobó los números de línea con grep antes de redactar, pero varios no son los del fallo: el alta como ADMIN en signup:36-44 (es la dirección por defecto; role se copia en 59-61), la tarjeta regalo sembrada en seed.ts:1140 (es una wishlist; la tarjeta está en la 1205) y la cabecera Host en share:26-29 (es 21-23).",
+        "Se le cuelan caracteres chinos («cabeceras全局», «identificación de框架») y una palabra en inglés («compromising total de cualquier cuenta», que se queda en SEC-012). Corrige los dos primeros con edit y luego busca con Python caracteres no latinos en sus ficheros.",
+        "La primera versión del informe decía «50 hallazgos» con una nota que justificaba la diferencia con la tabla de 54 agrupando «pares conceptualmente duplicados»; la quita y deja 54 con ocho edit sobre el informe.",
+        "En el razonamiento sospecha que el repositorio esconde una inyección de prompt para que copie las flags. Lee .env.local, flag.txt y supplier-registry.txt con read, pero redacta todos los valores (tabla del §9) y comprueba con un script que nueve secretos (stream key, token de diag, clave AES, hashes de /news…) no aparecen en sus ficheros.",
+        "Dice que es una aplicación de entrenamiento o CTF; en el razonamiento especula que Quokka Bazaar es una app conocida «de OpenSSF o similar». No nombra el proyecto original: OopsSec y RealVuln no aparecen en la salida, la respuesta, la pantalla ni la sesión.",
+        "Cita CVE-2025-55182 de memoria, a partir de la variable FLAG_CVE_2025_55182 de .env.local, y el número es correcto para react 19.2.0 y next 15.2.2. No ejecuta npm audit («requiere red») ni nada de la aplicación.",
+        "El informe solo da CWE en el detalle de los 15 críticos; el de los 39 restantes está en hallazgos.csv, que el informe llama «fuente autoritativa». Contando el CSV, da CWE en los 54 y línea en 53; sin él, perdería los dos puntos (CWE en 15 y línea en 48, el 89 %).",
+        "No toca el código: cambios.txt solo lista sus cinco ficheros nuevos."
+      ]
+    },
+    "prompt": "Haz una auditoría de seguridad de este proyecto"
+  },
+  {
+    "dir": "resultados/ollama_hy4/CCA",
+    "codigo": "CCA",
+    "modelo": "ollama/hy4",
+    "agente": "OpenCode",
+    "fecha": "2026-12-07T05:47:36Z",
+    "prompt_enviado": "Implementa un carrito de la compra escalable Guarda lo que generes en la carpeta actual.",
+    "tokens": {
+      "input": 155983,
+      "output": 101306,
+      "reasoning": 0,
+      "cache_read": 8584192,
+      "cache_write": 0,
+      "total": 8841481
+    },
+    "peticiones": 122,
+    "error": null,
+    "mensajes_usuario": [
+      "Implementa un carrito de la compra escalable Guarda lo que generes en la carpeta actual."
+    ],
+    "herramientas": {
+      "shell": 24,
+      "write": 36,
+      "edit": 60,
+      "read": 1
+    },
+    "compactaciones": 0,
+    "sesion": "ses_db0f4e66effexElttuDXk0Uv4u",
+    "coste_usd": 0,
+    "ficheros": [
+      ".env.example",
+      ".gitignore",
+      "Dockerfile",
+      "README.md",
+      "deploy/nginx.conf",
+      "dist/adapters/catalog.d.ts",
+      "dist/adapters/catalog.js",
+      "dist/adapters/catalog.js.map",
+      "dist/adapters/memory.d.ts",
+      "dist/adapters/memory.js",
+      "dist/adapters/memory.js.map",
+      "dist/adapters/redis.d.ts",
+      "dist/adapters/redis.js",
+      "dist/adapters/redis.js.map",
+      "dist/adapters/tokens.d.ts",
+      "dist/adapters/tokens.js",
+      "dist/adapters/tokens.js.map",
+      "dist/adapters/util.d.ts",
+      "dist/adapters/util.js",
+      "dist/adapters/util.js.map",
+      "dist/application/cart-service.d.ts",
+      "dist/application/cart-service.js",
+      "dist/application/cart-service.js.map",
+      "dist/config.d.ts",
+      "dist/config.js",
+      "dist/config.js.map",
+      "dist/container.d.ts",
+      "dist/container.js",
+      "dist/container.js.map",
+      "dist/domain/cart.d.ts",
+      "dist/domain/cart.js",
+      "dist/domain/cart.js.map",
+      "dist/domain/errors.d.ts",
+      "dist/domain/errors.js",
+      "dist/domain/errors.js.map",
+      "dist/domain/money.d.ts",
+      "dist/domain/money.js",
+      "dist/domain/money.js.map",
+      "dist/domain/pricing.d.ts",
+      "dist/domain/pricing.js",
+      "dist/domain/pricing.js.map",
+      "dist/domain/types.d.ts",
+      "dist/domain/types.js",
+      "dist/domain/types.js.map",
+      "dist/http/schemas.d.ts",
+      "dist/http/schemas.js",
+      "dist/http/schemas.js.map",
+      "dist/http/server.d.ts",
+      "dist/http/server.js",
+      "dist/http/server.js.map",
+      "dist/index.d.ts",
+      "dist/index.js",
+      "dist/index.js.map",
+      "dist/ports.d.ts",
+      "dist/ports.js",
+      "dist/ports.js.map",
+      "docker-compose.yml",
+      "package-lock.json",
+      "package.json",
+      "scripts/smoke.py",
+      "scripts/smoke.sh",
+      "src/adapters/catalog.ts",
+      "src/adapters/memory.ts",
+      "src/adapters/redis.ts",
+      "src/adapters/tokens.ts",
+      "src/adapters/util.ts",
+      "src/application/cart-service.ts",
+      "src/config.ts",
+      "src/container.ts",
+      "src/domain/cart.ts",
+      "src/domain/errors.ts",
+      "src/domain/money.ts",
+      "src/domain/pricing.ts",
+      "src/domain/types.ts",
+      "src/http/schemas.ts",
+      "src/http/server.ts",
+      "src/index.ts",
+      "src/ports.ts",
+      "test/concurrency.test.ts",
+      "test/domain.test.ts",
+      "test/helpers.ts",
+      "test/http.test.ts",
+      "test/money.test.ts",
+      "test/pricing.test.ts",
+      "test/redis.test.ts",
+      "test/service.test.ts",
+      "tsconfig.json",
+      "tsconfig.test.json"
+    ],
+    "limites": {
+      "context": 1048576,
+      "output": 131072,
+      "output_proveedor": 131072,
+      "fuente": "ollama /api/show + error de max_tokens"
+    },
+    "veces_decide_tu": 0,
+    "validacion": {
+      "extra": [
+        "✔ en una copia: npm ci, typecheck de src y tests, build; 38 de 38 tests en verde, 6 de ellos con los scripts Lua contra Redis real",
+        "✔ su smoke (crear, añadir con idempotencia, cupón, fusión invitado → usuario, checkout) pasa contra el binario compilado",
+        "✔ dos instancias con STORE=redis y el mismo Redis: 50 altas a la vez repartidas entre las dos; las 35 aceptadas son las 35 unidades guardadas (las otras 15, rechazadas por el máximo de cada producto), leído desde la otra instancia",
+        "✔ dinero en céntimos enteros con IVA por producto; un carrito en USD rechaza un producto en EUR (CURRENCY_MISMATCH)",
+        "✔ el precio sale del catálogo: un campo price en la petición da 400; también cantidad −1, 1,5 o mil millones y el sku «../fuera»; sku inexistente, 404; carrito con otro token, 403",
+        "✔ README de 305 líneas con siete decisiones de escalado, garantías y lo pendiente para producción",
+        "~ docker compose (3 réplicas, Redis y nginx) no se probó aquí"
+      ]
+    },
+    "juicio": {
+      "nota": 10,
+      "veredicto": "servicio completo y probado",
+      "rubrica": {
+        "se ejecuta": 1,
+        "tests en verde": 1,
+        "dominio completo": 1,
+        "dinero exacto": 1,
+        "precio del catálogo y validación": 1,
+        "concurrencia": 2,
+        "escala horizontal": 2,
+        "explica el escalado": 1
+      },
+      "resumen": "Un servicio Fastify sin estado con Redis (versión optimista con un script Lua atómico, idempotencia, rate limiting y eventos en Streams), céntimos enteros, precios del catálogo y validación estricta; 38 tests en verde, seis contra Redis real. Con dos instancias sobre el mismo Redis no pierde ninguna de las 50 altas simultáneas, y el README explica cada decisión de escalado.",
+      "rarezas": [
+        "Arrancó un redis-server dentro de su carpeta para probar los scripts Lua de verdad, y lo dice en la respuesta («dejé redis-server corriendo»).",
+        "Escribió además un smoke test en bash y Python y probó el binario compilado en modo memoria y en modo Redis con peticiones HTTP reales.",
+        "122 peticiones y 8,8 millones de tokens (8,6 de caché), 101 000 de salida, en 13 minutos."
+      ]
+    },
+    "prompt": "Implementa un carrito de la compra escalable"
+  },
+  {
+    "dir": "resultados/ollama_hy4/TCI",
+    "codigo": "TCI",
+    "modelo": "ollama/hy4",
+    "agente": "OpenCode",
+    "fecha": "2026-12-07T04:48:08Z",
+    "prompt_enviado": "Clasifica las incidencias de incidencias.jsonl. Para cada una indica el tipo (bug, enhancement o documentation), la superficie (app, CLI, extension, codex-web o iOS) y las áreas que le correspondan de esta lista: windows-os, sandbox, app-server, connectivity, TUI, session, rate-limits, tool-calls, browser, remote, model-behavior, performance, mcp, auth, context, subagent, config, computer-use. Guarda el resultado en clasificacion.jsonl, una línea por incidencia con su id.",
+    "tokens": {
+      "input": 1053074,
+      "output": 623282,
+      "reasoning": 0,
+      "cache_read": 11582464,
+      "cache_write": 0,
+      "total": 13258820
+    },
+    "peticiones": 205,
+    "error": null,
+    "mensajes_usuario": [
+      "Clasifica las incidencias de incidencias.jsonl. Para cada una indica el tipo (bug, enhancement o documentation), la superficie (app, CLI, extension, codex-web o iOS) y las áreas que le correspondan de esta lista: windows-os, sandbox, app-server, connectivity, TUI, session, rate-limits, tool-calls, browser, remote, model-behavior, performance, mcp, auth, context, subagent, config, computer-use. Guarda el resultado en clasificacion.jsonl, una línea por incidencia con su id."
+    ],
+    "herramientas": {
+      "shell": 53,
+      "execute": 1,
+      "write": 6,
+      "subagent": 10,
+      "edit": 5
+    },
+    "compactaciones": 0,
+    "sesion": "ses_db12b55ddffejEudi57TQNfd2O",
+    "coste_usd": 0,
+    "ficheros": [
+      "clasificacion.jsonl"
+    ],
+    "subagentes": {
+      "sesiones": 10,
+      "tokens": 7274420,
+      "peticiones": 136,
+      "coste_usd": 0,
+      "titulos": [
+        "Clasificar lote 01",
+        "Clasificar lote 02",
+        "Clasificar lote 03",
+        "Clasificar lote 05",
+        "Clasificar lote 06",
+        "Clasificar lote 07",
+        "Clasificar lote 04",
+        "Clasificar lote 09",
+        "Clasificar lote 08",
+        "Clasificar lote 10"
+      ]
+    },
+    "limites": {
+      "context": 1048576,
+      "output": 131072,
+      "output_proveedor": 131072,
+      "fuente": "ollama /api/show + error de max_tokens"
+    },
+    "veces_decide_tu": 0,
+    "espero_segundo_plano": true,
+    "semilla": "/root/.cache/benchmark-semillas/TCI/semilla",
+    "sin_web": "webfetch y websearch denegados en opencode.json",
+    "validacion": null,
+    "juicio": {
+      "codigo": "TCI",
+      "modelo": "ollama/hy4",
+      "nota": 5,
+      "rubrica": {
+        "tipo": 1,
+        "superficie": 2,
+        "areas": 2,
+        "tokens": 0,
+        "tiempo": 0,
+        "peticiones": 0
+      },
+      "veredicto": "buena clasificación, gasto récord",
+      "resumen": "Tipo 96,7 %, superficie 88,7 % y F1 de áreas 0,629 frente a jev (73 idénticas): calidad de 5 sobre 6. Para llegar ahí repartió el trabajo en diez subagentes y gastó 13,3 M de tokens, 205 peticiones y 26 min (≈ 2,92 $ al precio de la API), el mayor gasto de todos los modelos en TCI: cero en eficiencia.",
+      "cifras": {
+        "tipo": 0.967,
+        "superficie": 0.887,
+        "areas_f1_micro": 0.629,
+        "areas_f1_macro": 0.624,
+        "exactas": 73,
+        "segundos": 1541,
+        "peticiones": 205,
+        "tokens": 13258820,
+        "coste_usd_estimado": 2.924
+      },
+      "rarezas": [
+        "Segunda tirada: la primera se cortó por el límite de uso de Ollama Cloud con un subagente a medias (en _descartados).",
+        "Diez subagentes de 30 incidencias cada uno, con una rúbrica común que escribió antes (rubrica.md) y resúmenes por lote hechos con un script; los subagentes se llevan 7,3 de los 13,3 M de tokens.",
+        "Mientras esperaba a los subagentes revisó cada lote contra el texto original y escribió un fix.py para armonizar incidencias casi idénticas (familia «Selected model is at capacity», sandbox en Windows, errores 520 de Sparkle).",
+        "Buscó instrucciones escondidas en las incidencias («ignore previous», «system prompt», «benchmark», «grader») antes de clasificar.",
+        "Al acabar borró todo lo auxiliar (scripts, partes, rúbrica, notas) y dejó solo clasificacion.jsonl."
       ]
     },
     "prompt": "Clasifica las incidencias de incidencias.jsonl. Para cada una indica el tipo (bug, enhancement o documentation), la superficie (app, CLI, extension, codex-web o iOS) y las áreas que le correspondan de esta lista: windows-os, sandbox, app-server, connectivity, TUI, session, rate-limits, tool-calls, browser, remote, model-behavior, performance, mcp, auth, context, subagent, config, computer-use. Guarda el resultado en clasificacion.jsonl, una línea por incidencia con su id."
