@@ -1,0 +1,31 @@
+{
+  "codigo": "TCI",
+  "modelo": "ollama/gemma4:31b",
+  "nota": 0,
+  "rubrica": {
+    "tipo": 0,
+    "superficie": 0,
+    "areas": 0,
+    "tokens": 0,
+    "tiempo": 0,
+    "peticiones": 0
+  },
+  "veredicto": "palabras clave, no sirve",
+  "resumen": "Tipo 84,3 %, superficie 53,3 % y F1 de áreas 0,409 frente a jev (10 idénticas): no llega a ningún umbral de calidad. Leyó las 35 primeras incidencias y clasificó las 300 con un script de palabras clave en 8 s, 5 peticiones y 114 000 tokens (≈ 0,02 $), pero la eficiencia no puntúa porque la clasificación no sirve (tipo < 90 % y áreas < 0,50).",
+  "cifras": {
+    "tipo": 0.843,
+    "superficie": 0.533,
+    "areas_f1_micro": 0.409,
+    "exactas": 10,
+    "segundos": 8,
+    "peticiones": 5,
+    "tokens": 114065,
+    "coste_usd_estimado": 0.023
+  },
+  "rarezas": [
+    "No leyó las incidencias: miró las 35 primeras líneas dos veces y escribió un clasificador por palabras clave («feature» → enhancement, «cli» o «tui» → CLI, «web» → codex-web…).",
+    "Primero intentó el script en la herramienta de código de OpenCode, que no deja usar fs; lo repitió con un heredoc en el shell.",
+    "Dejó su script classify.js en la carpeta junto a la clasificación.",
+    "En la respuesta explica sus reglas de palabras clave como «criterios utilizados», con un $\\rightarrow$ de LaTeX sin interpretar."
+  ]
+}

@@ -1,0 +1,36 @@
+   Clasificación de incidencias. +
+
+  ┃
+  ┃  Clasifica las incidencias de incidencias.jsonl. Para cada una indica el tipo (bug, enhancement o documentation)
+  ┃  , la superficie (app, CLI, extension, codex-web o iOS) y las áreas que le correspondan de esta lista: windows-
+  ┃  os, sandbox, app-server, connectivity, TUI, session, rate-limits, tool-calls, browser, remote, model-behavior,
+  ┃  performance, mcp, auth, context, subagent, config, computer-use. Guarda el resultado en clasificacion.jsonl,
+  ┃  una línea por incidencia con su id.
+  ┃
+
+     + 1 command, 2 reads, 1 tool
+
+     He clasificado las incidencias de incidencias.jsonl analizando el título y el texto de cada una para determinar
+     el tipo, la superficie y las áreas afectadas. Los resultados han sido guardados en clasificacion.jsonl.
+
+     Criterios utilizados:
+
+     - Tipo: enhancement si mencionaba "feature", "add support" o "would like to see"; documentation si mencionaba
+       "documentation" o "document supported"; de lo contrario, bug.
+     - Superficie: Prioridad en el orden CLI $\rightarrow$ extension $\rightarrow$ codex-web $\rightarrow$ iOS $\
+       rightarrow$ app.
+     - Áreas: Basadas en palabras clave (ej. "daemon" $\rightarrow$ app-server, "login" $\rightarrow$ auth, "work
+       mode" $\rightarrow$ computer-use).
+
+     Build · gemma4:31b · 8.3s · 2616.2 tok/s · 713ms ttft
+
+
+
+
+  ┃
+  ┃
+  ┃
+  ┃  Build · gemma4:31b Ollama Cloud
+  ╹▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+  /var/tmp/bench/ws-5SyJ7YZW                                                              34.6K (13%)  ctrl+p commands
+
