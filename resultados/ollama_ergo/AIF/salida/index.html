@@ -1,0 +1,1526 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1017">
+  <title>Reactiva Craft · Alquimia de desarrollo e IA</title>
+  <style>
+    :root {
+      --bg: #0d1017;
+      --panel: #121620;
+      --panel-2: #171c27;
+      --line: #272e3d;
+      --text: #f4f6fb;
+      --muted: #949eb2;
+      --lime: #b9f572;
+      --coral: #ff856b;
+      --purple: #b69ae9;
+      --blue: #82d7f5;
+      --yellow: #ffdc69;
+      --green: #8ee6ae;
+      --radius: 18px;
+      --sidebar: 360px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      color: var(--text);
+      background: var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    button, select { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid rgba(185, 245, 114, .38);
+      outline-offset: 2px;
+    }
+
+    .app {
+      height: 100dvh;
+      display: grid;
+      grid-template-columns: var(--sidebar) minmax(0, 1fr);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #141924 0%, #10141d 100%);
+      border-right: 1px solid var(--line);
+      z-index: 5;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 22px 22px 16px;
+    }
+    .logo {
+      width: 45px;
+      height: 45px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      color: #10141b;
+      background: var(--lime);
+      box-shadow: 0 0 0 5px rgba(185, 245, 114, .08), 0 9px 24px rgba(0, 0, 0, .25);
+      font: 900 18px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      transform: rotate(-4deg);
+    }
+    .brand-copy { min-width: 0; }
+    .brand-kicker {
+      color: var(--lime);
+      font-size: 10px;
+      line-height: 1;
+      font-weight: 850;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+    .brand h1 {
+      margin: 5px 0 0;
+      font-size: 21px;
+      line-height: 1;
+      letter-spacing: -.04em;
+      font-weight: 900;
+    }
+    .brand h1 span { color: var(--coral); }
+
+    .progress-wrap { padding: 0 22px 17px; }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .progress-meta strong { color: var(--text); font-size: 13px; }
+    .progress-track {
+      height: 6px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #262d39;
+    }
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--coral), var(--yellow), var(--lime));
+      transition: width .45s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .search-box { padding: 0 16px 12px; }
+    .search-inner { position: relative; }
+    .search-inner svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      width: 17px;
+      height: 17px;
+      color: #778298;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+    .search-inner input {
+      width: 100%;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0 38px 0 40px;
+      color: var(--text);
+      background: #0d1119;
+      font-size: 13px;
+      transition: border-color .2s, background .2s;
+    }
+    .search-inner input::placeholder { color: #6f798c; }
+    .search-inner input:focus { border-color: #536075; background: #101620; }
+    .clear-search {
+      position: absolute;
+      right: 7px;
+      top: 6px;
+      width: 30px;
+      height: 30px;
+      border: 0;
+      border-radius: 8px;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+    }
+    .clear-search:hover { color: white; background: #232a37; }
+
+    .list-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px 10px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .list-tools select {
+      border: 0;
+      color: #b7c0d0;
+      background: transparent;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .list-tools select option { background: var(--panel); }
+
+    .inventory {
+      min-height: 0;
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: start;
+      gap: 8px;
+      padding: 2px 14px 20px;
+      scrollbar-width: thin;
+      scrollbar-color: #384154 transparent;
+    }
+    .inventory::-webkit-scrollbar { width: 6px; }
+    .inventory::-webkit-scrollbar-thumb { background: #384154; border-radius: 10px; }
+
+    .element-card {
+      --cat: #b9f572;
+      position: relative;
+      min-width: 0;
+      height: 55px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border: 1px solid #2a3140;
+      border-radius: 13px;
+      padding: 7px 25px 7px 8px;
+      text-align: left;
+      background: linear-gradient(145deg, #1a202b, #151a24);
+      cursor: grab;
+      touch-action: pan-y;
+      user-select: none;
+      transition: transform .16s, border-color .16s, background .16s, box-shadow .16s;
+    }
+    .element-card:hover {
+      z-index: 2;
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--cat) 50%, #343d4d);
+      background: linear-gradient(145deg, #202735, #171d28);
+      box-shadow: 0 7px 18px rgba(0, 0, 0, .22);
+    }
+    .element-card:active { cursor: grabbing; transform: scale(.98); }
+    .element-card.hinted {
+      border-color: var(--yellow);
+      animation: hintPulse 1s ease-in-out infinite alternate;
+    }
+    @keyframes hintPulse {
+      to { box-shadow: 0 0 0 4px rgba(255, 220, 105, .13), 0 0 24px rgba(255, 220, 105, .14); }
+    }
+    .element-icon {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--cat) 13%, #202633);
+      border: 1px solid color-mix(in srgb, var(--cat) 18%, transparent);
+      font-size: 21px;
+      line-height: 1;
+      touch-action: none;
+    }
+    .element-name {
+      min-width: 0;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      color: #e7eaf1;
+      font-size: 12px;
+      line-height: 1.2;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+    .info-button {
+      position: absolute;
+      right: 4px;
+      top: 4px;
+      width: 23px;
+      height: 23px;
+      border: 0;
+      border-radius: 7px;
+      padding: 0;
+      color: #707b8f;
+      background: transparent;
+      font: 700 11px/1 ui-monospace, monospace;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity .15s, color .15s, background .15s;
+    }
+    .element-card:hover .info-button, .info-button:focus-visible { opacity: 1; }
+    .info-button:hover { color: white; background: #343d4d; }
+    .fresh-dot {
+      position: absolute;
+      right: 8px;
+      bottom: 7px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 8px var(--lime);
+    }
+    .no-results { grid-column: 1/-1; padding: 30px 10px; text-align: center; color: var(--muted); font-size: 13px; }
+    .sidebar-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 20px;
+      border-top: 1px solid var(--line);
+      color: #717d90;
+      font-size: 10px;
+    }
+    .save-state { display: flex; align-items: center; gap: 6px; }
+    .save-state::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .sidebar-footer a { color: #9aa6b9; text-decoration: none; }
+    .sidebar-footer a:hover { color: var(--lime); }
+
+    /* Main laboratory */
+    .main { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+    .topbar {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 15px 22px;
+    }
+    .lab-title { min-width: 0; }
+    .lab-title .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 4px;
+      color: #7f8a9e;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 9px rgba(185,245,114,.7); }
+    .lab-title h2 { margin: 0; font-size: 19px; letter-spacing: -.025em; }
+    .lab-title h2 span { color: #8994a7; font-weight: 500; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid #303848;
+      border-radius: 11px;
+      padding: 0 13px;
+      color: #d9deea;
+      background: #181e29;
+      font-size: 12px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform .15s, background .15s, border-color .15s;
+    }
+    .btn:hover { transform: translateY(-1px); background: #212937; border-color: #434e61; }
+    .btn:active { transform: translateY(0); }
+    .btn.primary { color: #11160d; background: var(--lime); border-color: var(--lime); }
+    .btn.primary:hover { background: #c7fa8a; }
+    .btn.icon-btn { width: 38px; padding: 0; font-size: 16px; }
+    .btn.danger:hover { color: #ff9d8a; border-color: #73433a; background: #2a1c1b; }
+    .btn:disabled { opacity: .4; cursor: default; transform: none; }
+
+    .board {
+      position: relative;
+      min-height: 0;
+      flex: 1;
+      margin: 0 20px 20px;
+      overflow: hidden;
+      border: 1px solid #293141;
+      border-radius: 22px;
+      background-color: #10151e;
+      background-image: radial-gradient(circle, #343e4e 1px, transparent 1.2px);
+      background-size: 25px 25px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.02), 0 18px 50px rgba(0,0,0,.16);
+      isolation: isolate;
+      touch-action: none;
+    }
+    .board::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(circle at 50% 40%, rgba(150, 121, 215, .07), transparent 48%), linear-gradient(135deg, rgba(255,255,255,.012), transparent 50%);
+      pointer-events: none;
+    }
+    .board.drop-ready { border-color: #647452; }
+    .board-label {
+      position: absolute;
+      left: 16px;
+      bottom: 13px;
+      color: #4f5a6b;
+      font: 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .06em;
+      pointer-events: none;
+      user-select: none;
+    }
+    .token-layer { position: absolute; inset: 0; }
+
+    .empty-state {
+      position: absolute;
+      left: 50%;
+      top: 45%;
+      width: min(460px, 85%);
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+      transition: opacity .25s, transform .25s;
+    }
+    .empty-state.hidden { opacity: 0; transform: translate(-50%, -47%) scale(.97); }
+    .empty-flask {
+      width: 82px;
+      height: 82px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 18px;
+      border: 1px solid #343d4d;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #1c2330, #141a24);
+      box-shadow: 0 14px 40px rgba(0,0,0,.22);
+      font-size: 40px;
+      transform: rotate(-4deg);
+    }
+    .empty-state h3 { margin: 0 0 9px; font-size: clamp(21px, 2.4vw, 29px); letter-spacing: -.045em; }
+    .empty-state p { max-width: 370px; margin: 0 auto; color: #818da1; font-size: 13px; line-height: 1.65; }
+    .recipe-example {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 18px;
+      padding: 7px 11px;
+      border: 1px solid #303949;
+      border-radius: 12px;
+      color: #c7cfdd;
+      background: #171e29;
+      font-size: 12px;
+      font-weight: 750;
+    }
+    .recipe-example .plus { color: #667286; }
+    .recipe-example .question { color: var(--yellow); font-size: 16px; }
+
+    .board-token {
+      --cat: #b9f572;
+      position: absolute;
+      z-index: 2;
+      max-width: 190px;
+      min-height: 47px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(255,255,255,.75);
+      border-radius: 13px;
+      padding: 7px 12px 7px 8px;
+      color: #19202a;
+      background: #f7f8fb;
+      box-shadow: 0 6px 0 #c7ccd6, 0 11px 22px rgba(0,0,0,.28);
+      transform: translate(-50%, -50%);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      white-space: nowrap;
+      transition: box-shadow .15s, filter .15s, opacity .15s;
+      animation: tokenIn .3s cubic-bezier(.2, 1.5, .5, 1);
+    }
+    @keyframes tokenIn {
+      from { opacity: 0; scale: .45; }
+      to { opacity: 1; scale: 1; }
+    }
+    .board-token:hover { z-index: 4; filter: brightness(1.03); box-shadow: 0 7px 0 #c7ccd6, 0 14px 26px rgba(0,0,0,.32); }
+    .board-token:active { cursor: grabbing; }
+    .board-token.selected {
+      outline: 3px solid var(--yellow);
+      outline-offset: 4px;
+      box-shadow: 0 6px 0 #c7ccd6, 0 0 0 8px rgba(255,220,105,.1), 0 12px 26px rgba(0,0,0,.32);
+    }
+    .board-token.dragging { opacity: .28; }
+    .board-token.drop-target { outline: 4px solid var(--lime); outline-offset: 5px; filter: brightness(1.06); }
+    .board-token.shake { animation: shake .35s ease; }
+    @keyframes shake {
+      0%, 100% { margin-left: 0; }
+      25% { margin-left: -7px; }
+      75% { margin-left: 7px; }
+    }
+    .token-icon {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 9px;
+      background: color-mix(in srgb, var(--cat) 21%, #eef0f4);
+      font-size: 20px;
+    }
+    .token-name { max-width: 135px; overflow: hidden; text-overflow: ellipsis; font-size: 12px; font-weight: 850; }
+
+    .hint-bar {
+      position: absolute;
+      z-index: 20;
+      left: 50%;
+      top: 16px;
+      max-width: calc(100% - 32px);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(255,220,105,.35);
+      border-radius: 13px;
+      padding: 10px 11px 10px 14px;
+      color: #f6e9b9;
+      background: rgba(36, 34, 25, .96);
+      box-shadow: 0 10px 30px rgba(0,0,0,.32);
+      font-size: 12px;
+      transform: translate(-50%, -15px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s, transform .2s;
+    }
+    .hint-bar.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .hint-bar button { width: 26px; height: 26px; border: 0; border-radius: 7px; color: #b8ad85; background: transparent; cursor: pointer; }
+    .hint-bar button:hover { color: white; background: #49432f; }
+    .toast {
+      position: absolute;
+      z-index: 30;
+      left: 50%;
+      bottom: 25px;
+      max-width: calc(100% - 40px);
+      border: 1px solid #3b4556;
+      border-radius: 12px;
+      padding: 10px 15px;
+      color: #e8ecf4;
+      background: rgba(28, 34, 45, .97);
+      box-shadow: 0 10px 30px rgba(0,0,0,.3);
+      font-size: 12px;
+      text-align: center;
+      transform: translate(-50%, 12px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s, transform .2s;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.error { color: #ffc1b4; border-color: #604039; background: #291e1c; }
+    .toast.success { color: #dcf6c8; border-color: #486039; background: #1c2819; }
+
+    .particle {
+      position: absolute;
+      z-index: 15;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      pointer-events: none;
+      animation: particleFly .75s cubic-bezier(.1,.7,.3,1) forwards;
+    }
+    @keyframes particleFly {
+      from { opacity: 1; transform: translate(-50%,-50%) scale(1) rotate(0); }
+      to { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(.2) rotate(180deg); }
+    }
+
+    #dragGhost {
+      position: fixed;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      max-width: 190px;
+      min-height: 46px;
+      border: 1px solid white;
+      border-radius: 13px;
+      padding: 7px 12px 7px 8px;
+      color: #17202a;
+      background: #f8f9fc;
+      box-shadow: 0 12px 35px rgba(0,0,0,.4);
+      pointer-events: none;
+      opacity: .94;
+      transform: translate(-50%, -50%) rotate(-3deg) scale(1.04);
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 850;
+    }
+    #dragGhost .ghost-icon { font-size: 22px; }
+
+    /* Dialogs */
+    dialog {
+      width: min(440px, calc(100vw - 28px));
+      max-height: calc(100dvh - 32px);
+      overflow: auto;
+      border: 1px solid #394355;
+      border-radius: 24px;
+      padding: 0;
+      color: var(--text);
+      background: #151b25;
+      box-shadow: 0 30px 100px rgba(0,0,0,.55);
+    }
+    dialog::backdrop { background: rgba(5,8,13,.75); backdrop-filter: blur(7px); }
+    dialog[open] { animation: dialogIn .25s cubic-bezier(.2,1.2,.4,1); }
+    @keyframes dialogIn { from { opacity: 0; transform: translateY(12px) scale(.96); } }
+    .dialog-content { padding: 28px; }
+    .dialog-close {
+      position: absolute;
+      right: 14px;
+      top: 14px;
+      width: 32px;
+      height: 32px;
+      border: 1px solid #343e4e;
+      border-radius: 10px;
+      color: #99a4b6;
+      background: #1c2330;
+      cursor: pointer;
+    }
+    .dialog-close:hover { color: white; background: #293344; }
+    .discovery-kicker { color: var(--lime); font-size: 10px; font-weight: 900; letter-spacing: .17em; text-transform: uppercase; }
+    .discovery-icon {
+      width: 100px;
+      height: 100px;
+      display: grid;
+      place-items: center;
+      margin: 23px auto 18px;
+      border: 1px solid color-mix(in srgb, var(--cat) 40%, #3a4352);
+      border-radius: 28px;
+      background: color-mix(in srgb, var(--cat) 13%, #202735);
+      box-shadow: 0 0 50px color-mix(in srgb, var(--cat) 12%, transparent);
+      font-size: 55px;
+      animation: discoveryFloat 2.4s ease-in-out infinite;
+    }
+    @keyframes discoveryFloat { 50% { transform: translateY(-6px) rotate(3deg); } }
+    .discovery-card h2 { margin: 0 0 9px; text-align: center; font-size: 29px; letter-spacing: -.045em; overflow-wrap: anywhere; }
+    .discovery-category { width: max-content; margin: 0 auto 16px; border-radius: 99px; padding: 4px 9px; color: var(--cat); background: color-mix(in srgb, var(--cat) 10%, transparent); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+    .discovery-description { min-height: 42px; margin: 0 auto 20px; color: #a3aec0; font-size: 13px; line-height: 1.65; text-align: center; }
+    .recipe-reveal { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 22px; }
+    .recipe-chip { max-width: 135px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid #343e4e; border-radius: 10px; padding: 8px 10px; color: #d9dfeb; background: #1c2330; font-size: 11px; font-weight: 750; }
+    .recipe-operator { color: #738096; font-size: 13px; }
+    .dialog-actions { display: flex; gap: 9px; }
+    .dialog-actions .btn { flex: 1; min-height: 44px; }
+
+    .help-header { padding-right: 30px; }
+    .help-header h2, .details-header h2 { margin: 0 0 8px; font-size: 25px; letter-spacing: -.04em; }
+    .help-header p, .details-header p { margin: 0; color: #96a2b5; font-size: 13px; line-height: 1.6; }
+    .help-steps { display: grid; gap: 10px; margin: 22px 0; }
+    .help-step { display: flex; gap: 12px; align-items: flex-start; border: 1px solid #2d3747; border-radius: 14px; padding: 13px; background: #19212d; }
+    .step-number { width: 28px; height: 28px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 9px; color: #13180e; background: var(--lime); font-size: 12px; font-weight: 900; }
+    .help-step strong { display: block; margin: 1px 0 4px; font-size: 13px; }
+    .help-step p { margin: 0; color: #94a0b4; font-size: 12px; line-height: 1.55; }
+    .help-note { border-radius: 12px; padding: 12px 14px; color: #c5b9e7; background: rgba(182,154,233,.08); font-size: 12px; line-height: 1.55; }
+    .details-title-row { display: flex; align-items: center; gap: 15px; margin-bottom: 18px; padding-right: 28px; }
+    .details-icon { width: 65px; height: 65px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 18px; background: color-mix(in srgb, var(--cat) 14%, #222a37); font-size: 35px; }
+    .details-description { color: #a5afc0; font-size: 13px; line-height: 1.65; }
+    .details-recipe { margin: 20px 0; border: 1px solid #2e3848; border-radius: 14px; padding: 15px; background: #19212d; }
+    .details-recipe h3 { margin: 0 0 12px; color: #8390a4; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+    .details-recipe .recipe-reveal { margin: 0; flex-wrap: wrap; }
+    .details-meta { display: flex; justify-content: space-between; color: #788598; font-size: 11px; }
+
+    @media (max-width: 1050px) {
+      :root { --sidebar: 315px; }
+      .inventory { grid-template-columns: 1fr; }
+      .element-card { height: 52px; }
+      .top-actions .btn .btn-label { display: none; }
+      .top-actions .btn { width: 38px; padding: 0; }
+    }
+
+    @media (max-width: 720px) {
+      .app { grid-template-columns: 1fr; grid-template-rows: minmax(300px, 57dvh) minmax(260px, 43dvh); }
+      .main { order: 1; min-height: 0; }
+      .sidebar { order: 2; border-top: 1px solid var(--line); border-right: 0; }
+      .topbar { min-height: 61px; padding: 10px 12px; }
+      .lab-title .eyebrow { display: none; }
+      .lab-title h2 { font-size: 15px; }
+      .lab-title h2 span { display: none; }
+      .top-actions { gap: 5px; }
+      .top-actions .btn { min-height: 34px; height: 34px; border-radius: 9px; }
+      .top-actions .btn.icon-btn { width: 34px; }
+      .top-actions .btn.primary { width: auto; padding: 0 11px; }
+      .top-actions .btn.primary .btn-label { display: inline; }
+      .board { margin: 0 9px 9px; border-radius: 16px; background-size: 22px 22px; }
+      .brand { padding: 11px 15px 8px; gap: 9px; }
+      .logo { width: 32px; height: 32px; border-radius: 9px; font-size: 13px; box-shadow: none; }
+      .brand h1 { margin-top: 3px; font-size: 16px; }
+      .brand-kicker { font-size: 8px; }
+      .progress-wrap { padding: 0 15px 8px; }
+      .progress-meta { margin-bottom: 5px; font-size: 10px; }
+      .progress-track { height: 4px; }
+      .search-box { padding: 0 11px 7px; }
+      .search-inner input { height: 34px; font-size: 12px; }
+      .search-inner svg { left: 11px; width: 15px; }
+      .list-tools { padding: 0 14px 6px; }
+      .inventory { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0 9px 12px; }
+      .element-card { height: 49px; gap: 5px; padding: 5px 18px 5px 5px; border-radius: 10px; }
+      .element-icon { width: 34px; height: 36px; border-radius: 8px; font-size: 18px; }
+      .element-name { font-size: 10px; }
+      .info-button { display: none; }
+      .sidebar-footer { display: none; }
+      .empty-state { top: 46%; width: 90%; }
+      .empty-flask { width: 58px; height: 58px; margin-bottom: 11px; border-radius: 17px; font-size: 29px; }
+      .empty-state h3 { font-size: 20px; margin-bottom: 6px; }
+      .empty-state p { font-size: 11px; line-height: 1.5; }
+      .recipe-example { margin-top: 11px; padding: 5px 8px; font-size: 10px; }
+      .board-token { min-height: 41px; max-width: 150px; padding: 5px 9px 5px 6px; border-radius: 11px; gap: 6px; }
+      .token-icon { width: 29px; height: 29px; font-size: 17px; }
+      .token-name { max-width: 100px; font-size: 10px; }
+      .board-label { display: none; }
+      .hint-bar { top: 10px; font-size: 10px; padding: 8px 8px 8px 11px; }
+      .toast { bottom: 15px; font-size: 11px; }
+      .dialog-content { padding: 23px; }
+      .discovery-icon { width: 83px; height: 83px; font-size: 45px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">&lt;/&gt;</div>
+        <div class="brand-copy">
+          <div class="brand-kicker">Web Reactiva presenta</div>
+          <h1>Reactiva<span>Craft</span></h1>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span>Tu colección</span>
+          <strong id="progressText">4 / 0</strong>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+
+      <div class="search-box">
+        <div class="search-inner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <input id="searchInput" type="search" placeholder="Buscar un descubrimiento…" autocomplete="off" aria-label="Buscar elementos">
+          <button class="clear-search" id="clearSearch" title="Limpiar búsqueda" aria-label="Limpiar búsqueda" hidden>×</button>
+        </div>
+      </div>
+
+      <div class="list-tools">
+        <span id="visibleCount">4 elementos</span>
+        <select id="sortSelect" aria-label="Ordenar elementos">
+          <option value="recent">Recientes</option>
+          <option value="az">A–Z</option>
+          <option value="category">Categoría</option>
+        </select>
+      </div>
+
+      <div class="inventory" id="inventory" aria-label="Elementos descubiertos"></div>
+
+      <div class="sidebar-footer">
+        <span class="save-state">Progreso guardado</span>
+        <a href="https://webreactiva.com" target="_blank" rel="noopener">webreactiva.com ↗</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="lab-title">
+          <div class="eyebrow"><span class="live-dot"></span> Laboratorio abierto</div>
+          <h2>Mesa de mezclas <span>· combina sin miedo</span></h2>
+        </div>
+        <div class="top-actions">
+          <button class="btn primary" id="hintButton" title="Mostrar una receta disponible">💡 <span class="btn-label">Pista</span></button>
+          <button class="btn icon-btn" id="soundButton" title="Desactivar sonido" aria-label="Desactivar sonido">🔊</button>
+          <button class="btn icon-btn" id="helpButton" title="Cómo jugar" aria-label="Cómo jugar">?</button>
+          <button class="btn icon-btn" id="clearBoardButton" title="Limpiar la mesa" aria-label="Limpiar la mesa">🧹</button>
+          <button class="btn icon-btn danger" id="resetButton" title="Reiniciar partida" aria-label="Reiniciar partida">↻</button>
+        </div>
+      </header>
+
+      <section class="board" id="board" aria-label="Mesa de mezclas">
+        <div class="token-layer" id="tokenLayer"></div>
+        <div class="empty-state" id="emptyState">
+          <div class="empty-flask" aria-hidden="true">⚗️</div>
+          <h3>Mezcla ideas. Descubre el stack.</h3>
+          <p>Haz clic en un elemento para traerlo a la mesa. Después, selecciona dos o arrastra uno sobre otro para combinarlos.</p>
+          <div class="recipe-example"><span>💻 Código</span><span class="plus">+</span><span>🤖 IA</span><span class="plus">→</span><span class="question">?</span></div>
+        </div>
+        <div class="hint-bar" id="hintBar" role="status"></div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <div class="board-label" id="boardLabel">0 ELEMENTOS · ARRASTRA · SUELTA · DESCUBRE</div>
+      </section>
+    </main>
+  </div>
+
+  <div id="dragGhost" aria-hidden="true"></div>
+
+  <dialog id="discoveryDialog" aria-labelledby="discoveryName">
+    <div class="dialog-content discovery-card" id="discoveryContent"></div>
+  </dialog>
+
+  <dialog id="helpDialog" aria-labelledby="helpTitle">
+    <div class="dialog-content">
+      <button class="dialog-close" data-close="helpDialog" aria-label="Cerrar">×</button>
+      <div class="help-header">
+        <h2 id="helpTitle">Bienvenido al laboratorio 👋</h2>
+        <p>Convierte conceptos de desarrollo e inteligencia artificial en nuevas herramientas, metodologías y criaturas de la comunidad.</p>
+      </div>
+      <div class="help-steps">
+        <div class="help-step"><span class="step-number">1</span><div><strong>Saca elementos a la mesa</strong><p>Haz clic en cualquier elemento de la izquierda o arrástralo hasta el laboratorio.</p></div></div>
+        <div class="help-step"><span class="step-number">2</span><div><strong>Combina dos ideas</strong><p>Arrastra un elemento sobre otro, o haz clic en dos elementos de la mesa. También puedes repetir el mismo elemento.</p></div></div>
+        <div class="help-step"><span class="step-number">3</span><div><strong>Completa la colección</strong><p>Cada receta acertada se queda en tu inventario. Si te atascas, pulsa <b>Pista</b> para ver una mezcla disponible.</p></div></div>
+      </div>
+      <div class="help-note">🎯 <b>Objetivo recomendado:</b> descubre <b>Web Reactiva</b>, <b>Atlas Malandriner</b> y todos los secretos del ecosistema. No hay recetas imposibles: cada elemento tiene al menos un camino.</div>
+      <div class="dialog-actions" style="margin-top:18px"><button class="btn primary" data-close="helpDialog">¡A experimentar!</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="detailsDialog" aria-labelledby="detailsName">
+    <div class="dialog-content" id="detailsContent"></div>
+  </dialog>
+
+  <script>
+    'use strict';
+
+    /* GAME_DATA_START */
+    const CATEGORIES = {
+      base: { label: 'Esencia', color: '#b9f572', description: 'Una de las materias primas del laboratorio. Todo gran producto empieza aquí.' },
+      web: { label: 'Desarrollo web', color: '#82d7f5', description: 'Una pieza del ecosistema web. Combínala con otras ideas para llevarla más lejos.' },
+      ia: { label: 'Inteligencia artificial', color: '#b69ae9', description: 'Un concepto del universo de la IA aplicada: útil, potente y mejor con criterio humano.' },
+      datos: { label: 'Datos', color: '#ffdc69', description: 'Un elemento del mundo de los datos. Sin buenos datos, hasta la mejor idea se tambalea.' },
+      diseno: { label: 'Diseño y UX', color: '#ff9eb5', description: 'Una pieza para crear experiencias claras, atractivas y centradas en las personas.' },
+      calidad: { label: 'Calidad y seguridad', color: '#8ee6ae', description: 'Un concepto que ayuda a construir software más robusto, mantenible y seguro.' },
+      comunidad: { label: 'Comunidad', color: '#ff856b', description: 'Parte del lado más humano de Web Reactiva: aprender, compartir y no hacerlo en soledad.' }
+    };
+
+    const RAW_ELEMENTS = [
+      ['codigo','Código','💻','base','Instrucciones que convierten una idea en software. La materia prima de casi todo.'],
+      ['ia','IA','🤖','base','Inteligencia artificial: una palanca enorme cuando se usa con contexto y criterio.'],
+      ['datos','Datos','💾','base','Hechos, registros y señales. Bien cuidados, se convierten en conocimiento.'],
+      ['diseno','Diseño','🎨','base','Decisiones visuales y de experiencia para que las cosas no solo funcionen, sino que se entiendan.'],
+
+      ['software','Software','📦','web'],['frontend','Frontend','🖥️','web'],['backend','Backend','🗄️','web'],
+      ['fullstack','Full Stack','🥞','web'],['desarrollador','Desarrollador/a','🧑‍💻','web'],['html','HTML','🧱','web'],
+      ['css','CSS','🎀','web'],['javascript','JavaScript','🟨','web'],['typescript','TypeScript','🔷','web'],
+      ['maquetacion','Maquetación','📐','web'],['web-interactiva','Web interactiva','🖱️','web'],['web-app','Web App','📱','web'],
+      ['animacion','Animación','🎞️','web'],['react','React','⚛️','web'],['componente','Componente','🧩','web'],
+      ['estado','Estado','🎛️','web'],['hook','Hook','🪝','web'],['context','Context','🌍','web'],['jsx','JSX','⚛️','web'],
+      ['router','Router','🧭','web'],['nextjs','Next.js','▲','web'],['astro','Astro','🚀','web'],['vite','Vite','⚡','web'],
+      ['nodejs','Node.js','🟩','web'],['npm','npm','📦','web'],['express','Express','🚂','web'],['api','API','🔌','web'],
+      ['rest','REST','📮','web'],['json','JSON','📋','web'],['graphql','GraphQL','🕸️','web'],['websocket','WebSocket','⚡','web'],
+      ['promesa','Promesa','🤝','web'],['async','Async/Await','⏳','web'],['fetch','Fetch','🎣','web'],
+      ['editor','Editor','📝','web'],['vscode','VS Code','🟦','web'],['cursor','Cursor','🖱️','web'],
+      ['git','Git','🌿','web'],['github','GitHub','🐙','web'],['commit','Commit','📸','web'],
+      ['pull-request','Pull Request','🔀','web'],['merge','Merge','🔗','web'],['deploy','Deploy','🚀','web'],
+      ['docker','Docker','🐳','web'],['cloud','Cloud','☁️','web'],['vercel','Vercel','▲','web'],
+      ['netlify','Netlify','🌐','web'],['ci-cd','CI/CD','🔄','web'],
+
+      ['ux-ui','UX/UI','💅','diseno'],['diseno-generativo','Diseño generativo','🪄','diseno'],
+      ['visualizacion','Visualización','📊','datos'],['prototipo','Prototipo','📱','diseno'],['figma','Figma','🖌️','diseno'],
+      ['wireframe','Wireframe','✏️','diseno'],['layout','Layout','📐','diseno'],['design-system','Design System','🧱','diseno'],
+      ['tokens-diseno','Design Tokens','🎟️','diseno'],['tipografia','Tipografía','🔤','diseno'],['color','Color','🌈','diseno'],
+      ['responsive','Responsive','📱','diseno'],['flexbox','Flexbox','↔️','diseno'],['grid','Grid','🔲','diseno'],
+      ['tailwind','Tailwind','🌊','diseno'],['sass','Sass','💗','diseno'],['bootstrap','Bootstrap','🅱️','diseno'],
+      ['mobile-first','Mobile First','📲','diseno'],['media-query','Media Query','📏','diseno'],
+      ['container-query','Container Query','📦','diseno'],['accesibilidad','Accesibilidad','♿','diseno'],
+      ['contraste','Contraste','◐','diseno'],['aria','ARIA','🏷️','diseno'],
+
+      ['big-data','Big Data','🗃️','datos'],['base-datos','Base de datos','🗄️','datos'],['sql','SQL','🐘','datos'],
+      ['postgresql','PostgreSQL','🐘','datos'],['mongodb','MongoDB','🍃','datos'],['nosql','NoSQL','🍃','datos'],
+      ['prisma','Prisma','🔺','datos'],['orm','ORM','🧱','datos'],['esquema','Esquema','📐','datos'],
+      ['migracion','Migración','🚚','datos'],['indice','Índice','📇','datos'],['supabase','Supabase','🟢','datos'],
+      ['firebase','Firebase','🔥','datos'],['query','Query','❓','datos'],['dashboard','Dashboard','📈','datos'],
+      ['analytics','Analytics','🔍','datos'],
+
+      ['programacion-ia','Programa con IA','🧑‍💻','ia','El enfoque de Web Reactiva: usar IA para programar mejor, sin perder el control ni el criterio.'],
+      ['machine-learning','Machine Learning','🧠','ia'],['red-neuronal','Red neuronal','🕸️','ia'],
+      ['deep-learning','Deep Learning','🏔️','ia'],['transformer','Transformer','🤖','ia'],
+      ['llm','LLM','💬','ia','Un modelo de lenguaje capaz de generar texto y código. Potente, pero necesita contexto y supervisión.'],
+      ['tokens','Tokens','🪙','ia'],['embeddings','Embeddings','🧬','ia'],['vector-db','Base vectorial','🧭','ia'],
+      ['rag','RAG','📚','ia','Generación aumentada por recuperación: conectar un modelo con conocimiento externo para responder mejor.'],
+      ['ia-generativa','IA generativa','🪄','ia'],['modelo-difusion','Modelo de difusión','🌫️','ia'],
+      ['midjourney','Midjourney','🖼️','ia'],['asistente-ia','Asistente IA','🧞','ia'],['chatbot','Chatbot','💬','ia'],
+      ['chatgpt','ChatGPT','💬','ia'],['prompt','Prompt','✍️','ia','La instrucción que das a un modelo. Una buena petición ayuda, pero el contexto es la otra mitad.'],
+      ['system-prompt','System Prompt','📜','ia'],['contexto','Contexto','🧩','ia'],
+      ['ventana-contexto','Ventana de contexto','🪟','ia'],['prompt-engineering','Prompt Engineering','🎛️','ia'],
+      ['context-engineering','Context Engineering','🧠','ia'],['temperatura','Temperatura','🌡️','ia'],
+      ['fine-tuning','Fine-tuning','🎚️','ia'],['memoria','Memoria','🧠','ia'],['api-ia','API de IA','🔌','ia'],
+      ['herramientas','Herramientas','🧰','ia'],['agente','Agente','🕵️','ia','Un sistema que no solo responde: planifica, usa herramientas y ejecuta pasos para lograr un objetivo.'],
+      ['agente-codigo','Agente de código','⌨️','ia'],['claude-code','Claude Code','🟠','ia'],
+      ['opencode','OpenCode','💻','ia'],['codex','Codex','🤖','ia'],['github-copilot','GitHub Copilot','✈️','ia'],
+      ['multiagente','Multiagente','👥','ia'],['orquestacion','Orquestación','🎼','ia'],
+      ['mcp','MCP','🔌','ia','Model Context Protocol: un estándar para conectar modelos y agentes con herramientas y fuentes de contexto.'],
+      ['skill','Skill','🎓','ia','Una capacidad reusable que enseña a un agente cómo realizar una tarea con criterio.'],
+      ['agents-md','AGENTS.md','📄','ia'],['plan-mode','Plan Mode','🗺️','ia'],
+      ['sdd','Spec-Driven Development','📐','ia','Primero defines qué quieres construir y cómo sabrás que funciona. Después llega el código.'],
+      ['openspec','OpenSpec','📖','ia'],['n8n','n8n','🔗','ia'],['automatizacion','Automatización','⚙️','ia'],
+      ['evals','Evals','✅','ia'],['alucinacion','Alucinación','👻','ia'],
+      ['ai-slop','AI Slop','🗑️','ia','Contenido generado a lo loco: parece terminado, pero nadie lo ha revisado ni aporta demasiado.'],
+      ['vibe-coding','Vibe Coding','🎸','ia'],['human-in-loop','Human in the Loop','🙋','ia'],
+      ['grounding','Grounding','⚓','ia'],['ollama','Ollama','🦙','ia'],['huggingface','Hugging Face','🤗','ia'],
+
+      ['bug','Bug','🐛','calidad'],['error','Error','❌','calidad'],['error-404','Error 404','🚫','calidad'],
+      ['stack-trace','Stack Trace','📜','calidad'],['debugger','Debugger','🪲','calidad'],['devtools','DevTools','🛠️','calidad'],
+      ['consola','Consola','⌨️','calidad'],['testing','Testing','🧪','calidad'],['vitest','Vitest','🧪','calidad'],
+      ['playwright','Playwright','🎭','calidad'],['eslint','ESLint','🚨','calidad'],['prettier','Prettier','💅','calidad'],
+      ['clean-code','Clean Code','✨','calidad'],['refactor','Refactor','🧹','calidad'],['patron','Patrón','🧩','calidad'],
+      ['mvc','MVC','🏛️','calidad'],['algoritmo','Algoritmo','🧮','calidad'],['funcion','Función','🧠','calidad'],
+      ['variable','Variable','📦','calidad'],['bucle','Bucle','🔁','calidad'],['condicional','Condicional','🔀','calidad'],
+      ['array','Array','📚','calidad'],['objeto','Objeto','🧊','calidad'],['modulo','Módulo','📦','calidad'],
+      ['seguridad','Seguridad','🛡️','calidad'],['cors','CORS','🚧','calidad'],['cookies','Cookies','🍪','calidad'],
+      ['localstorage','Local Storage','🗃️','calidad'],['auth','Auth','🔐','calidad'],['jwt','JWT','🎟️','calidad'],
+      ['oauth','OAuth','🗝️','calidad'],['pwa','PWA','📲','web'],['service-worker','Service Worker','🧰','web'],
+      ['seo','SEO','🔎','web'],['rendimiento','Rendimiento','🏎️','calidad'],
+      ['core-web-vitals','Core Web Vitals','📈','calidad'],['lazy-loading','Lazy Loading','🦥','calidad'],
+      ['minificacion','Minificación','🗜️','calidad'],['tree-shaking','Tree Shaking','🌳','calidad'],
+
+      ['contenido','Contenido','✍️','comunidad'],['blog','Blog','📝','comunidad'],
+      ['newsletter','Newsletter','📧','comunidad'],['podcast','Podcast','🎙️','comunidad'],
+      ['comunidad','Comunidad','👥','comunidad'],['webreactiva','Web Reactiva','⚛️','comunidad','Un lugar para developers inquietos: contenido, práctica y comunidad para seguir aprendiendo sin volverse loco.'],
+      ['masterclass','Masterclass','🎓','comunidad'],['guia','Guía práctica','📘','comunidad'],
+      ['roadmap','Roadmap','🗺️','comunidad'],['malandriner','Malandriner','😎','comunidad','Especie endémica de Web Reactiva: curiosidad insaciable, teclado cerca y cero postureo.'],
+      ['zona-malandriner','Zona Malandriner','🛋️','comunidad'],['en-pantuflas','En pantuflas','🩴','comunidad'],
+      ['atlas','Atlas Malandriner','🗺️','comunidad'],['atlas-mcp','Atlas MCP','🧠','comunidad','Todo el conocimiento de Web Reactiva conectado a tu agente mediante MCP. El grimorio definitivo.']
+    ];
+
+    const RAW_RECIPES = [
+      ['codigo','codigo','software'], ['codigo','ia','programacion-ia'], ['codigo','datos','backend'],
+      ['codigo','diseno','frontend'], ['ia','datos','machine-learning'], ['ia','diseno','diseno-generativo'],
+      ['datos','diseno','visualizacion'], ['ia','ia','red-neuronal'], ['datos','datos','big-data'], ['diseno','diseno','ux-ui'],
+
+      ['programacion-ia','software','desarrollador'], ['frontend','software','html'], ['frontend','diseno','css'],
+      ['frontend','datos','javascript'], ['frontend','ia','web-app'], ['backend','software','api'],
+      ['backend','datos','base-datos'], ['backend','ia','automatizacion'], ['red-neuronal','codigo','llm'],
+      ['red-neuronal','machine-learning','deep-learning'], ['red-neuronal','software','transformer'],
+      ['ia','software','asistente-ia'], ['programacion-ia','datos','prompt'], ['ux-ui','frontend','prototipo'],
+      ['ux-ui','software','figma'], ['visualizacion','ia','contenido'], ['visualizacion','frontend','blog'],
+      ['frontend','backend','fullstack'],
+
+      ['javascript','software','typescript'], ['html','css','maquetacion'], ['html','javascript','web-interactiva'],
+      ['css','javascript','animacion'], ['javascript','backend','nodejs'], ['javascript','api','promesa'],
+      ['promesa','codigo','async'], ['async','api','fetch'], ['async','backend','websocket'],
+      ['typescript','frontend','react'], ['react','javascript','jsx'], ['react','diseno','componente'],
+      ['react','datos','estado'], ['componente','estado','hook'], ['hook','datos','context'],
+      ['react','api','router'], ['react','fullstack','nextjs'], ['react','contenido','astro'],
+      ['typescript','software','vite'], ['nodejs','software','npm'], ['nodejs','api','express'],
+      ['api','web-app','rest'], ['api','datos','json'], ['api','diseno','graphql'],
+      ['codigo','software','editor'], ['editor','codigo','vscode'], ['editor','ia','cursor'],
+      ['editor','datos','git'], ['git','software','github'], ['git','datos','commit'],
+      ['commit','github','pull-request'], ['pull-request','codigo','merge'], ['github','backend','deploy'],
+      ['deploy','software','docker'], ['docker','api','cloud'], ['nextjs','deploy','vercel'],
+      ['frontend','deploy','netlify'], ['deploy','automatizacion','ci-cd'],
+
+      ['prototipo','codigo','wireframe'], ['wireframe','css','layout'], ['figma','componente','design-system'],
+      ['design-system','datos','tokens-diseno'], ['css','contenido','tipografia'], ['css','diseno-generativo','color'],
+      ['layout','css','flexbox'], ['flexbox','maquetacion','grid'], ['css','automatizacion','tailwind'],
+      ['css','software','sass'], ['maquetacion','componente','bootstrap'], ['css','prototipo','responsive'],
+      ['responsive','prototipo','mobile-first'], ['responsive','codigo','media-query'],
+      ['media-query','componente','container-query'], ['html','ux-ui','accesibilidad'],
+      ['accesibilidad','color','contraste'], ['accesibilidad','codigo','aria'],
+
+      ['base-datos','codigo','sql'], ['sql','software','postgresql'], ['base-datos','json','mongodb'],
+      ['mongodb','api','nosql'], ['postgresql','typescript','prisma'], ['base-datos','patron','orm'],
+      ['base-datos','diseno','esquema'], ['esquema','deploy','migracion'], ['base-datos','rendimiento','indice'],
+      ['postgresql','auth','supabase'], ['base-datos','cloud','firebase'], ['sql','prompt','query'],
+      ['visualizacion','base-datos','dashboard'], ['dashboard','ia','analytics'],
+
+      ['software','web-interactiva','bug'], ['bug','codigo','error'], ['error','frontend','error-404'],
+      ['error','backend','stack-trace'], ['error','editor','debugger'], ['debugger','frontend','devtools'],
+      ['devtools','codigo','consola'], ['backend','bug','seguridad'], ['seguridad','api','cors'],
+      ['web-app','base-datos','localstorage'], ['localstorage','backend','cookies'], ['cookies','seguridad','auth'],
+      ['auth','json','jwt'], ['auth','api','oauth'], ['web-app','mobile-first','pwa'],
+      ['pwa','backend','service-worker'], ['contenido','html','seo'], ['web-app','testing','rendimiento'],
+      ['rendimiento','seo','core-web-vitals'], ['rendimiento','javascript','lazy-loading'],
+      ['rendimiento','codigo','minificacion'], ['minificacion','modulo','tree-shaking'],
+      ['bug','software','testing'], ['testing','vite','vitest'], ['testing','web-interactiva','playwright'],
+      ['testing','javascript','eslint'], ['testing','css','prettier'], ['codigo','ux-ui','clean-code'],
+      ['clean-code','bug','refactor'], ['clean-code','software','patron'], ['patron','backend','mvc'],
+      ['machine-learning','software','algoritmo'], ['algoritmo','codigo','funcion'], ['funcion','datos','variable'],
+      ['funcion','automatizacion','bucle'], ['funcion','ia','condicional'], ['variable','datos','array'],
+      ['array','diseno','objeto'], ['objeto','software','modulo'],
+
+      ['llm','datos','tokens'], ['tokens','machine-learning','embeddings'], ['embeddings','base-datos','vector-db'],
+      ['vector-db','llm','rag'], ['llm','diseno','ia-generativa'], ['ia-generativa','red-neuronal','modelo-difusion'],
+      ['modelo-difusion','diseno','midjourney'], ['llm','software','chatbot'], ['chatbot','ia-generativa','chatgpt'],
+      ['prompt','codigo','system-prompt'], ['prompt','datos','contexto'], ['contexto','llm','ventana-contexto'],
+      ['prompt','ux-ui','prompt-engineering'], ['contexto','prompt-engineering','context-engineering'],
+      ['prompt','ia','temperatura'], ['machine-learning','prompt','fine-tuning'], ['contexto','software','memoria'],
+      ['api','ia','api-ia'], ['api-ia','software','herramientas'], ['llm','herramientas','agente'],
+      ['llm','automatizacion','agente-codigo'], ['agente-codigo','codigo','claude-code'],
+      ['agente-codigo','software','opencode'], ['agente-codigo','datos','codex'],
+      ['asistente-ia','codigo','github-copilot'], ['agente','agente','multiagente'],
+      ['multiagente','codigo','orquestacion'], ['agente','api','mcp'], ['agente','prompt','skill'],
+      ['skill','sdd','agents-md'], ['agente','diseno','plan-mode'], ['plan-mode','software','sdd'],
+      ['sdd','software','openspec'], ['agente','automatizacion','n8n'], ['agente','testing','evals'],
+      ['llm','bug','alucinacion'], ['ia-generativa','bug','ai-slop'], ['programacion-ia','diseno','vibe-coding'],
+      ['agente','ux-ui','human-in-loop'], ['rag','contexto','grounding'], ['llm','docker','ollama'],
+      ['llm','comunidad','huggingface'],
+
+      ['contenido','desarrollador','podcast'], ['contenido','automatizacion','newsletter'],
+      ['podcast','desarrollador','comunidad'], ['comunidad','programacion-ia','webreactiva'],
+      ['webreactiva','desarrollador','masterclass'], ['masterclass','codigo','guia'], ['guia','plan-mode','roadmap'],
+      ['comunidad','ia','malandriner'], ['malandriner','comunidad','zona-malandriner'],
+      ['podcast','ux-ui','en-pantuflas'], ['webreactiva','rag','atlas'], ['atlas','mcp','atlas-mcp']
+    ];
+
+    const ELEMENTS = Object.fromEntries(RAW_ELEMENTS.map(([id, name, icon, cat, desc]) => [id, {
+      id, name, icon, cat, desc: desc || CATEGORIES[cat].description
+    }]));
+
+    const BASE_IDS = ['codigo', 'ia', 'datos', 'diseno'];
+    const recipeMap = new Map();
+    const recipeByOutput = new Map();
+    const pairKey = (a, b) => [a, b].sort().join('|');
+    RAW_RECIPES.forEach(([a, b, out], index) => {
+      recipeMap.set(pairKey(a, b), out);
+      recipeByOutput.set(out, { a, b, index });
+    });
+    /* GAME_DATA_END */
+
+    const STORAGE_KEY = 'reactiva-craft-v1';
+    const $ = (selector) => document.querySelector(selector);
+    const board = $('#board');
+    const tokenLayer = $('#tokenLayer');
+    const inventoryEl = $('#inventory');
+    const emptyState = $('#emptyState');
+    const toastEl = $('#toast');
+    const hintBar = $('#hintBar');
+    const dragGhost = $('#dragGhost');
+    const totalElements = Object.keys(ELEMENTS).length;
+    let toastTimer;
+    let audioContext;
+    let dropTarget = null;
+    let discoveryQueue = [];
+    let fresh = new Set();
+
+    function defaultState() {
+      return { discovered: new Set(BASE_IDS), board: [], sound: true };
+    }
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!saved || !Array.isArray(saved.discovered)) return defaultState();
+        const valid = saved.discovered.filter(id => ELEMENTS[id]);
+        BASE_IDS.forEach(id => { if (!valid.includes(id)) valid.unshift(id); });
+        const state = {
+          discovered: new Set(valid),
+          board: Array.isArray(saved.board) ? saved.board.filter(t => ELEMENTS[t.id] && valid.includes(t.id)).slice(0, 60).map(t => ({
+            uid: String(t.uid || Math.random()), id: t.id,
+            x: Math.max(6, Math.min(94, Number(t.x) || 50)),
+            y: Math.max(8, Math.min(92, Number(t.y) || 50))
+          })) : [],
+          sound: saved.sound !== false
+        };
+        return state;
+      } catch (_) {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let selected = new Set();
+    let uidCounter = Date.now();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          discovered: [...state.discovered],
+          board: state.board,
+          sound: state.sound
+        }));
+      } catch (_) {}
+    }
+
+    function normalize(text) {
+      return text.toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function elementCard(id) {
+      const el = ELEMENTS[id];
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'element-card';
+      card.dataset.id = id;
+      card.style.setProperty('--cat', CATEGORIES[el.cat].color);
+      card.setAttribute('aria-label', `${el.name}. Llevar a la mesa` );
+      card.innerHTML = `<span class="element-icon">${el.icon}</span><span class="element-name"></span>${fresh.has(id) ? '<span class="fresh-dot"></span>' : ''}<span class="info-button" role="button" tabindex="-1" aria-label="Ver detalles de ${el.name}">i</span>`;
+      card.querySelector('.element-name').textContent = el.name;
+      card.addEventListener('pointerdown', event => startInventoryDrag(event, id));
+      card.addEventListener('click', event => { if (event.detail === 0) addToken(id); });
+      card.addEventListener('dblclick', event => { event.preventDefault(); showDetails(id); });
+      const info = card.querySelector('.info-button');
+      info.addEventListener('pointerdown', event => event.stopPropagation());
+      info.addEventListener('click', event => { event.stopPropagation(); showDetails(id); });
+      return card;
+    }
+
+    function renderInventory() {
+      const query = normalize($('#searchInput').value.trim());
+      const sort = $('#sortSelect').value;
+      let ids = [...state.discovered].filter(id => !query || normalize(ELEMENTS[id].name).includes(query));
+      if (sort === 'az') ids.sort((a, b) => ELEMENTS[a].name.localeCompare(ELEMENTS[b].name, 'es'));
+      if (sort === 'recent') ids.reverse();
+      if (sort === 'category') ids.sort((a, b) => CATEGORIES[ELEMENTS[a].cat].label.localeCompare(CATEGORIES[ELEMENTS[b].cat].label, 'es') || ELEMENTS[a].name.localeCompare(ELEMENTS[b].name, 'es'));
+      inventoryEl.innerHTML = '';
+      if (!ids.length) {
+        inventoryEl.innerHTML = '<div class="no-results">No hay nada con ese nombre… todavía. 🔎</div>';
+      } else {
+        const fragment = document.createDocumentFragment();
+        ids.forEach(id => fragment.appendChild(elementCard(id)));
+        inventoryEl.appendChild(fragment);
+      }
+      $('#visibleCount').textContent = `${ids.length} ${ids.length === 1 ? 'elemento' : 'elementos'}`;
+      $('#clearSearch').hidden = !query;
+    }
+
+    function updateProgress() {
+      const count = state.discovered.size;
+      $('#progressText').textContent = `${count} / ${totalElements}`;
+      $('#progressFill').style.width = `${Math.min(100, count / totalElements * 100)}%`;
+      document.title = `${count === totalElements ? '🏆' : '⚗️'} ${count}/${totalElements} · Reactiva Craft`;
+    }
+
+    function createTokenNode(token) {
+      const el = ELEMENTS[token.id];
+      const node = document.createElement('button');
+      node.type = 'button';
+      node.className = 'board-token';
+      node.dataset.uid = token.uid;
+      node.style.left = `${token.x}%`;
+      node.style.top = `${token.y}%`;
+      node.style.setProperty('--cat', CATEGORIES[el.cat].color);
+      node.setAttribute('aria-label', `${el.name}. Seleccionar para combinar`);
+      node.innerHTML = `<span class="token-icon">${el.icon}</span><span class="token-name"></span>`;
+      node.querySelector('.token-name').textContent = el.name;
+      node.addEventListener('pointerdown', event => startTokenDrag(event, token.uid));
+      node.addEventListener('click', event => { if (event.detail === 0) handleTokenClick(token.uid); });
+      node.addEventListener('dblclick', event => { event.preventDefault(); showDetails(token.id); });
+      return node;
+    }
+
+    function renderBoard() {
+      tokenLayer.innerHTML = '';
+      const fragment = document.createDocumentFragment();
+      state.board.forEach(token => {
+        const node = createTokenNode(token);
+        if (selected.has(token.uid)) node.classList.add('selected');
+        fragment.appendChild(node);
+      });
+      tokenLayer.appendChild(fragment);
+      emptyState.classList.toggle('hidden', state.board.length > 0);
+      $('#boardLabel').textContent = `${state.board.length} ${state.board.length === 1 ? 'ELEMENTO' : 'ELEMENTOS'} · ARRASTRA · SUELTA · DESCUBRE`;
+    }
+
+    function findSpawn() {
+      const spots = [[25,27],[50,24],[73,29],[30,54],[57,52],[79,57],[19,74],[47,76],[70,77],[43,38]];
+      return spots[state.board.length % spots.length];
+    }
+
+    function addToken(id, x, y) {
+      if (!state.discovered.has(id)) return;
+      if (state.board.length >= 60) {
+        showToast('La mesa está llena. Limpia algunos elementos para seguir.', 'error');
+        return;
+      }
+      if (x == null) [x, y] = findSpawn();
+      const jitter = state.board.length > 8 ? (Math.random() - .5) * 3 : 0;
+      state.board.push({ uid: `${Date.now()}-${uidCounter++}`, id, x: Math.max(7, Math.min(93, x + jitter)), y: Math.max(9, Math.min(91, y)) });
+      hideHint();
+      renderBoard();
+      saveState();
+      playTone(420, .04, 'sine', .018);
+    }
+
+    function getToken(uid) { return state.board.find(t => t.uid === uid); }
+
+    function handleTokenClick(uid) {
+      if (!getToken(uid)) return;
+      if (selected.has(uid)) {
+        selected.delete(uid);
+        renderBoard();
+        return;
+      }
+      if (selected.size === 1) {
+        const first = [...selected][0];
+        if (first !== uid) {
+          const target = getToken(uid);
+          selected.clear();
+          craft(getToken(first)?.id, target.id, target.x, target.y, [first, uid]);
+          return;
+        }
+      }
+      selected.clear();
+      selected.add(uid);
+      renderBoard();
+      playTone(340, .025, 'sine', .012);
+    }
+
+    function craft(aId, bId, x, y, removeUids) {
+      if (!aId || !bId) { selected.clear(); renderBoard(); return; }
+      const result = recipeMap.get(pairKey(aId, bId));
+      hideHint();
+      if (!result) {
+        removeUids.forEach(uid => {
+          const node = tokenLayer.querySelector(`[data-uid="${CSS.escape(uid)}"]`);
+          if (node) { node.classList.remove('shake'); void node.offsetWidth; node.classList.add('shake'); }
+        });
+        selected.clear();
+        setTimeout(renderBoard, 360);
+        showToast(randomFailure());
+        playTone(145, .1, 'sawtooth', .018);
+        return;
+      }
+
+      const isNew = !state.discovered.has(result);
+      state.board = state.board.filter(t => !removeUids.includes(t.uid));
+      state.board.push({ uid: `${Date.now()}-${uidCounter++}`, id: result, x, y });
+      selected.clear();
+      if (isNew) {
+        state.discovered.add(result);
+        fresh.add(result);
+      }
+      renderBoard();
+      renderInventory();
+      updateProgress();
+      saveState();
+      burst(x, y, CATEGORIES[ELEMENTS[result].cat].color);
+      playSuccess(isNew);
+      if (isNew) {
+        discoveryQueue.push(result);
+        setTimeout(showNextDiscovery, 280);
+      } else {
+        showToast(`${ELEMENTS[result].icon} Has creado ${ELEMENTS[result].name}`, 'success');
+      }
+    }
+
+    function randomFailure() {
+      const messages = [
+        'No hay reacción. Prueba otra mezcla.',
+        'Esas ideas todavía no encajan. ¡Sigue experimentando!',
+        'El laboratorio dice que no. Una pista puede ayudar.',
+        'Nada nuevo por aquí. Cambia un ingrediente.',
+        'Esa combinación necesita otro enfoque.'
+      ];
+      return messages[Math.floor(Math.random() * messages.length)];
+    }
+
+    function showToast(message, type = '') {
+      clearTimeout(toastTimer);
+      toastEl.textContent = message;
+      toastEl.className = `toast show ${type}`;
+      toastTimer = setTimeout(() => { toastEl.className = 'toast'; }, 2400);
+    }
+
+    function burst(xPercent, yPercent, color) {
+      const rect = board.getBoundingClientRect();
+      const x = rect.width * xPercent / 100;
+      const y = rect.height * yPercent / 100;
+      const colors = [color, '#ffdc69', '#f4f6fb', '#ff856b'];
+      for (let i = 0; i < 18; i++) {
+        const particle = document.createElement('span');
+        const angle = Math.PI * 2 * i / 18 + Math.random() * .3;
+        const distance = 42 + Math.random() * 70;
+        particle.className = 'particle';
+        particle.style.left = `${x}px`;
+        particle.style.top = `${y}px`;
+        particle.style.background = colors[i % colors.length];
+        particle.style.setProperty('--tx', `${Math.cos(angle) * distance}px`);
+        particle.style.setProperty('--ty', `${Math.sin(angle) * distance}px`);
+        board.appendChild(particle);
+        setTimeout(() => particle.remove(), 800);
+      }
+    }
+
+    function playTone(frequency, duration, type = 'sine', volume = .025, delay = 0) {
+      if (!state.sound) return;
+      try {
+        audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+        const start = audioContext.currentTime + delay;
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = type;
+        oscillator.frequency.setValueAtTime(frequency, start);
+        gain.gain.setValueAtTime(0, start);
+        gain.gain.linearRampToValueAtTime(volume, start + .008);
+        gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
+        oscillator.connect(gain).connect(audioContext.destination);
+        oscillator.start(start);
+        oscillator.stop(start + duration + .02);
+      } catch (_) {}
+    }
+
+    function playSuccess(isNew) {
+      playTone(440, .12, 'sine', .025);
+      playTone(660, .15, 'sine', .025, .07);
+      if (isNew) playTone(880, .23, 'sine', .025, .15);
+    }
+
+    function showNextDiscovery() {
+      if ($('#discoveryDialog').open || !discoveryQueue.length) return;
+      const id = discoveryQueue.shift();
+      const el = ELEMENTS[id];
+      const recipe = recipeByOutput.get(id);
+      const content = $('#discoveryContent');
+      content.style.setProperty('--cat', CATEGORIES[el.cat].color);
+      content.innerHTML = `
+        <button class="dialog-close" id="discoveryClose" aria-label="Cerrar">×</button>
+        <div style="text-align:center"><span class="discovery-kicker">✦ Nuevo descubrimiento ✦</span></div>
+        <div class="discovery-icon">${el.icon}</div>
+        <h2 id="discoveryName"></h2>
+        <div class="discovery-category">${CATEGORIES[el.cat].label}</div>
+        <p class="discovery-description"></p>
+        ${recipe ? `<div class="recipe-reveal"><span class="recipe-chip">${ELEMENTS[recipe.a].icon} ${ELEMENTS[recipe.a].name}</span><span class="recipe-operator">+</span><span class="recipe-chip">${ELEMENTS[recipe.b].icon} ${ELEMENTS[recipe.b].name}</span></div>` : ''}
+        <div class="dialog-actions"><button class="btn" id="detailsDiscovery">Ver ficha</button><button class="btn primary" id="continueDiscovery">Seguir creando</button></div>`;
+      content.querySelector('h2').textContent = el.name;
+      content.querySelector('.discovery-description').textContent = el.desc;
+      content.querySelector('#discoveryClose').addEventListener('click', () => $('#discoveryDialog').close());
+      content.querySelector('#continueDiscovery').addEventListener('click', () => $('#discoveryDialog').close());
+      content.querySelector('#detailsDiscovery').addEventListener('click', () => { $('#discoveryDialog').close(); showDetails(id); });
+      $('#discoveryDialog').showModal();
+    }
+
+    function showDetails(id) {
+      const el = ELEMENTS[id];
+      if (!el || !state.discovered.has(id)) return;
+      const recipe = recipeByOutput.get(id);
+      const content = $('#detailsContent');
+      content.style.setProperty('--cat', CATEGORIES[el.cat].color);
+      content.innerHTML = `
+        <button class="dialog-close" id="detailsClose" aria-label="Cerrar">×</button>
+        <div class="details-title-row"><div class="details-icon">${el.icon}</div><div class="details-header"><h2 id="detailsName"></h2><p>${CATEGORIES[el.cat].label}</p></div></div>
+        <p class="details-description"></p>
+        <div class="details-recipe"><h3>${recipe ? 'Receta de descubrimiento' : 'Materia prima'}</h3>
+          ${recipe ? `<div class="recipe-reveal"><span class="recipe-chip">${ELEMENTS[recipe.a].icon} ${ELEMENTS[recipe.a].name}</span><span class="recipe-operator">+</span><span class="recipe-chip">${ELEMENTS[recipe.b].icon} ${ELEMENTS[recipe.b].name}</span><span class="recipe-operator">→</span><span class="recipe-chip">${el.icon} ${el.name}</span></div>` : '<div style="color:#98a3b5;font-size:12px">Disponible desde el inicio del laboratorio.</div>'}
+        </div>
+        <div class="details-meta"><span>${state.discovered.size} descubrimientos</span><span>Reactiva Craft</span></div>
+        <div class="dialog-actions" style="margin-top:20px"><button class="btn primary" id="detailsAdd">Llevar a la mesa</button></div>`;
+      content.querySelector('h2').textContent = el.name;
+      content.querySelector('.details-description').textContent = el.desc;
+      content.querySelector('#detailsClose').addEventListener('click', () => $('#detailsDialog').close());
+      content.querySelector('#detailsAdd').addEventListener('click', () => { $('#detailsDialog').close(); addToken(id); });
+      if (!$('#detailsDialog').open) $('#detailsDialog').showModal();
+    }
+
+    function showHint() {
+      const available = RAW_RECIPES
+        .filter(([a, b, out]) => state.discovered.has(a) && state.discovered.has(b) && !state.discovered.has(out))
+        .sort((r1, r2) => r1[2].localeCompare(r2[2]));
+      if (!available.length) {
+        if (state.discovered.size === totalElements) showToast('🏆 ¡Has descubierto absolutamente todo! Eres una leyenda.', 'success');
+        else showToast('No hay pistas disponibles ahora mismo. Prueba a combinar elementos repetidos.', 'error');
+        return;
+      }
+      const [a, b, out] = available[Math.floor(Math.random() * Math.min(available.length, 8))];
+      hintBar.innerHTML = `<span>💡</span><span>Prueba <b>${ELEMENTS[a].icon} ${ELEMENTS[a].name}</b> + <b>${ELEMENTS[b].icon} ${ELEMENTS[b].name}</b></span><button aria-label="Cerrar pista">×</button>`;
+      hintBar.classList.add('show');
+      hintBar.querySelector('button').addEventListener('click', hideHint);
+      inventoryEl.querySelectorAll('.element-card').forEach(card => {
+        if (card.dataset.id === a || card.dataset.id === b) card.classList.add('hinted');
+      });
+      playTone(620, .1, 'sine', .018);
+      if (!state.discovered.has(out)) inventoryEl.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function hideHint() {
+      hintBar.classList.remove('show');
+      inventoryEl.querySelectorAll('.hinted').forEach(card => card.classList.remove('hinted'));
+    }
+
+    function pointToBoardPercent(clientX, clientY) {
+      const rect = board.getBoundingClientRect();
+      return {
+        x: Math.max(6, Math.min(94, (clientX - rect.left) / rect.width * 100)),
+        y: Math.max(8, Math.min(92, (clientY - rect.top) / rect.height * 100)),
+        inside: clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom
+      };
+    }
+
+    function tokenAtPoint(clientX, clientY, exceptUid) {
+      const hits = document.elementsFromPoint ? document.elementsFromPoint(clientX, clientY) : [document.elementFromPoint(clientX, clientY)];
+      for (const hit of hits) {
+        const node = hit?.closest?.('.board-token');
+        if (node && node.dataset.uid !== exceptUid && tokenLayer.contains(node)) return getToken(node.dataset.uid) || null;
+      }
+      return null;
+    }
+
+    function setDropTarget(token) {
+      if (dropTarget === token?.uid) return;
+      tokenLayer.querySelectorAll('.drop-target').forEach(node => node.classList.remove('drop-target'));
+      dropTarget = token?.uid || null;
+      if (token) tokenLayer.querySelector(`[data-uid="${CSS.escape(token.uid)}"]`)?.classList.add('drop-target');
+      board.classList.toggle('drop-ready', !!token);
+    }
+
+    function showGhost(id, x, y) {
+      const el = ELEMENTS[id];
+      dragGhost.innerHTML = `<span class="ghost-icon">${el.icon}</span><span></span>`;
+      dragGhost.querySelector('span:last-child').textContent = el.name;
+      dragGhost.style.display = 'flex';
+      dragGhost.style.left = `${x}px`;
+      dragGhost.style.top = `${y}px`;
+    }
+
+    function hideGhost() {
+      dragGhost.style.display = 'none';
+      setDropTarget(null);
+    }
+
+    function startInventoryDrag(event, id) {
+      if (event.button !== 0) return;
+      const startX = event.clientX;
+      const startY = event.clientY;
+      let dragging = false;
+      const onMove = moveEvent => {
+        if (!dragging && Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) > 6) {
+          dragging = true;
+          showGhost(id, moveEvent.clientX, moveEvent.clientY);
+          document.body.style.userSelect = 'none';
+        }
+        if (!dragging) return;
+        moveEvent.preventDefault();
+        showGhost(id, moveEvent.clientX, moveEvent.clientY);
+        setDropTarget(tokenAtPoint(moveEvent.clientX, moveEvent.clientY));
+      };
+      const onUp = upEvent => {
+        document.removeEventListener('pointermove', onMove);
+        document.removeEventListener('pointerup', onUp);
+        document.removeEventListener('pointercancel', onUp);
+        document.body.style.userSelect = '';
+        hideGhost();
+        if (!dragging) { if (upEvent.type !== 'pointercancel') addToken(id); return; }
+        if (upEvent.type === 'pointercancel') return;
+        const point = pointToBoardPercent(upEvent.clientX, upEvent.clientY);
+        if (!point.inside) return;
+        const target = tokenAtPoint(upEvent.clientX, upEvent.clientY);
+        if (target) craft(id, target.id, target.x, target.y, [target.uid]);
+        else addToken(id, point.x, point.y);
+      };
+      document.addEventListener('pointermove', onMove, { passive: false });
+      document.addEventListener('pointerup', onUp);
+      document.addEventListener('pointercancel', onUp);
+    }
+
+    function startTokenDrag(event, uid) {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      const token = getToken(uid);
+      if (!token) return;
+      const startX = event.clientX;
+      const startY = event.clientY;
+      let dragging = false;
+      const node = tokenLayer.querySelector(`[data-uid="${CSS.escape(uid)}"]`);
+      node?.setPointerCapture?.(event.pointerId);
+      const onMove = moveEvent => {
+        if (!dragging && Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) > 5) {
+          dragging = true;
+          node?.classList.add('dragging');
+          selected.clear();
+        }
+        if (!dragging) return;
+        moveEvent.preventDefault();
+        const point = pointToBoardPercent(moveEvent.clientX, moveEvent.clientY);
+        if (node) {
+          node.style.left = `${point.x}%`;
+          node.style.top = `${point.y}%`;
+        }
+        showGhost(token.id, moveEvent.clientX, moveEvent.clientY);
+        setDropTarget(tokenAtPoint(moveEvent.clientX, moveEvent.clientY, uid));
+      };
+      const onUp = upEvent => {
+        document.removeEventListener('pointermove', onMove);
+        document.removeEventListener('pointerup', onUp);
+        document.removeEventListener('pointercancel', onUp);
+        hideGhost();
+        node?.classList.remove('dragging');
+        if (!dragging) { if (upEvent.type !== 'pointercancel') handleTokenClick(uid); return; }
+        if (upEvent.type === 'pointercancel') { renderBoard(); return; }
+        const target = tokenAtPoint(upEvent.clientX, upEvent.clientY, uid);
+        if (target) {
+          craft(token.id, target.id, target.x, target.y, [uid, target.uid]);
+          return;
+        }
+        const point = pointToBoardPercent(upEvent.clientX, upEvent.clientY);
+        token.x = point.x;
+        token.y = point.y;
+        renderBoard();
+        saveState();
+      };
+      document.addEventListener('pointermove', onMove, { passive: false });
+      document.addEventListener('pointerup', onUp);
+      document.addEventListener('pointercancel', onUp);
+    }
+
+    $('#searchInput').addEventListener('input', renderInventory);
+    $('#sortSelect').addEventListener('change', renderInventory);
+    $('#clearSearch').addEventListener('click', () => { $('#searchInput').value = ''; renderInventory(); $('#searchInput').focus(); });
+    $('#hintButton').addEventListener('click', showHint);
+    $('#helpButton').addEventListener('click', () => $('#helpDialog').showModal());
+    $('#clearBoardButton').addEventListener('click', () => {
+      if (!state.board.length) { showToast('La mesa ya está despejada.'); return; }
+      state.board = [];
+      selected.clear();
+      renderBoard();
+      saveState();
+      showToast('Mesa despejada. Tus descubrimientos siguen a salvo.', 'success');
+      playTone(300, .08, 'sine', .015);
+    });
+    $('#soundButton').addEventListener('click', () => {
+      state.sound = !state.sound;
+      updateSoundButton();
+      saveState();
+      if (state.sound) playTone(560, .09, 'sine', .025);
+      showToast(state.sound ? '🔊 Sonido activado' : '🔇 Sonido desactivado');
+    });
+    $('#resetButton').addEventListener('click', () => {
+      if (!confirm('¿Reiniciar Reactiva Craft? Perderás todos los descubrimientos y la mesa actual.')) return;
+      state = defaultState();
+      fresh = new Set();
+      selected.clear();
+      discoveryQueue = [];
+      $('#searchInput').value = '';
+      hideHint();
+      renderInventory();
+      updateProgress();
+      renderBoard();
+      updateSoundButton();
+      saveState();
+      showToast('Laboratorio reiniciado. Volvemos a lo esencial.', 'success');
+    });
+    document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => $('#' + button.dataset.close).close()));
+    document.querySelectorAll('dialog').forEach(dialog => {
+      dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    });
+    $('#discoveryDialog').addEventListener('close', () => setTimeout(showNextDiscovery, 120));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') { selected.clear(); hideHint(); renderBoard(); }
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        $('#searchInput').focus();
+      }
+    });
+    window.addEventListener('beforeunload', saveState);
+
+    function updateSoundButton() {
+      $('#soundButton').textContent = state.sound ? '🔊' : '🔇';
+      $('#soundButton').title = state.sound ? 'Desactivar sonido' : 'Activar sonido';
+      $('#soundButton').setAttribute('aria-label', $('#soundButton').title);
+    }
+
+    renderInventory();
+    updateProgress();
+    renderBoard();
+    updateSoundButton();
+    saveState();
+  </script>
+</body>
+</html>
