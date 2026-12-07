@@ -1,0 +1,36 @@
+   Carrito de compra escalable   +
+
+     2. Capa de Infraestructura (src/infrastructure/):
+        - Contiene la lógica de persistencia.
+        - ICartStorage: Interfaz para el almacenamiento. Esto permite cambiar el almacenamiento (por ejemplo, de
+          Memoria a MongoDB, Redis o LocalStorage) sin tocar la lógica del carrito.
+        - MemoryCartStorage: Una implementación concreta que guarda los datos en memoria.
+
+     3. Escalabilidad y Flexibilidad:
+        - Desacoplamiento: Gracias a las interfaces, puedes añadir nuevas funcionalidades (como un sistema de cupones
+          o impuestos) creando nuevas clases que implementen las interfaces existentes.
+        - Inyección de Dependencias: En src/index.ts se muestra cómo se pueden inyectar diferentes implementaciones de
+          almacenamiento.
+
+     Archivos creados:
+
+     - package.json: Configuración del proyecto.
+     - src/domain/product.ts: Entidades de producto.
+     - src/domain/cart.ts: Interfaz del carrito.
+     - src/domain/shopping-cart.ts: Lógica de negocio del carrito.
+     - src/infrastructure/storage/storage-interface.ts: Interfaz de persistencia.
+     - src/infrastructure/storage/memory-storage.ts: Implementación de almacenamiento en memoria.
+     - src/index.ts: Ejemplo de ejecución y prueba.
+
+     Puedes ejecutar el ejemplo utilizando ts-node src/index.ts (si tienes el entorno configurado) o compilándolo con
+     tsc.
+
+     Build · gemma4:31b · 6.4s · 426.5 tok/s · 704ms ttft
+
+  ┃
+  ┃
+  ┃
+  ┃  Build · gemma4:31b Ollama Cloud
+  ╹▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+  /var/tmp/bench/ws-iZmYzSz0                                                                7.7K (3%)  ctrl+p commands
+
