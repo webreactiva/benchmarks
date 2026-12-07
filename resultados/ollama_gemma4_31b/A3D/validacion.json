@@ -1,0 +1,33 @@
+{
+ "html": [
+  {
+   "fichero": "ruta_alhambra_3d.html",
+   "errores": [],
+   "titulo": "Ruta 3D - La Alhambra de Granada",
+   "canvas": 1,
+   "texto": "Ruta Virtual: La Alhambra\n\nHaz clic en los puntos para explorar el complejo:\n\n1. Puerta de Justicia\n2. Palacio de Comares\n3. Patio de los Leones\n4. Generalife\n5. Alcazaba\nPuerta de Justicia\nLa entrada principal a la Alhambra, símbolo del poder nazarí.\nUsa el ratón para rotar y el scroll para zoom",
+   "scripts": [
+    "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"
+   ],
+   "captura": "capturas/ruta_alhambra_3d.html.png"
+  }
+ ],
+ "mermaid": [],
+ "extra": [
+  "✔ carga sin errores de consola; 7 KB con three.js r128 y OrbitControls de CDN",
+  "✔ 5 paradas: Puerta de la Justicia, Comares, Leones, Generalife y Alcazaba (la Alcazaba al final, de vuelta desde el Generalife)",
+  "✔ no hay tour automático: cada botón lleva la cámara a su parada (lerp 0,05 por fotograma, ~2 s a 60 fps)",
+  "✖ la cámara mira siempre al centro del mapa (0, 0, 0), no a la parada: en el Generalife el marcador queda fuera de la vista",
+  "✖ se gira con el ratón, pero la cámara vuelve sola a su sitio en cuanto se suelta",
+  "✖ no se reconoce nada: un plano verde, cinco cilindros rojos con una esfera y una línea blanca entre ellos",
+  "✔ textos cortos y correctos (los 12 leones, el Salón de Embajadores)"
+ ],
+ "capturas_extra": [
+  "capturas/parada-1.png",
+  "capturas/parada-2.png",
+  "capturas/parada-3.png",
+  "capturas/parada-4.png",
+  "capturas/parada-5.png"
+ ]
+}

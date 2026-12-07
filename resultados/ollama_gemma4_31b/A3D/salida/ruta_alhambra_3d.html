@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruta 3D - La Alhambra de Granada</title>
+    <style>
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; overflow: hidden; }
+        #ui {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            max-width: 300px;
+        }
+        h1 { font-size: 1.2rem; color: #8b0000; margin-top: 0; }
+        .point-desc { font-size: 0.9rem; color: #333; margin-bottom: 15px; display: none; }
+        .btn-group { display: flex; flex-direction: column; gap: 8px; }
+        button {
+            padding: 8px 12px;
+            cursor: pointer;
+            background: #f0f0f0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            text-align: left;
+            transition: background 0.3s;
+        }
+        button:hover { background: #e0e0e0; }
+        button.active { background: #8b0000; color: white; border-color: #8b0000; }
+        #legend {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ui">
+        <h1>Ruta Virtual: La Alhambra</h1>
+        <p>Haz clic en los puntos para explorar el complejo:</p>
+        <div class="btn-group" id="controls">
+            <button onclick="goToPoint(0)" id="btn0" class="active">1. Puerta de Justicia</button>
+            <button onclick="goToPoint(1)" id="btn1">2. Palacio de Comares</button>
+            <button onclick="goToPoint(2)" id="btn2">3. Patio de los Leones</button>
+            <button onclick="goToPoint(3)" id="btn3">4. Generalife</button>
+            <button onclick="goToPoint(4)" id="btn4">5. Alcazaba</button>
+        </div>
+        <div id="description" class="point-desc"></div>
+    </div>
+
+    <div id="legend">Usa el ratón para rotar y el scroll para zoom</div>
+
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- OrbitControls -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        const pointsData = [
+            { name: "Puerta de Justicia", pos: { x: 0, y: 0, z: 50 }, desc: "La entrada principal a la Alhambra, símbolo del poder nazarí." },
+            { name: "Palacio de Comares", pos: { x: -20, y: 0, z: 20 }, desc: "Sede del poder político, destaca el impresionante Salón de Embajadores." },
+            { name: "Patio de los Leones", pos: { x: 10, y: 0, z: 10 }, desc: "El corazón del palacio, famoso por su fuente sostenida por 12 leones." },
+            { name: "Generalife", pos: { x: 40, y: 2, z: -30 }, desc: "Los jardines y palacios de recreo, un oasis de paz y agua." },
+            { name: "Alcazaba", pos: { x: -40, y: 5, z: 40 }, desc: "La zona militar y fortificada con las mejores vistas de Granada." }
+        ];
+
+        // Scene Setup
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x87ceeb); // Sky blue
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0x404040, 2); 
+        scene.add(ambientLight);
+        const sunLight = new THREE.DirectionalLight(0xffffff, 1);
+        sunLight.position.set(10, 20, 10);
+        scene.add(sunLight);
+
+        // Ground (Representing the hill of Sabika)
+        const groundGeo = new THREE.PlaneGeometry(200, 200);
+        const groundMat = new THREE.MeshPhongMaterial({ color: 0x567d46 });
+        const ground = new THREE.Mesh(groundGeo, groundMat);
+        ground.rotation.x = -Math.PI / 2;
+        scene.add(ground);
+
+        // Visual Markers for Points of Interest
+        const markers = [];
+        pointsData.forEach((pt, index) => {
+            const geo = new THREE.CylinderGeometry(1, 1, 4, 16);
+            const mat = new THREE.MeshPhongMaterial({ color: 0x8b0000 });
+            const marker = new THREE.Mesh(geo, mat);
+            marker.position.set(pt.pos.x, pt.pos.y + 2, pt.pos.z);
+            scene.add(marker);
+            markers.push(marker);
+
+            // Small floating sphere on top
+            const sphereGeo = new THREE.SphereGeometry(0.7, 16, 16);
+            const sphereMat = new THREE.MeshPhongMaterial({ color: 0xffd700 });
+            const sphere = new THREE.Mesh(sphereGeo, sphereMat);
+            sphere.position.set(pt.pos.x, pt.pos.y + 4.5, pt.pos.z);
+            scene.add(sphere);
+        });
+
+        // Draw Route Lines
+        const routeMaterial = new THREE.LineBasicMaterial({ color: 0xffffff, linewidth: 2 });
+        const routePoints = pointsData.map(pt => new THREE.Vector3(pt.pos.x, pt.pos.y + 0.1, pt.pos.z));
+        const routeGeometry = new THREE.BufferGeometry().setFromPoints(routePoints);
+        const routeLine = new THREE.Line(routeGeometry, routeMaterial);
+        scene.add(routeLine);
+
+        camera.position.set(0, 40, 100);
+        controls.update();
+
+        function goToPoint(index) {
+            const pt = pointsData[index];
+            
+            // Update UI
+            document.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+            document.getElementById('btn' + index).classList.add('active');
+            
+            const descDiv = document.getElementById('description');
+            descDiv.innerHTML = `<strong>${pt.name}</strong><br>${pt.desc}`;
+            descDiv.style.display = 'block';
+
+            // Animate camera to point
+            const targetPos = new THREE.Vector3(pt.pos.x, pt.pos.y + 10, pt.pos.z + 20);
+            
+            // Simple smooth transition logic in the render loop
+            currentCameraTarget = targetPos;
+        }
+
+        let currentCameraTarget = new THREE.Vector3(0, 40, 100);
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Lerp camera position for smoothness
+            camera.position.lerp(currentCameraTarget, 0.05);
+            controls.target.lerp(new THREE.Vector3(0, 0, 0), 0.05); // Keep centering on the map
+            
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Start at first point
+        goToPoint(0);
+        animate();
+    </script>
+</body>
+</html>
