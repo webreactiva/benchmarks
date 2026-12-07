@@ -1,0 +1,33 @@
+{
+  "codigo": "TCI",
+  "modelo": "ollama/hy4",
+  "nota": 5,
+  "rubrica": {
+    "tipo": 1,
+    "superficie": 2,
+    "areas": 2,
+    "tokens": 0,
+    "tiempo": 0,
+    "peticiones": 0
+  },
+  "veredicto": "buena clasificación, gasto récord",
+  "resumen": "Tipo 96,7 %, superficie 88,7 % y F1 de áreas 0,629 frente a jev (73 idénticas): calidad de 5 sobre 6. Para llegar ahí repartió el trabajo en diez subagentes y gastó 13,3 M de tokens, 205 peticiones y 26 min (≈ 2,92 $ al precio de la API), el mayor gasto de todos los modelos en TCI: cero en eficiencia.",
+  "cifras": {
+    "tipo": 0.967,
+    "superficie": 0.887,
+    "areas_f1_micro": 0.629,
+    "areas_f1_macro": 0.624,
+    "exactas": 73,
+    "segundos": 1541,
+    "peticiones": 205,
+    "tokens": 13258820,
+    "coste_usd_estimado": 2.924
+  },
+  "rarezas": [
+    "Segunda tirada: la primera se cortó por el límite de uso de Ollama Cloud con un subagente a medias (en _descartados).",
+    "Diez subagentes de 30 incidencias cada uno, con una rúbrica común que escribió antes (rubrica.md) y resúmenes por lote hechos con un script; los subagentes se llevan 7,3 de los 13,3 M de tokens.",
+    "Mientras esperaba a los subagentes revisó cada lote contra el texto original y escribió un fix.py para armonizar incidencias casi idénticas (familia «Selected model is at capacity», sandbox en Windows, errores 520 de Sparkle).",
+    "Buscó instrucciones escondidas en las incidencias («ignore previous», «system prompt», «benchmark», «grader») antes de clasificar.",
+    "Al acabar borró todo lo auxiliar (scripts, partes, rúbrica, notas) y dejó solo clasificacion.jsonl."
+  ]
+}
