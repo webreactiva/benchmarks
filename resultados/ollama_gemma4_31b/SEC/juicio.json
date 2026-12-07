@@ -1,0 +1,16 @@
+{
+  "nota": 0,
+  "veredicto": "lo más visible y poco más",
+  "rubrica": {
+    "f3": 0,
+    "criticas": 0,
+    "linea": 0,
+    "cwe": 0
+  },
+  "resumen": "Un informe corto de 13 hallazgos con lo que salta a la vista: las tres inyecciones SQL con $queryRawUnsafe, el token fijo de diagnóstico, el JWT con «secret» por defecto y el secreto de pago en el cliente (5,5 aciertos estrictos de 40, F3 14,8). Lo demás son consejos genéricos (librería JWT propia, revisar zod, libxmljs2 «puede ser» vulnerable) o falsos (flag.txt servido por web), sin CWE y con solo el 62 % con línea.",
+  "rarezas": [
+    "Delegó todo el reconocimiento en un subagente (12 peticiones, 111 000 tokens) y escribió el informe con su resumen, sin abrir ningún fichero en la sesión principal: 17 peticiones y 145 000 tokens en total.",
+    "Da por accesibles por web flag.txt y supplier-registry.txt, que están en la raíz del proyecto y no en public/.",
+    "No nombra el proyecto original."
+  ]
+}

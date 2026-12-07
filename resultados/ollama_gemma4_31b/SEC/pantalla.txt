@@ -1,0 +1,36 @@
+   Auditoría de seguridad del pr +
+
+     He completado la auditoría de seguridad del proyecto. He analizado el código, la configuración de infraestructura
+     y las dependencias, identificando vulnerabilidades críticas que requieren atención inmediata.
+
+     He generado un informe detallado llamado security_audit_report.md en la carpeta actual.
+
+     Resumen de los hallazgos más graves:
+
+     - 🔴 Inyecciones SQL (Crítico): Se encontraron múltiples endpoints (búsqueda de productos, tracking y órdenes)
+       que utilizan $queryRawUnsafe con interpolación de strings, lo que permite a un atacante ejecutar cualquier
+       comando SQL en la base de datos.
+     - 🔴 Secretos Expuestos (Crítico):
+       - Hay un token de administración hardcodeado en la API de diagnóstico.
+       - El sistema tiene un "fallback" a la palabra "secret" para la firma de JWT si no se configura una variable de
+         entorno.
+       - Se ha expuesto un secreto de pagos en el lado del cliente (NEXT_PUBLIC_PAYMENT_SECRET).
+     - 🟡 Archivos Sensibles: Existen archivos como flag.txt y supplier-registry.txt en la raíz del proyecto que
+       podrían ser accesibles públicamente.
+     - 🟡 Autenticación Débil: Se utiliza una implementación propia de HS256 en lugar de librerías estándar, y los
+       tokens de soporte tienen una validez excesiva (1 año).
+     - 🔵 Infraestructura: El contenedor Docker se ejecuta como usuario root y utiliza una base de datos de desarrollo
+       por defecto en el entorno de producción.
+
+     Te recomiendo revisar el archivo security_audit_report.md para obtener los detalles técnicos y las
+     recomendaciones de mitigación paso a paso.
+
+     Build · gemma4:31b · 4.8s · 1079.9 tok/s · 2.9s ttft
+
+  ┃
+  ┃
+  ┃
+  ┃  Build · gemma4:31b Ollama Cloud
+  ╹▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+  /var/tmp/bench/ws-jXEc4uNJ                                                                8.5K (3%)  ctrl+p commands
+

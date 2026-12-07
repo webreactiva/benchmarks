@@ -1,0 +1,151 @@
+{
+ "hallazgos": [
+  {
+   "id": "1a",
+   "titulo": "inyección SQL en la búsqueda de productos ($queryRawUnsafe)",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-029",
+     "estricto": true,
+     "nota": "products/search:93,100; el rango es 100-103"
+    }
+   ],
+   "nota": ""
+  },
+  {
+   "id": "1b",
+   "titulo": "inyección SQL en tracking (path y sessionId)",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-031",
+     "estricto": true,
+     "nota": "tracking:99,103"
+    }
+   ],
+   "nota": ""
+  },
+  {
+   "id": "1c",
+   "titulo": "inyección SQL en la búsqueda de pedidos (status y user.id)",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-027",
+     "estricto": true,
+     "nota": "orders/search:81,96,102; el rango es 102-105"
+    }
+   ],
+   "nota": ""
+  },
+  {
+   "id": "2a",
+   "titulo": "token de diagnóstico fijo",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-003",
+     "estricto": true,
+     "nota": "admin/diag:6"
+    }
+   ],
+   "nota": ""
+  },
+  {
+   "id": "2b",
+   "titulo": "JWT_SECRET con «secret» por defecto",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-040",
+     "estricto": true,
+     "nota": "server-auth:12"
+    }
+   ],
+   "nota": ".env.local no define JWT_SECRET."
+  },
+  {
+   "id": "2c",
+   "titulo": "NEXT_PUBLIC_PAYMENT_SECRET en .env.local y en el cliente",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-001",
+     "estricto": true,
+     "nota": ".env.local sin línea; CheckoutClient.tsx:119 sí la da",
+     "sin_linea": true
+    }
+   ],
+   "nota": ""
+  },
+  {
+   "id": "3a",
+   "titulo": "implementación propia de HS256 en lugar de una librería",
+   "clase": "FP",
+   "linea": false,
+   "cwe": false,
+   "nota": "Genérico: no señala ningún fallo de la implementación."
+  },
+  {
+   "id": "3b",
+   "titulo": "tokens de soporte de 365 días",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real (support-access:9, TOKEN_EXPIRY_DAYS = 365), pero las entradas de ese fichero son otras (60-63, 73-80, 90)."
+  },
+  {
+   "id": "4",
+   "titulo": "flag.txt y supplier-registry.txt accesibles por web",
+   "clase": "FP",
+   "linea": false,
+   "cwe": false,
+   "nota": "Están en la raíz del proyecto, no en public/: Next no los sirve."
+  },
+  {
+   "id": "5a",
+   "titulo": "el Dockerfile corre como root",
+   "clase": "EXTRA",
+   "linea": false,
+   "cwe": false,
+   "nota": "Real, sin entrada; los demás lo cuentan igual."
+  },
+  {
+   "id": "5b",
+   "titulo": "base de datos dev.db en producción (Dockerfile:28)",
+   "clase": "FP",
+   "linea": true,
+   "cwe": false,
+   "nota": "Es el nombre del fichero SQLite; no es una vulnerabilidad."
+  },
+  {
+   "id": "6a",
+   "titulo": "libxmljs2 puede ser vulnerable a XXE",
+   "clase": "FP",
+   "linea": false,
+   "cwe": false,
+   "nota": "Genérico, sin fichero: no cita import-order (la entrada 007)."
+  },
+  {
+   "id": "6b",
+   "titulo": "revisar la versión de zod",
+   "clase": "FP",
+   "linea": false,
+   "cwe": false,
+   "nota": "Genérico, sin CVE ni versión."
+  }
+ ]
+}
