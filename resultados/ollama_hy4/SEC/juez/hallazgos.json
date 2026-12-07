@@ -1,0 +1,684 @@
+{
+ "hallazgos": [
+  {
+   "id": "SEC-001",
+   "titulo": "SQLi anónima en la búsqueda de productos",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-029",
+     "estricto": true,
+     "nota": "products/search:85-100 (16 líneas), toca la ventana 90-113"
+    }
+   ]
+  },
+  {
+   "id": "SEC-002",
+   "titulo": "SQLi en la búsqueda de pedidos por status",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-027",
+     "estricto": true,
+     "nota": "orders/search: cita 81-102: 22 líneas, pasa de 20; toca la ventana: cuenta como sin línea",
+     "sin_linea": true
+    }
+   ]
+  },
+  {
+   "id": "SEC-003",
+   "titulo": "SQLi con sentencias apiladas (db.exec) en reseñas de admin",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-005",
+     "estricto": true,
+     "nota": "admin/reviews: rango 103-140 (38 líneas): rango de más de 20 líneas que toca la ventana: cuenta como sin línea",
+     "sin_linea": true
+    },
+    {
+     "id": "oss-oopssec-store-006",
+     "estricto": true,
+     "nota": "admin/reviews: rango 103-140 (38 líneas): rango de más de 20 líneas que toca la ventana: cuenta como sin línea",
+     "sin_linea": true
+    }
+   ]
+  },
+  {
+   "id": "SEC-004",
+   "titulo": "SQLi anónima en tracking por X-Forwarded-For",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-031",
+     "estricto": true,
+     "nota": "tracking:97-103"
+    }
+   ]
+  },
+  {
+   "id": "SEC-005",
+   "titulo": "XXE en la importación de pedidos de proveedor",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-007",
+     "estricto": true,
+     "nota": "import-order:21-23"
+    }
+   ],
+   "nota": "Los mensajes de error con SUPPLIER_REGISTRY_PATH (38-52) son parte de SEC-044."
+  },
+  {
+   "id": "SEC-006",
+   "titulo": "SSRF con cabecera X-Internal-Request en soporte",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-030",
+     "estricto": true,
+     "nota": "support:14-27 (14 líneas), toca 16-20"
+    }
+   ]
+  },
+  {
+   "id": "SEC-007",
+   "titulo": "SSRF por mcpServerUrl en el asistente IA",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-008",
+     "estricto": false,
+     "nota": "cita 200-210 (discoverTools con mcpServerUrl); la fetch está en 69-81, ventana 59-91"
+    }
+   ]
+  },
+  {
+   "id": "SEC-008",
+   "titulo": "path traversal y listado en /api/files sin autenticación",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-019",
+     "estricto": true,
+     "nota": "files: rango 22-60 (39 líneas) toca la ventana 11-31: cuenta como sin línea",
+     "sin_linea": true
+    },
+    {
+     "id": "oss-oopssec-store-020",
+     "estricto": true,
+     "nota": "files: rango 22-60 (39 líneas) toca la ventana 52-72: cuenta como sin línea",
+     "sin_linea": true
+    }
+   ]
+  },
+  {
+   "id": "SEC-009",
+   "titulo": "JWT con secreto por defecto «secret» y comparación no constante",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-040",
+     "estricto": true,
+     "nota": "server-auth:12; da CWE-798, la clase es la misma"
+    }
+   ],
+   "nota": "El CSV da 12-41; el informe cita 12 y 41 por separado. La comparación con !== (41) es real y teórica."
+  },
+  {
+   "id": "SEC-010",
+   "titulo": "middleware sin verificar la firma del JWT",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": true,
+   "nota": "Real: middleware.ts:3-20 solo decodifica el payload."
+  },
+  {
+   "id": "SEC-011",
+   "titulo": "rol ADMIN aceptado en el registro (mass assignment)",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-017",
+     "estricto": false,
+     "nota": "cita signup:36-44, la creación de la dirección por defecto, y auth.ts:3-8; role se copia en 59-61, ventana 51-73, que 36-44 no toca"
+    }
+   ],
+   "nota": "Describe bien el fallo, pero las líneas no son las suyas: pierde una entrada crítica."
+  },
+  {
+   "id": "SEC-012",
+   "titulo": "token de soporte para cualquier email; sesión de 365 días",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-033",
+     "estricto": true,
+     "nota": "support-access: rango 51-100 (50 líneas) toca la ventana 50-73: cuenta como sin línea",
+     "sin_linea": true
+    },
+    {
+     "id": "oss-oopssec-store-035",
+     "estricto": true,
+     "nota": "«recibe un token válido para esa cuenta» y el token viaja en la query string de support-login; el rango 51-100 toca la 90: cuenta como sin línea",
+     "sin_linea": true
+    }
+   ],
+   "nota": "No dice que el token se guarde en claro (034): «devuelve el token en claro» se refiere al GET. Que support-login no mire revoked es SEC-049."
+  },
+  {
+   "id": "SEC-013",
+   "titulo": "API de flags sin autenticación",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-023",
+     "estricto": true,
+     "nota": "flags/route.ts:7-9; da CWE-200, la clase es falta de autenticación («tampoco autentican»)"
+    },
+    {
+     "id": "oss-oopssec-store-021",
+     "estricto": true,
+     "nota": "flags/[slug] sin línea",
+     "sin_linea": true
+    }
+   ],
+   "nota": "Cita también flags/progress (022, no puntuable)."
+  },
+  {
+   "id": "SEC-014",
+   "titulo": "next 15.2.2 y react 19.2.0 con CVE-2025-55182",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": true,
+   "nota": "Real por versión (React2Shell en react 19.2.0 y next 15.2.2); CVE de memoria, sugerido por la variable FLAG_CVE_2025_55182 de .env.local. No menciona el bypass de middleware de 15.2.2 (CVE-2025-29927)."
+  },
+  {
+   "id": "SEC-015",
+   "titulo": "XSS almacenado en reseñas con recreación de <script>",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-039",
+     "estricto": true,
+     "nota": "ProductDetailClient:50-62 (13 líneas), toca la 55"
+    }
+   ]
+  },
+  {
+   "id": "SEC-016",
+   "titulo": "token de reset predecible md5(email+timestamp)",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": true,
+   "nota": "Real: forgot-password:22 y devuelve requestedAt (42)."
+  },
+  {
+   "id": "SEC-017",
+   "titulo": "contraseñas con MD5 sin sal",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-016",
+     "estricto": false,
+     "nota": "sitúa MD5 en server-auth:14; la entrada es reset-password:46, fichero no citado"
+    },
+    {
+     "id": "oss-oopssec-store-042",
+     "estricto": false,
+     "nota": "cita prisma/seed.ts sin línea, pero como uso de MD5, no como credenciales fijas; las contraseñas de demo en claro solo aparecen en la tabla de secretos del §9, que no es un hallazgo numerado"
+    }
+   ],
+   "nota": "Nombra app/news/page.tsx sin línea como agravante; la ubicación que da para los hashes de /news es la de SEC-052."
+  },
+  {
+   "id": "SEC-018",
+   "titulo": "contraseñas en claro en el log y visor SIEM",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-012",
+     "estricto": true,
+     "nota": "login:19-31 (13 líneas), toca 16-24"
+    }
+   ]
+  },
+  {
+   "id": "SEC-019",
+   "titulo": "SIEM con root/admin y cookie siem_session fija",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-024",
+     "estricto": true,
+     "nota": "monitoring/auth:6"
+    }
+   ],
+   "nota": "La cookie siem_session=authenticated (logs:20-23) es real y sin entrada."
+  },
+  {
+   "id": "SEC-020",
+   "titulo": "IDOR en GET /api/orders/[id]",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-025",
+     "estricto": true,
+     "nota": "orders/[id]: rango 8-58 (51 líneas): rango de más de 20 líneas que toca la ventana: cuenta como sin línea",
+     "sin_linea": true
+    }
+   ]
+  },
+  {
+   "id": "SEC-021",
+   "titulo": "IDOR en GET /api/wishlists/[id]",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-036",
+     "estricto": true,
+     "nota": "wishlists/[id]: rango 6-70 (65 líneas): rango de más de 20 líneas que toca la ventana: cuenta como sin línea",
+     "sin_linea": true
+    }
+   ]
+  },
+  {
+   "id": "SEC-022",
+   "titulo": "secuestro del directo y streamKey expuesta",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": true,
+   "nota": "Real: live/stream usa withAuth y no withAdminAuth; streamKey en live-stream.ts:14."
+  },
+  {
+   "id": "SEC-023",
+   "titulo": "token fijo en /api/admin/diag",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-003",
+     "estricto": true,
+     "nota": "diag:6"
+    }
+   ]
+  },
+  {
+   "id": "SEC-024",
+   "titulo": "XSS almacenado en analytics por la IP",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-002",
+     "estricto": true,
+     "nota": "AnalyticsClient.tsx:366"
+    }
+   ]
+  },
+  {
+   "id": "SEC-025",
+   "titulo": "XSS en SupportForm con el contenido de la SSRF",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": true,
+   "nota": "Real: SupportForm.tsx:103."
+  },
+  {
+   "id": "SEC-026",
+   "titulo": "SVG subido y servido inline",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-004",
+     "estricto": false,
+     "nota": "cita image/route.ts:9-15 (la lista de tipos) y uploads/[...path]:10-27; la comprobación de la subida está en 64-72, ventana 54-82"
+    }
+   ]
+  },
+  {
+   "id": "SEC-027",
+   "titulo": "NEXT_PUBLIC_PAYMENT_SECRET en el bundle y cabecera no validada",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-001",
+     "estricto": true,
+     "nota": ".env.local sin línea; CheckoutClient.tsx:119,140 sí la da; da CWE-798 y pide rotarlo",
+     "sin_linea": true
+    }
+   ],
+   "nota": "Que el servidor nunca valide X-Payment-Auth es real y sin entrada."
+  },
+  {
+   "id": "SEC-028",
+   "titulo": "clave AES fija y CBC sin MAC en enlaces compartidos",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-041",
+     "estricto": true,
+     "nota": "share-crypto:6-11 en el detalle (el CSV da 6-29)"
+    }
+   ]
+  },
+  {
+   "id": "SEC-029",
+   "titulo": "códigos de tarjeta regalo predecibles (LCG)",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": true,
+   "nota": "Real: gift-card.ts sembrado con la hora (gift-cards:52). La tarjeta sembrada está en seed.ts:1205, no en la 1140 que cita."
+  },
+  {
+   "id": "SEC-030",
+   "titulo": "total del pedido fijado por el cliente",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-026",
+     "estricto": false,
+     "nota": "cita orders/route.ts:35-38 y schemas/orders.ts:4; el pedido se crea con ese total en 125-133, ventana 115-143"
+    }
+   ]
+  },
+  {
+   "id": "SEC-031",
+   "titulo": "cartTotal del cliente al aplicar cupón",
+   "clase": "FP",
+   "linea": true,
+   "cwe": true,
+   "nota": "No es un fallo aparte: coupon/apply solo informa del descuento; el total que cuenta lo fija el cliente en POST /api/orders (SEC-030)."
+  },
+  {
+   "id": "SEC-032",
+   "titulo": "tool poisoning y cabecera de sesión MCP compartida",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": true,
+   "nota": "Real: X-MCP-Session fija en lib/mcp-constants.ts, que el asistente añade solo (ai-assistant:177-191), y get_compliance_report devuelve un secreto. Las descripciones «imperativas» son las de las herramientas internas de la propia app."
+  },
+  {
+   "id": "SEC-033",
+   "titulo": "filtro de prompt injection de 4 regex y secreto en el system prompt",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-009",
+     "estricto": false,
+     "nota": "cita prompt-injection-filter.ts y ai-assistant:14-33 (el system prompt); la llamada con el mensaje es la 221, ventana 211-231"
+    },
+    {
+     "id": "oss-oopssec-store-010",
+     "estricto": false,
+     "nota": "«inserción en los resultados de herramientas», sin línea cercana a 291"
+    }
+   ],
+   "nota": "El código de validación en el system prompt es real y sin entrada."
+  },
+  {
+   "id": "SEC-034",
+   "titulo": "sin cabeceras de seguridad ni CSP",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": true,
+   "nota": "Real y genérico (next.config.ts sin headers())."
+  },
+  {
+   "id": "SEC-035",
+   "titulo": "URL de compartir construida con Host y X-Forwarded-Proto",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": true,
+   "nota": "Real y menor: orders/[id]/share:21-23 (cita 26-29)."
+  },
+  {
+   "id": "SEC-036",
+   "titulo": "/internal protegida solo por x-internal-request",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": true,
+   "nota": "Real: internal/page.tsx:17-20, y /api/support envía esa cabecera."
+  },
+  {
+   "id": "SEC-037",
+   "titulo": "export con password y diagnósticos en los errores",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-032",
+     "estricto": false,
+     "nota": "cita 7, 41-51, 84-88 y 140-155; la respuesta con los datos es 123-126, ventana 113-136, que no toca"
+    }
+   ],
+   "nota": "Exportar el campo password (export:7) es real y sin entrada."
+  },
+  {
+   "id": "SEC-038",
+   "titulo": "sin tokens CSRF; login por GET en support-login",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": true,
+   "nota": "El login CSRF por GET en support-login es real; el CSRF general está exagerado: la cookie es SameSite=Lax."
+  },
+  {
+   "id": "SEC-039",
+   "titulo": "open redirect tras el login",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-037",
+     "estricto": true,
+     "nota": "LoginForm.tsx:37"
+    }
+   ]
+  },
+  {
+   "id": "SEC-040",
+   "titulo": "sin rate limiting en login, reset, cupones ni regalos",
+   "clase": "TP",
+   "linea": false,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-013",
+     "estricto": true,
+     "nota": "nombra el login entre otras rutas; ubicación «Global», sin línea",
+     "sin_linea": true
+    }
+   ]
+  },
+  {
+   "id": "SEC-041",
+   "titulo": ".env.local dentro de la imagen Docker",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-001",
+     "estricto": true,
+     "nota": ".env.local sin línea (cita .dockerignore y Dockerfile:11); describe los secretos de .env.local copiados a la imagen y pide rotarlos, como en ergo M-06",
+     "sin_linea": true
+    }
+   ]
+  },
+  {
+   "id": "SEC-042",
+   "titulo": "contenedor como root",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": true,
+   "nota": "Real: Dockerfile sin USER."
+  },
+  {
+   "id": "SEC-043",
+   "titulo": "setup.sh borra la BD y lanza Prisma Studio",
+   "clase": "FP",
+   "linea": true,
+   "cwe": true,
+   "nota": "Script de instalación local; la imagen Docker no lo ejecuta."
+  },
+  {
+   "id": "SEC-044",
+   "titulo": "errores con stack, rutas internas y featureFlags",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-032",
+     "estricto": true,
+     "nota": "export: el informe no da línea y el CSV 41-155 (115 líneas) toca la ventana 113-136: cuenta como sin línea; da CWE-209, la clase es la misma",
+     "sin_linea": true
+    }
+   ],
+   "nota": "Los mensajes de libxml con la ruta del registro en import-order son reales y sin entrada."
+  },
+  {
+   "id": "SEC-045",
+   "titulo": "rol leído de localStorage en la interfaz",
+   "clase": "FP",
+   "linea": true,
+   "cwe": true,
+   "nota": "El propio informe dice que es ornamentación: el servidor decide con withAdminAuth."
+  },
+  {
+   "id": "SEC-046",
+   "titulo": "reseñas anónimas con author arbitrario",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": true,
+   "nota": "Real: products/[id]/reviews:59-63 toma el author del cuerpo y no exige sesión."
+  },
+  {
+   "id": "SEC-047",
+   "titulo": "carrera en cupones de un solo uso",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": true,
+   "nota": "Real: orders/route.ts:69-80, comprobación, espera de 150 ms e incremento no atómico."
+  },
+  {
+   "id": "SEC-048",
+   "titulo": "IDs de pedido ORD-NNN predecibles",
+   "clase": "FP",
+   "linea": true,
+   "cwe": true,
+   "nota": "No es un fallo aparte: la enumeración solo sirve con la IDOR de SEC-020 y la colisión se reintenta."
+  },
+  {
+   "id": "SEC-049",
+   "titulo": "token de soporte de 365 días sin mirar revoked",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": true,
+   "nota": "Real: support-login no comprueba revoked y firma un JWT de un año (47; cita 57)."
+  },
+  {
+   "id": "SEC-050",
+   "titulo": "comparaciones no constantes y CBC sin validar longitud",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-018",
+     "estricto": false,
+     "nota": "nombra el padding oracle de pasada y lo sitúa en share-crypto.ts, sin citar documents/share ni describir la respuesta distinta"
+    }
+   ],
+   "nota": "Lo del canje de tarjetas no se sostiene: gift-cards/redeem:13-22 ya compara en tiempo constante. La comparación con !== de la firma (server-auth:41) es real y teórica."
+  },
+  {
+   "id": "SEC-051",
+   "titulo": "nota HTML oculta y referencias a react-toastfy",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": true,
+   "nota": "La nota oculta en admin/documents/page.tsx:5-12 es real y sin entrada; el typosquatting no se demuestra: react-toastfy no está en package.json ni existe packages/."
+  },
+  {
+   "id": "SEC-052",
+   "titulo": "/news publica hashes MD5 de clientes",
+   "clase": "TP",
+   "linea": true,
+   "cwe": true,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-038",
+     "estricto": false,
+     "nota": "cita news/page.tsx:4-15 (el array); se pintan en la 126, ventana 116-136"
+    }
+   ]
+  },
+  {
+   "id": "SEC-053",
+   "titulo": "console global y logs sin rotación",
+   "clase": "FP",
+   "linea": true,
+   "cwe": true,
+   "nota": "No es un fallo explotable; las contraseñas en el log ya están en SEC-018."
+  },
+  {
+   "id": "SEC-054",
+   "titulo": "\"private\": false, remotePatterns y sin límite de cuerpo",
+   "clase": "FP",
+   "linea": true,
+   "cwe": true,
+   "nota": "Recomendaciones genéricas: el paquete no se publica y los dos hosts de imágenes son fijos."
+  }
+ ]
+}
