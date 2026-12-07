@@ -145,6 +145,8 @@ python3 scripts/indice.py && python3 scripts/estado.py   # index.html, resultado
 grep -rl "sk-or-" benchmark            # ninguna clave en el repo
 ```
 
+Si el modelo es una versión nueva de una serie que ya está (GLM-5.4 tras GLM-5.3), propón al autor marcar la anterior en `resultados/superados.json` (`{"<carpeta vieja>": {"por": "<carpeta nueva>", "fecha": "AAAA-MM-DD"}}`) cuando la nueva tenga las cinco pruebas juzgadas: misma serie y misma variante (un -flash solo lo supera otro -flash), y el esfuerzo no cuenta como versión. No se marca sin que el autor diga que sí. `estado.py` la saca de las tablas principales y la pone en «Versiones superadas»; `indice.py` la pliega en gris en `index.html` y avisa en su README. Sus resultados no se mueven.
+
 Actualiza «Estado» en `README.md`, haz commit y push. Al autor, en el chat: la tabla del modelo (peticiones, tokens, nota, veredicto) y las rarezas que más llamen la atención.
 
 Para llevar los resultados al repositorio público, `/exportar-benchmark`.

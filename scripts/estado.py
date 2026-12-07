@@ -16,6 +16,11 @@ for (m, a, d), cs in mod.items():
     filas.append((sum(hechas) / len(MEDIA) if len(hechas) == len(MEDIA) else -1, m, a, d, n,
                   sum(cs[c]["peticiones"] or 0 for c in cs), sum((cs[c]["tokens"] or {}).get("total", 0) for c in cs)))
 filas.sort(key=lambda f: -f[0])
+# Los superados (resultados/superados.json, los marca el autor) salen de las tablas principales y van en la suya
+SUP = json.load(open(f"{B}/resultados/superados.json")) if os.path.exists(f"{B}/resultados/superados.json") else {}
+nombre = {os.path.basename(f[3]): (f[1], f[3]) for f in filas}
+sup = [f for f in filas if os.path.basename(f[3]) in SUP]
+filas = [f for f in filas if os.path.basename(f[3]) not in SUP]
 t = "| Modelo | Agente | " + " | ".join(ORDEN) + " | Media | Peticiones | Tokens |\n|---|---|" + "---:|" * (len(ORDEN) + 3) + "\n"
 for med, m, a, d, n, pet, tok in filas:
     t += f"| [{m}]({d}/README.md) | {a} | " + " | ".join("–" if n[c] is None else str(n[c]) for c in ORDEN)
@@ -31,5 +36,13 @@ for med, m, a, d, n, pet, tok in sorted(filas, key=lambda f: (-sum(1 for c in OR
 if "<!-- etiquetas -->" in s:
     i2, j2 = s.index("<!-- etiquetas -->"), s.index("<!-- /etiquetas -->")
     s = s[:i2] + "<!-- etiquetas -->\n" + e + s[j2:]
+if "<!-- superados -->" in s:
+    u = "| Modelo | Agente | " + " | ".join(ORDEN) + " | Media | Superado por |\n|---|---|" + "---:|" * (len(ORDEN) + 1) + "---|\n"
+    for med, m, a, d, n, pet, tok in sup:
+        x = SUP[os.path.basename(d)]; nm, nd = nombre.get(x["por"], (x["por"], f"resultados/{x['por']}"))
+        u += f"| [{m}]({d}/README.md) | {a} | " + " | ".join("–" if n[c] is None else str(n[c]) for c in ORDEN)
+        u += f" | {coma(med, '.1f') if med >= 0 else '–'} | [{nm}]({nd}/README.md) ({x['fecha']}) |\n"
+    i3, j3 = s.index("<!-- superados -->"), s.index("<!-- /superados -->")
+    s = s[:i3] + "<!-- superados -->\n" + (u if sup else "Ninguno todavía.\n") + s[j3:]
 open(p, "w").write(s)
 print(t)

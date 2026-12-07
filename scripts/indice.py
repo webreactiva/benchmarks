@@ -23,6 +23,14 @@ for m in sorted(glob.glob(f"{B}/resultados/*/*/meta.json")):
     r["prompt"] = open(f"{B}/prompts/{r['codigo']}.txt").read().strip()
     filas.append(r)
 filas.sort(key=lambda r: (r["modelo"], ORDEN.index(r["codigo"]) if r["codigo"] in ORDEN else 9))
+# Modelos superados por una versión nueva de la misma serie y variante (los marca el autor en resultados/superados.json).
+# Siguen valiendo y no se mueven: en index.html van aparte, en gris y plegados, y su README lo dice arriba.
+SUP = json.load(open(f"{B}/resultados/superados.json")) if os.path.exists(f"{B}/resultados/superados.json") else {}
+nombre = {os.path.basename(os.path.dirname(r["dir"])): r["modelo"] for r in filas}
+for r in filas:
+    s_ = SUP.get(os.path.basename(os.path.dirname(r["dir"])))
+    if s_:
+        r["superado"] = {"por": nombre.get(s_["por"], s_["por"]), "dir": f"resultados/{s_['por']}", "fecha": s_["fecha"]}
 json.dump(filas, open(f"{B}/resultados.json", "w"), indent=2, ensure_ascii=False)
 
 e = html.escape
@@ -53,7 +61,7 @@ def captura(r):
             return f'<a href="{e(p)}"><img src="{e(p)}" loading="lazy"></a>'
     return ""
 
-trs = []
+trs, trs_sup = [], []
 for r in filas:
     t = r["tokens"] or {}
     j = r["juicio"] or {}
@@ -62,9 +70,10 @@ for r in filas:
     fich = "<br>".join(f'<a href="{e(r["dir"])}/salida/{e(f)}">{e(f)}</a>' for f in fs[:8])
     if len(r["ficheros"]) > 8:
         fich += f"<br>… y {len(r['ficheros']) - 8} más"
-    trs.append(f"""<tr>
+    sup = r.get("superado")
+    (trs_sup if sup else trs).append(f"""<tr{' class=sup' if sup else ''}>
 <td><b>{e(r['codigo'])}</b><br><small>{TIPO.get(r['codigo'], '')}</small></td>
-<td><small>{e(r['modelo'])}</small><br><small>{e(r['agente'])} · {e(r['fecha'][:16].replace('T', ' '))} UTC</small></td>
+<td><small>{e(r['modelo'])}</small><br><small>{e(r['agente'])} · {e(r['fecha'][:16].replace('T', ' '))} UTC</small>{f'<br><small>superado por {e(sup["por"])} ({e(sup["fecha"])})</small>' if sup else ''}</td>
 <td class=n><b>{k(t.get('total'))}</b><br><small>in {k(t.get('input'))} · out {k(t.get('output'))}<br>razon. {k(t.get('reasoning'))} · caché {k(t.get('cache_read'))}</small></td>
 <td class=n>{'–' if r['peticiones'] is None else r['peticiones']}</td>
 <td><small>{fich or '–'}</small></td>
@@ -90,6 +99,7 @@ th{{font-size:12px;text-transform:uppercase;color:var(--muted)}}
 .n{{text-align:right;font-variant-numeric:tabular-nums}} .nota{{font-size:22px;font-weight:700;text-align:center}}
 .n0{{color:var(--bad)}} .n1{{color:var(--mid)}} .n2{{color:var(--ok)}}
 .cap img{{width:180px;border:1px solid var(--line);border-radius:4px}}
+.sup td{{opacity:.55}} details{{margin-top:24px}} summary{{cursor:pointer;color:var(--muted)}}
 </style>
 <h1>Benchmark de modelos</h1>
 <p>Cada prompt se manda tal cual, en una sesión nueva de OpenCode aislado, con una sola frase añadida: «{destino}». Sin segundo mensaje ni correcciones. Tokens: suma de todas las peticiones de la sesión (entrada sin caché, salida, razonamiento y lectura de caché). Nota del juez de 0 a 10.</p>
@@ -98,7 +108,12 @@ th{{font-size:12px;text-transform:uppercase;color:var(--muted)}}
 <tr><th>Prompt</th><th>Modelo</th><th>Tokens</th><th>Pet.</th><th>Ficheros</th><th>Validación</th><th>Nota</th><th>Juicio</th><th>Captura</th></tr>
 {''.join(trs)}
 </table></div>
-""")
+""" + (f"""<details><summary>Versiones superadas ({(lambda n: f"{n} modelo" if n == 1 else f"{n} modelos")(len({os.path.dirname(r["dir"]) for r in filas if r.get("superado")}))}): siguen valiendo, pero hay una versión más nueva de su serie</summary>
+<div class=wrap><table>
+<tr><th>Prompt</th><th>Modelo</th><th>Tokens</th><th>Pet.</th><th>Ficheros</th><th>Validación</th><th>Nota</th><th>Juicio</th><th>Captura</th></tr>
+{''.join(trs_sup)}
+</table></div></details>
+""" if trs_sup else ""))
 
 # README de cada modelo: tabla y rarezas
 def kk(n): return "–" if n is None else (f"{n/1000:.1f} k".replace(".", ",") if n >= 1000 else str(n))
@@ -111,7 +126,12 @@ for carpeta, rs in por_modelo.items():
     pet = sum(r["peticiones"] or 0 for r in rs)
     hechos = {r["codigo"] for r in rs}
     faltan = [c for c in ORDEN if c not in hechos]
-    l = [f"# {rs[0]['modelo']}", "",
+    sup = rs[0].get("superado")
+    l = [f"# {rs[0]['modelo']}", ""]
+    if sup:
+        l += [f"> Superado por [{sup['por']}](../{os.path.basename(sup['dir'])}/README.md) ({sup['fecha']}). Sus notas siguen valiendo; "
+              "en la portada va en «Versiones superadas».", ""]
+    l += [
          f"Agente: {rs[0]['agente']}. Fechas: {min(r['fecha'] for r in rs)[:10]} a {max(r['fecha'] for r in rs)[:10]}.", "",
          f"**Nota media: {sum(notas)/len(notas):.1f} / 10**".replace(".", ",", 1) + f" ({len(notas)} de {len(ORDEN)} prompts juzgados). "
          f"Total: {pet} peticiones y {kk(tok)} tokens.", ""]

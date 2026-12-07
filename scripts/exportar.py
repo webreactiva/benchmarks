@@ -134,6 +134,9 @@ for m in modelos:
         continue
     reemplaza(os.path.join("resultados", m))
     copia_arbol(os.path.join(res, m), os.path.join(DEST, "resultados", m))
+# Qué modelos ha superado una versión nueva (lo leen indice.py y estado.py)
+if os.path.exists(os.path.join(res, "superados.json")):
+    copia_fichero(os.path.join(res, "superados.json"), os.path.join(DEST, "resultados", "superados.json"))
 
 # 4. La skill, con las rutas del repositorio público (benchmark/ pasa a ser la raíz)
 sk = os.path.join(R, ".claude", "skills", "benchmark-modelos", "SKILL.md")

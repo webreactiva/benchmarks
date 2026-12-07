@@ -61,7 +61,6 @@ MWP (Mermaid de la arquitectura de Wikipedia) se retiró: casi todos los modelos
 | [claude-sonnet-5-5 (medium)](resultados/anthropic_claude-sonnet-5-5-medium/README.md) | Claude Code | 9 | 8 | 9 | 4 | 8 | **8,7** | 48 | 4,6 M |
 | [google/gemini-4-neon](resultados/google_gemini-4-neon/README.md) | OpenCode | 9 | 10 | 6 | 7 | 6 | **8,3** | 121 | 6,1 M |
 | [google/gemini-4-hydrogen](resultados/google_gemini-4-hydrogen/README.md) | OpenCode | 7 | 9 | 8 | 8 | 6 | **8,0** | 84 | 7,6 M |
-| [ollama/glm-5.3](resultados/ollama_glm-5.3/README.md) | OpenCode | 6 | 10 | 8 | 6 | 6 | **8,0** | 126 | 10,8 M |
 | [ollama/minimax-m3.1-flash](resultados/ollama_minimax-m3.1-flash/README.md) | OpenCode | 4 | 9 | 10 | 6 | 6 | **7,7** | 429 | 35,8 M |
 | [ollama/glm-5.3-flash](resultados/ollama_glm-5.3-flash/README.md) | OpenCode | 6 | 8 | 8 | 5 | 6 | **7,3** | 99 | 5,8 M |
 | [ollama/glm-5.4](resultados/ollama_glm-5.4/README.md) | OpenCode | 9 | 8 | 5 | 8 | 5 | **7,3** | 123 | 9,5 M |
@@ -80,6 +79,16 @@ MWP (Mermaid de la arquitectura de Wikipedia) se retiró: casi todos los modelos
 | [ollama/mistral-large-4](resultados/ollama_mistral-large-4/README.md) | OpenCode | 2 | 2 | 8 | 5 | 6 | **4,0** | 56 | 2,4 M |
 | [nvidia/nemotron-3-ultra-550b-a55b:free](resultados/nvidia_nemotron-3-ultra-550b-a55b_free/README.md) | OpenCode | 2 | 3 | 4 | – | – | **3,0** | 32 | 0,6 M |
 | [ollama/beam](resultados/ollama_beam/README.md) | OpenCode | 2 | 3 | 4 | 1 | 6 | **3,0** | 82 | 3,6 M |
+
+### Versiones superadas
+
+Cuando sale una versión nueva de la misma serie y variante (GLM-5.4 tras GLM-5.3), la anterior sale de las tablas principales y pasa aquí. Sus notas siguen valiendo y sus resultados no se mueven; en `index.html` van aparte, en gris y plegados, y su README lo dice arriba. Los marca el autor en `resultados/superados.json` (no se deduce del nombre): misma serie y misma variante (GLM-5.4 no supera a GLM-5.3-flash), el esfuerzo no cuenta como versión, y el nuevo tiene que tener las cinco pruebas juzgadas.
+
+<!-- superados -->
+| Modelo | Agente | A3D | AIF | CCA | SEC | TCI | Media | Superado por |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| [ollama/glm-5.3](resultados/ollama_glm-5.3/README.md) | OpenCode | 6 | 10 | 8 | 6 | 6 | 8,0 | [ollama/glm-5.4](resultados/ollama_glm-5.4/README.md) (2026-12-07) |
+<!-- /superados -->
 
 Notas con las rúbricas de `rubricas.md`. Las pruebas que fallaron por la parte técnica (respuestas cortadas en el tope de 32 000 tokens de OpenCode, GLM compactando sin parar por nuestra configuración de límites, MiniMax preguntando antes de que existiera la regla «Decide tú.») se repitieron. Las versiones anteriores están en `resultados/_descartados/`.
 
@@ -104,7 +113,6 @@ Etiqueta de cada prueba en la que el modelo saca 9 o más (la rehace `scripts/es
 | [ollama/deepseek-v4.1-flash](resultados/ollama_deepseek-v4.1-flash/README.md) | OpenCode | Producto (9), Volumen (9) | 5 de 5 |
 | [claude-haiku-5-5](resultados/anthropic_claude-haiku-5-5/README.md) | Claude Code | Ejecución (9), Volumen (9) | 5 de 5 |
 | [google/gemini-4-hydrogen](resultados/google_gemini-4-hydrogen/README.md) | OpenCode | Producto (9) | 5 de 5 |
-| [ollama/glm-5.3](resultados/ollama_glm-5.3/README.md) | OpenCode | Producto (10) | 5 de 5 |
 | [ollama/glm-5.4](resultados/ollama_glm-5.4/README.md) | OpenCode | Visual (9) | 5 de 5 |
 | [ollama/minimax-m3](resultados/ollama_minimax-m3/README.md) | OpenCode | Ejecución (10) | 5 de 5 |
 | [ollama/inkling-2-small](resultados/ollama_inkling-2-small/README.md) | OpenCode | Ejecución (9) | 5 de 5 |

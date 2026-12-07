@@ -1,5 +1,7 @@
 # ollama/glm-5.3
 
+> Superado por [ollama/glm-5.4](../ollama_glm-5.4/README.md) (2026-12-07). Sus notas siguen valiendo; en la portada va en «Versiones superadas».
+
 Agente: OpenCode. Fechas: 2026-11-20 a 2026-11-24.
 
 **Nota media: 7,2 / 10** (5 de 5 prompts juzgados). Total: 126 peticiones y 10759,7 k tokens.
