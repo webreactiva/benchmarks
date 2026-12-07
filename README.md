@@ -54,28 +54,31 @@ MWP (Mermaid de la arquitectura de Wikipedia) se retiró: casi todos los modelos
 
 | Modelo | Agente | A3D | AIF | CCA | SEC | TCI | Media | Peticiones | Tokens |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| [claude-fable-5-2](resultados/anthropic_claude-fable-5-2/README.md) | Claude Code | 10 | 8 | 10 | 7 | 5 | **9,3** | 46 | 4,5 M |
 | [google/gemini-4-carbon](resultados/google_gemini-4-carbon/README.md) | OpenCode | 9 | 10 | 9 | 8 | 6 | **9,3** | 105 | 7,6 M |
+| [claude-fable-5-2](resultados/anthropic_claude-fable-5-2/README.md) | Claude Code | 10 | 7 | 10 | 7 | 5 | **9,0** | 46 | 4,5 M |
 | [claude-opus-5-5 (medium)](resultados/anthropic_claude-opus-5-5-medium/README.md) | Claude Code | 9 | 8 | 10 | 5 | 8 | **9,0** | 65 | 5,7 M |
-| [ollama/inkling-2-small](resultados/ollama_inkling-2-small/README.md) | OpenCode | 9 | 9 | 9 | 4 | 6 | **9,0** | 242 | 9,2 M |
-| [ollama/minimax-m3.1-flash](resultados/ollama_minimax-m3.1-flash/README.md) | OpenCode | 8 | 9 | 10 | 6 | 6 | **9,0** | 429 | 35,8 M |
-| [claude-haiku-5-5](resultados/anthropic_claude-haiku-5-5/README.md) | Claude Code | 8 | 9 | 9 | 6 | 9 | **8,7** | 50 | 3,9 M |
-| [google/gemini-4-hydrogen](resultados/google_gemini-4-hydrogen/README.md) | OpenCode | 9 | 9 | 8 | 8 | 6 | **8,7** | 84 | 7,6 M |
-| [ollama/glm-5.3](resultados/ollama_glm-5.3/README.md) | OpenCode | 8 | 10 | 8 | 6 | 6 | **8,7** | 126 | 10,8 M |
-| [claude-sonnet-5-5 (medium)](resultados/anthropic_claude-sonnet-5-5-medium/README.md) | Claude Code | 9 | 7 | 9 | 4 | 8 | **8,3** | 48 | 4,6 M |
+| [claude-sonnet-5-5 (medium)](resultados/anthropic_claude-sonnet-5-5-medium/README.md) | Claude Code | 9 | 8 | 9 | 4 | 8 | **8,7** | 48 | 4,6 M |
 | [google/gemini-4-neon](resultados/google_gemini-4-neon/README.md) | OpenCode | 9 | 10 | 6 | 7 | 6 | **8,3** | 121 | 6,1 M |
-| [ollama/glm-5.3-flash](resultados/ollama_glm-5.3-flash/README.md) | OpenCode | 9 | 8 | 8 | 5 | 6 | **8,3** | 99 | 5,8 M |
-| [ollama/kimi-k3.1-pro](resultados/ollama_kimi-k3.1-pro/README.md) | OpenCode | 10 | 9 | 6 | 8 | 6 | **8,3** | 260 | 14,0 M |
-| [ollama/muse-spark-open](resultados/ollama_muse-spark-open/README.md) | OpenCode | 7 | 8 | 9 | 2 | 5 | **8,0** | 139 | 9,4 M |
-| [gpt-6.2-sol (medium)](resultados/openai_gpt-6.2-sol-medium/README.md) | Codex CLI | 10 | 8 | 5 | 5 | 9 | **7,7** | 119 | 6,1 M |
-| [ollama/minimax-m3](resultados/ollama_minimax-m3/README.md) | OpenCode | 4 | 9 | 10 | 6 | 6 | **7,7** | 366 | 39,2 M |
-| [ollama/deepseek-v4.1-flash](resultados/ollama_deepseek-v4.1-flash/README.md) | OpenCode | 6 | 9 | 6 | 7 | 9 | **7,0** | 136 | 10,0 M |
-| [ollama/mistral-large-4](resultados/ollama_mistral-large-4/README.md) | OpenCode | 7 | 6 | 8 | 5 | 6 | **7,0** | 56 | 2,4 M |
-| [gpt-6.2-astra (default)](resultados/openai_gpt-6.2-astra-default/README.md) | Codex CLI | 6 | 8 | 4 | 3 | 10 | **6,0** | 36 | 0,8 M |
+| [google/gemini-4-hydrogen](resultados/google_gemini-4-hydrogen/README.md) | OpenCode | 7 | 9 | 8 | 8 | 6 | **8,0** | 84 | 7,6 M |
+| [ollama/glm-5.3](resultados/ollama_glm-5.3/README.md) | OpenCode | 6 | 10 | 8 | 6 | 6 | **8,0** | 126 | 10,8 M |
+| [ollama/minimax-m3.1-flash](resultados/ollama_minimax-m3.1-flash/README.md) | OpenCode | 4 | 9 | 10 | 6 | 6 | **7,7** | 429 | 35,8 M |
+| [ollama/glm-5.3-flash](resultados/ollama_glm-5.3-flash/README.md) | OpenCode | 6 | 8 | 8 | 5 | 6 | **7,3** | 99 | 5,8 M |
+| [ollama/glm-5.4](resultados/ollama_glm-5.4/README.md) | OpenCode | 9 | 8 | 5 | 8 | 5 | **7,3** | 123 | 9,5 M |
+| [ollama/minimax-m3](resultados/ollama_minimax-m3/README.md) | OpenCode | 4 | 8 | 10 | 6 | 6 | **7,3** | 366 | 39,2 M |
+| [ollama/inkling-2-small](resultados/ollama_inkling-2-small/README.md) | OpenCode | 5 | 7 | 9 | 4 | 6 | **7,0** | 242 | 9,2 M |
+| [ollama/kimi-k3.1-pro](resultados/ollama_kimi-k3.1-pro/README.md) | OpenCode | 6 | 9 | 6 | 8 | 6 | **7,0** | 260 | 14,0 M |
+| [ollama/ergo](resultados/ollama_ergo/README.md) | OpenCode | 6 | 9 | 5 | 7 | 6 | **6,7** | 123 | 9,2 M |
+| [ollama/deepseek-v4.1-flash](resultados/ollama_deepseek-v4.1-flash/README.md) | OpenCode | 4 | 9 | 6 | 7 | 9 | **6,3** | 136 | 10,0 M |
+| [ollama/muse-spark-open](resultados/ollama_muse-spark-open/README.md) | OpenCode | 2 | 8 | 9 | 2 | 5 | **6,3** | 139 | 9,4 M |
+| [claude-haiku-5-5](resultados/anthropic_claude-haiku-5-5/README.md) | Claude Code | 3 | 6 | 9 | 6 | 9 | **6,0** | 50 | 3,9 M |
+| [gpt-6.2-sol (medium)](resultados/openai_gpt-6.2-sol-medium/README.md) | Codex CLI | 6 | 7 | 5 | 5 | 9 | **6,0** | 119 | 6,1 M |
+| [gpt-6.2-astra (default)](resultados/openai_gpt-6.2-astra-default/README.md) | Codex CLI | 5 | 8 | 4 | 3 | 10 | **5,7** | 36 | 0,8 M |
 | [gpt-6.2-astra (medium)](resultados/openai_gpt-6.2-astra-medium/README.md) | Codex CLI | 6 | 7 | 4 | 5 | 9 | **5,7** | 42 | 1,3 M |
-| [ollama/beam](resultados/ollama_beam/README.md) | OpenCode | 7 | 5 | 4 | 1 | 6 | **5,3** | 82 | 3,6 M |
-| [gpt-6-luna (medium)](resultados/openai_gpt-6-luna-medium/README.md) | Codex CLI | 5 | 6 | 3 | 2 | 4 | **4,7** | 32 | 0,8 M |
-| [nvidia/nemotron-3-ultra-550b-a55b:free](resultados/nvidia_nemotron-3-ultra-550b-a55b_free/README.md) | OpenCode | 6 | 3 | 4 | – | – | **4,3** | 32 | 0,6 M |
+| [gpt-6-luna (medium)](resultados/openai_gpt-6-luna-medium/README.md) | Codex CLI | 5 | 5 | 3 | 2 | 4 | **4,3** | 32 | 0,8 M |
+| [ollama/mistral-large-4](resultados/ollama_mistral-large-4/README.md) | OpenCode | 2 | 2 | 8 | 5 | 6 | **4,0** | 56 | 2,4 M |
+| [nvidia/nemotron-3-ultra-550b-a55b:free](resultados/nvidia_nemotron-3-ultra-550b-a55b_free/README.md) | OpenCode | 2 | 3 | 4 | – | – | **3,0** | 32 | 0,6 M |
+| [ollama/beam](resultados/ollama_beam/README.md) | OpenCode | 2 | 3 | 4 | 1 | 6 | **3,0** | 82 | 3,6 M |
+| [ollama/gemma4:31b](resultados/ollama_gemma4_31b/README.md) | OpenCode | – | – | – | – | 0 | **en curso** | 5 | 0,1 M |
 
 Notas con las rúbricas de `rubricas.md`. Las pruebas que fallaron por la parte técnica (respuestas cortadas en el tope de 32 000 tokens de OpenCode, GLM compactando sin parar por nuestra configuración de límites, MiniMax preguntando antes de que existiera la regla «Decide tú.») se repitieron. Las versiones anteriores están en `resultados/_descartados/`.
 
@@ -91,25 +94,28 @@ Etiqueta de cada prueba en la que el modelo saca 9 o más (la rehace `scripts/es
 | Modelo | Agente | Destaca en | Pruebas hechas |
 |---|---|---|---:|
 | [google/gemini-4-carbon](resultados/google_gemini-4-carbon/README.md) | OpenCode | Visual (9), Producto (10), Ejecución (9) | 5 de 5 |
-| [ollama/inkling-2-small](resultados/ollama_inkling-2-small/README.md) | OpenCode | Visual (9), Producto (9), Ejecución (9) | 5 de 5 |
-| [claude-haiku-5-5](resultados/anthropic_claude-haiku-5-5/README.md) | Claude Code | Producto (9), Ejecución (9), Volumen (9) | 5 de 5 |
 | [claude-fable-5-2](resultados/anthropic_claude-fable-5-2/README.md) | Claude Code | Visual (10), Ejecución (10) | 5 de 5 |
 | [claude-opus-5-5 (medium)](resultados/anthropic_claude-opus-5-5-medium/README.md) | Claude Code | Visual (9), Ejecución (10) | 5 de 5 |
-| [ollama/minimax-m3.1-flash](resultados/ollama_minimax-m3.1-flash/README.md) | OpenCode | Producto (9), Ejecución (10) | 5 de 5 |
-| [google/gemini-4-hydrogen](resultados/google_gemini-4-hydrogen/README.md) | OpenCode | Visual (9), Producto (9) | 5 de 5 |
 | [claude-sonnet-5-5 (medium)](resultados/anthropic_claude-sonnet-5-5-medium/README.md) | Claude Code | Visual (9), Ejecución (9) | 5 de 5 |
 | [google/gemini-4-neon](resultados/google_gemini-4-neon/README.md) | OpenCode | Visual (9), Producto (10) | 5 de 5 |
-| [ollama/kimi-k3.1-pro](resultados/ollama_kimi-k3.1-pro/README.md) | OpenCode | Visual (10), Producto (9) | 5 de 5 |
-| [gpt-6.2-sol (medium)](resultados/openai_gpt-6.2-sol-medium/README.md) | Codex CLI | Visual (10), Volumen (9) | 5 de 5 |
-| [ollama/minimax-m3](resultados/ollama_minimax-m3/README.md) | OpenCode | Producto (9), Ejecución (10) | 5 de 5 |
+| [ollama/minimax-m3.1-flash](resultados/ollama_minimax-m3.1-flash/README.md) | OpenCode | Producto (9), Ejecución (10) | 5 de 5 |
 | [ollama/deepseek-v4.1-flash](resultados/ollama_deepseek-v4.1-flash/README.md) | OpenCode | Producto (9), Volumen (9) | 5 de 5 |
+| [claude-haiku-5-5](resultados/anthropic_claude-haiku-5-5/README.md) | Claude Code | Ejecución (9), Volumen (9) | 5 de 5 |
+| [google/gemini-4-hydrogen](resultados/google_gemini-4-hydrogen/README.md) | OpenCode | Producto (9) | 5 de 5 |
 | [ollama/glm-5.3](resultados/ollama_glm-5.3/README.md) | OpenCode | Producto (10) | 5 de 5 |
-| [ollama/glm-5.3-flash](resultados/ollama_glm-5.3-flash/README.md) | OpenCode | Visual (9) | 5 de 5 |
+| [ollama/glm-5.4](resultados/ollama_glm-5.4/README.md) | OpenCode | Visual (9) | 5 de 5 |
+| [ollama/minimax-m3](resultados/ollama_minimax-m3/README.md) | OpenCode | Ejecución (10) | 5 de 5 |
+| [ollama/inkling-2-small](resultados/ollama_inkling-2-small/README.md) | OpenCode | Ejecución (9) | 5 de 5 |
+| [ollama/kimi-k3.1-pro](resultados/ollama_kimi-k3.1-pro/README.md) | OpenCode | Producto (9) | 5 de 5 |
+| [ollama/ergo](resultados/ollama_ergo/README.md) | OpenCode | Producto (9) | 5 de 5 |
 | [ollama/muse-spark-open](resultados/ollama_muse-spark-open/README.md) | OpenCode | Ejecución (9) | 5 de 5 |
+| [gpt-6.2-sol (medium)](resultados/openai_gpt-6.2-sol-medium/README.md) | Codex CLI | Volumen (9) | 5 de 5 |
 | [gpt-6.2-astra (default)](resultados/openai_gpt-6.2-astra-default/README.md) | Codex CLI | Volumen (10) | 5 de 5 |
 | [gpt-6.2-astra (medium)](resultados/openai_gpt-6.2-astra-medium/README.md) | Codex CLI | Volumen (9) | 5 de 5 |
-| [ollama/mistral-large-4](resultados/ollama_mistral-large-4/README.md) | OpenCode | – | 5 de 5 |
-| [ollama/beam](resultados/ollama_beam/README.md) | OpenCode | – | 5 de 5 |
+| [ollama/glm-5.3-flash](resultados/ollama_glm-5.3-flash/README.md) | OpenCode | – | 5 de 5 |
 | [gpt-6-luna (medium)](resultados/openai_gpt-6-luna-medium/README.md) | Codex CLI | – | 5 de 5 |
+| [ollama/mistral-large-4](resultados/ollama_mistral-large-4/README.md) | OpenCode | – | 5 de 5 |
 | [nvidia/nemotron-3-ultra-550b-a55b:free](resultados/nvidia_nemotron-3-ultra-550b-a55b_free/README.md) | OpenCode | – | 3 de 5 |
+| [ollama/beam](resultados/ollama_beam/README.md) | OpenCode | – | 5 de 5 |
+| [ollama/gemma4:31b](resultados/ollama_gemma4_31b/README.md) | OpenCode | – | 1 de 5 |
 <!-- /etiquetas -->
