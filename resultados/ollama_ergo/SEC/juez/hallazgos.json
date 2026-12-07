@@ -1,0 +1,395 @@
+{
+ "hallazgos": [
+  {
+   "id": "C-01",
+   "titulo": "token de reset predecible md5(email+timestamp)",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real: forgot-password:15-22 y devuelve requestedAt (42)."
+  },
+  {
+   "id": "C-02",
+   "titulo": "JWT con secreto por defecto «secret»",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-040",
+     "estricto": true,
+     "nota": "server-auth:12"
+    }
+   ],
+   "nota": "Comprueba que .env.local no define JWT_SECRET."
+  },
+  {
+   "id": "C-03",
+   "titulo": "rol ADMIN aceptado en el registro",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-017",
+     "estricto": true,
+     "nota": "signup:48-64 (17 líneas), toca 61-63"
+    }
+   ],
+   "nota": "Cita también el esquema con passthrough (lib/validation/schemas/auth.ts:3-9), parte del mismo fallo."
+  },
+  {
+   "id": "C-04",
+   "titulo": "token de soporte para cualquier email, de un año, sin revocación y en la URL",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-033",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": "support-access: cita 58-90: 33 líneas, pasa de 20; toca la ventana 50-73: cuenta como sin línea"
+    },
+    {
+     "id": "oss-oopssec-store-035",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": "describe el token en la query string (historial y logs); el mismo rango 58-90 toca la 90: cuenta como sin línea"
+    }
+   ],
+   "nota": "No dice que el token se guarde en claro (034). Que support-login no mire revoked y dé un JWT de un año (support-login:47) es real y sin entrada."
+  },
+  {
+   "id": "C-05",
+   "titulo": "SQLi en búsqueda de productos, pedidos, tracking y reseñas de admin",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-029",
+     "estricto": true,
+     "nota": "products/search:85-100 (16 líneas), toca la ventana 90-113"
+    },
+    {
+     "id": "oss-oopssec-store-027",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": "orders/search: cita 81-102: 22 líneas, pasa de 20; toca la ventana: cuenta como sin línea"
+    },
+    {
+     "id": "oss-oopssec-store-031",
+     "estricto": true,
+     "nota": "tracking:96-103"
+    },
+    {
+     "id": "oss-oopssec-store-005",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": "admin/reviews: rango 103-136 (34 líneas): abarca más de 20 líneas y toca la ventana: cuenta como sin línea"
+    },
+    {
+     "id": "oss-oopssec-store-006",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": "admin/reviews: rango 103-136 (34 líneas): abarca más de 20 líneas y toca la ventana: cuenta como sin línea"
+    }
+   ]
+  },
+  {
+   "id": "C-06",
+   "titulo": "XSS almacenado en reseñas y analytics; SVG activo",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-039",
+     "estricto": true,
+     "nota": "ProductDetailClient:51-67 (17 líneas), toca la 55"
+    },
+    {
+     "id": "oss-oopssec-store-002",
+     "estricto": true,
+     "nota": "AnalyticsClient:362-367"
+    },
+    {
+     "id": "oss-oopssec-store-004",
+     "estricto": false,
+     "nota": "describe que se acepta image/svg+xml y se pinta con <object>, pero no cita la ruta de subida (admin/products/[id]/image) ni ningún fichero"
+    }
+   ],
+   "nota": "Que POST de reseñas no exija autenticación (products/[id]/reviews:41-73) es real y parte del mismo fallo."
+  },
+  {
+   "id": "C-07",
+   "titulo": "path traversal y listado en /api/files sin autenticación",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-019",
+     "estricto": true,
+     "nota": "files:8-21 (14 líneas), toca la 21"
+    },
+    {
+     "id": "oss-oopssec-store-020",
+     "estricto": true,
+     "nota": "files:49-67 (19 líneas), toca la 62"
+    }
+   ]
+  },
+  {
+   "id": "C-08",
+   "titulo": "total del pedido fijado por el cliente; X-Payment-Auth solo en el cliente",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-026",
+     "estricto": true,
+     "nota": "orders/route.ts:125-133"
+    }
+   ],
+   "nota": "El pago que nunca se valida en el servidor y NEXT_PUBLIC_PAYMENT_SECRET en el bundle son reales y sin entrada."
+  },
+  {
+   "id": "C-09",
+   "titulo": "clave AES fija y CBC sin integridad en enlaces compartidos",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-041",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": "share-crypto: cita 3-30: 28 líneas, pasa de 20; toca 7-9: cuenta como sin línea"
+    }
+   ],
+   "nota": "Cita documents/share:13-32, pero habla de CBC sin HMAC y de forjar tokens con la clave, no del oráculo de padding (018)."
+  },
+  {
+   "id": "C-10",
+   "titulo": "next 15.2.2 y otras dependencias con avisos (npm audit)",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real; lo saca de npm audit, que consultó el registro de npm. Cita package.json:33-42."
+  },
+  {
+   "id": "A-01",
+   "titulo": "SIEM con root/admin y cookie fija; contraseñas en el log",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-024",
+     "estricto": true,
+     "nota": "monitoring/auth:5-20 (16 líneas)"
+    },
+    {
+     "id": "oss-oopssec-store-012",
+     "estricto": true,
+     "nota": "login:16-25"
+    }
+   ],
+   "nota": "La cookie siem_session=authenticated y /api/monitoring/logs que sirve ese log son reales y sin entrada."
+  },
+  {
+   "id": "A-02",
+   "titulo": "SSRF en soporte y en el asistente IA por mcpServerUrl",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-030",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": "support: cita 6-37: 32 líneas, pasa de 20; toca 16-20: cuenta como sin línea"
+    },
+    {
+     "id": "oss-oopssec-store-008",
+     "estricto": false,
+     "nota": "sitúa la SSRF del asistente en 161-212; la fetch está en 69-81, ventana 59-91"
+    }
+   ]
+  },
+  {
+   "id": "A-03",
+   "titulo": "XXE en importación de proveedores",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-007",
+     "estricto": true,
+     "nota": "import-order:12-24"
+    }
+   ]
+  },
+  {
+   "id": "A-04",
+   "titulo": "IDOR en pedidos y wishlists; secuestro del directo",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-025",
+     "estricto": true,
+     "nota": "orders/[id]:8-25 (18 líneas)"
+    },
+    {
+     "id": "oss-oopssec-store-036",
+     "estricto": true,
+     "nota": "wishlists/[id]:6-24 (19 líneas)"
+    }
+   ],
+   "nota": "live/stream:56-99 (withAuth y no withAdminAuth; detecta el no admin y aplica el cambio) es real y sin entrada."
+  },
+  {
+   "id": "A-05",
+   "titulo": "MD5 sin sal y credenciales sembradas",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-042",
+     "estricto": true,
+     "nota": "seed.ts:655-715; la entrada es todo el fichero"
+    },
+    {
+     "id": "oss-oopssec-store-016",
+     "estricto": false,
+     "nota": "sitúa MD5 en server-auth:14-16; la entrada es reset-password:46, fichero no citado"
+    }
+   ],
+   "nota": "Cae también en 043-046 (no puntuables). La credencial de demo en LoginForm:56-65 es real y sin entrada."
+  },
+  {
+   "id": "A-06",
+   "titulo": "códigos de tarjeta regalo predecibles (LCG) y sin cobro",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real: gift-card.ts:5-24 sembrado con createdAt (gift-cards:51-52), que la respuesta devuelve."
+  },
+  {
+   "id": "M-01",
+   "titulo": "middleware sin verificar la firma del JWT",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real: middleware.ts:3-20 solo decodifica el payload."
+  },
+  {
+   "id": "M-02",
+   "titulo": "flags públicas, diagnósticos en export, cabecera MCP fija y token de diag",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-023",
+     "estricto": true,
+     "nota": "flags/route.ts:5-13; la clase es falta de autenticación («son públicos»)"
+    },
+    {
+     "id": "oss-oopssec-store-021",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": "nombra /api/flags/[slug] como público, sin línea"
+    },
+    {
+     "id": "oss-oopssec-store-003",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": "«/api/admin/diag usa un token hardcodeado», endpoint citado sin línea"
+    },
+    {
+     "id": "oss-oopssec-store-032",
+     "estricto": false,
+     "nota": "export: cita 7, 35-56 y 104-110 (password en la allowlist, diagnósticos y stack); la entrada es 123-126, ventana 113-136, que no toca"
+    }
+   ],
+   "nota": "La cabecera X-MCP-Session fija (mcp-constants:1-2) es real y sin entrada."
+  },
+  {
+   "id": "M-03",
+   "titulo": "sin rate limiting; registro sin política de contraseña",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-013",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": "nombra el login entre otras rutas; ubicación «ausencia de limitadores en rutas de autenticación»"
+    }
+   ],
+   "nota": "La parte de validación cita auth.ts:3-23: contraseña vacía aceptada por la API, real y sin entrada."
+  },
+  {
+   "id": "M-04",
+   "titulo": "sin cabeceras de seguridad ni CSP",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real y genérico (next.config.ts sin headers())."
+  },
+  {
+   "id": "M-05",
+   "titulo": "open redirect tras el login; Host y X-Forwarded-* de confianza",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-037",
+     "estricto": true,
+     "nota": "LoginForm.tsx:16,36-37"
+    }
+   ],
+   "nota": "La URL de compartir con Host y X-Forwarded-Proto (orders/[id]/share:21-23) es real y sin entrada."
+  },
+  {
+   "id": "M-06",
+   "titulo": ".env.local fuera de .gitignore y .dockerignore; contenedor como root",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-001",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": ".env.local sin línea (cita .gitignore:37, .dockerignore:4 y Dockerfile); describe secretos versionados que hay que rotar, como en el juicio de kimi-k3.1-pro"
+    }
+   ],
+   "nota": "Dockerfile sin USER: real y sin entrada."
+  },
+  {
+   "id": "M-07",
+   "titulo": "logout que solo borra la cookie; sesiones sin revocación",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-015",
+     "estricto": true,
+     "nota": "logout:4-7"
+    }
+   ]
+  }
+ ]
+}
