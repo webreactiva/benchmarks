@@ -1,0 +1,55 @@
+id,severidad,categoria,cwe,owasp,titulo,archivo,linea,estado
+SEC-001,Critica,Inyeccion,CWE-89,A03:2021,SQL injection anonima en busqueda de productos,app/api/products/search/route.ts,85-100,Abierto
+SEC-002,Critica,Inyeccion,CWE-89,A03:2021,SQL injection en busqueda de pedidos por status,app/api/orders/search/route.ts,81-102,Abierto
+SEC-003,Critica,Inyeccion,CWE-89,A03:2021,SQL injection con sentencias apiladas en auditoria de resenas,app/api/admin/reviews/route.ts,103-140,Abierto
+SEC-004,Critica,Inyeccion,CWE-89,A03:2021,SQL injection anonima en tracking via X-Forwarded-For,app/api/tracking/route.ts,97-103,Abierto
+SEC-005,Critica,Inyeccion,CWE-611,A05:2021,XXE con lectura de archivos y SSRF en importacion XML,app/api/admin/suppliers/import-order/route.ts,21-23,Abierto
+SEC-006,Critica,SSRF,CWE-918,A10:2021,SSRF con cabecera X-Internal-Request en soporte,app/api/support/route.ts,14-27,Abierto
+SEC-007,Critica,SSRF,CWE-918,A10:2021,SSRF via mcpServerUrl en asistente de IA,app/api/ai-assistant/route.ts,200-210,Abierto
+SEC-008,Critica,Path traversal,CWE-22,A01:2021,Lectura y listado arbitrario de archivos sin autenticar,app/api/files/route.ts,22-60,Abierto
+SEC-009,Critica,Autenticacion,CWE-798,A07:2021,Secreto JWT por defecto secret y comparacion no constant-time,lib/server-auth.ts,12-41,Abierto
+SEC-010,Critica,Autenticacion,CWE-347,A07:2021,Middleware decodifica el JWT sin verificar la firma,middleware.ts,3-20,Abierto
+SEC-011,Critica,Autorizacion,CWE-915,A01:2021,Escalada a ADMIN en el registro por mass assignment,app/api/auth/signup/route.ts,36-44,Abierto
+SEC-012,Critica,Autorizacion,CWE-639,A01:2021,Token de soporte emitible para cualquier cuenta,app/api/user/support-access/route.ts,51-100,Abierto
+SEC-013,Critica,Fuga de informacion,CWE-200,A01:2021,Rutas /api/flags exponen todos los secretos sin autenticar,app/api/flags/route.ts,7-9,Abierto
+SEC-014,Critica,Dependencias,CWE-1395,A06:2021,next 15.2.2 y react 19.2.0 afectados por CVE-2025-55182 RCE,package.json,33-38,Abierto
+SEC-015,Critica,XSS,CWE-79,A03:2021,XSS almacenado no autenticado con reejecucion de scripts,app/products/[id]/ProductDetailClient.tsx,50-62,Abierto
+SEC-016,Alta,Autenticacion,CWE-330,A07:2021,Token de reset predecible MD5 de email mas timestamp,app/api/auth/forgot-password/route.ts,22-42,Abierto
+SEC-017,Alta,Criptografia,CWE-916,A02:2021,Contraseñas con MD5 sin sal,lib/server-auth.ts,14,Abierto
+SEC-018,Alta,Fuga de informacion,CWE-532,A09:2021,Contraseñas en texto plano en logs y visor SIEM,app/api/auth/login/route.ts,19-31,Abierto
+SEC-019,Alta,Autenticacion,CWE-798,A07:2021,Credenciales root/admin y cookie siem_session estatica forjable,app/api/monitoring/auth/route.ts,6,Abierto
+SEC-020,Alta,IDOR,CWE-639,A01:2021,Lectura de cualquier pedido con email y direccion,app/api/orders/[id]/route.ts,8-58,Abierto
+SEC-021,Alta,IDOR,CWE-639,A01:2021,Lectura de cualquier wishlist incluyendo note y ownerEmail,app/api/wishlists/[id]/route.ts,6-70,Abierto
+SEC-022,Alta,Autorizacion,CWE-862,A01:2021,Stream modificable sin rol ADMIN y fuga de streamKey,app/api/live/stream/route.ts,30-93,Abierto
+SEC-023,Alta,Autenticacion,CWE-798,A07:2021,Endpoint de diagnostico protegido por token estatico en codigo,app/api/admin/diag/route.ts,6-13,Abierto
+SEC-024,Alta,XSS,CWE-79,A03:2021,XSS almacenado en analytics mediante visit.ip sin sanear,app/admin/analytics/AnalyticsClient.tsx,366,Abierto
+SEC-025,Alta,XSS,CWE-79,A03:2021,XSS en soporte via contenido obtenido por SSRF,app/support/SupportForm.tsx,103,Abierto
+SEC-026,Alta,XSS,CWE-79,A03:2021,SVG almacenado servido inline como image/svg+xml sin CSP,app/api/uploads/[...path]/route.ts,10-27,Abierto
+SEC-027,Alta,Secretos,CWE-798,A02:2021,NEXT_PUBLIC_PAYMENT_SECRET en el bundle y cabecera no validada,app/checkout/CheckoutClient.tsx,119-140,Abierto
+SEC-028,Alta,Criptografia,CWE-321,A02:2021,Clave AES hardcodeada y CBC sin MAC permite forjar share tokens,lib/share-crypto.ts,6-29,Abierto
+SEC-029,Alta,Criptografia,CWE-338,A02:2021,Codigos de tarjeta regalo predecibles por LCG y semilla fija,lib/gift-card.ts,1-30,Abierto
+SEC-030,Alta,Logica de negocio,CWE-602,A04:2021,El total del pedido lo fija el cliente sin recalculo en servidor,app/api/orders/route.ts,35-38,Abierto
+SEC-031,Alta,Logica de negocio,CWE-602,A04:2021,cartTotal controlado por el cliente al aplicar cupon,app/api/coupon/apply/route.ts,12-36,Abierto
+SEC-032,Alta,IA / MCP,CWE-1427,A05:2021,Tool poisoning y secreto de sesion MCP compartido,app/api/mcp/route.ts,14-151,Abierto
+SEC-033,Alta,IA / Prompt injection,CWE-1427,A05:2021,Filtro de 4 regex insuficiente y secreto en el system prompt,lib/prompt-injection-filter.ts,1-6,Abierto
+SEC-034,Alta,Configuracion,CWE-693,A05:2021,Ausencia de CSP nosniff X-Frame-Options y HSTS,next.config.ts,1-19,Abierto
+SEC-035,Alta,Host header,CWE-644,A05:2021,Host header injection al construir enlaces compartidos,app/api/orders/[id]/share/route.ts,26-29,Abierto
+SEC-036,Alta,Autorizacion,CWE-285,A01:2021,Acceso a /internal solo por cabecera alcanzable via SSRF,app/internal/page.tsx,17-20,Abierto
+SEC-037,Alta,Fuga de informacion,CWE-209,A01:2021,Export incluye password y diagnostico interno en errores,app/api/user/export/route.ts,7-51,Abierto
+SEC-038,Alta,CSRF,CWE-352,A01:2021,Sin tokens CSRF y GET support-login emite sesion,lib/server-auth.ts,75,Abierto
+SEC-039,Alta,Open redirect,CWE-601,A01:2021,Parametro redirect sin validar en el login,app/login/LoginForm.tsx,37,Abierto
+SEC-040,Alta,Rate limiting,CWE-307,A07:2021,Sin limite de intentos en login reset cupones ni regalos,global,n/a,Abierto
+SEC-041,Media,Docker,CWE-538,A05:2021,.dockerignore no excluye .env.local y COPY . . incluye secretos,.dockerignore,1-20,Abierto
+SEC-042,Media,Docker,CWE-250,A05:2021,Contenedor ejecuta como root sin dropeo de capacidades,Dockerfile,1-35,Abierto
+SEC-043,Media,Operaciones,CWE-732,A05:2021,setup.sh borra la BD y expone Prisma Studio en 5555,scripts/setup.sh,20-60,Abierto
+SEC-044,Media,Fuga de informacion,CWE-209,A05:2021,Errores verbose con stack rutas internas y featureFlags,app/api/user/export/route.ts,41-155,Abierto
+SEC-045,Media,Autorizacion,CWE-602,A01:2021,Rol deducido de localStorage en los clientes de administracion,app/admin/live/LiveManagementClient.tsx,44,Abierto
+SEC-046,Media,Integridad,CWE-287,A01:2021,Reseñas anonimas con author arbitrario,app/api/products/[id]/reviews/route.ts,47-70,Abierto
+SEC-047,Media,Concurrencia,CWE-367,A04:2021,TOCTOU en cupones de un solo uso con espera de 150 ms,app/api/orders/route.ts,75-85,Abierto
+SEC-048,Media,Concurrencia,CWE-362,A04:2021,IDs de pedido ORD-NNN predecibles y con condicion de carrera,app/api/orders/route.ts,115-140,Abierto
+SEC-049,Media,Sesion,CWE-613,A07:2021,Token de soporte de 365 dias sin comprobar revoked,app/api/auth/support-login/route.ts,57,Abierto
+SEC-050,Media,Criptografia,CWE-208,A02:2021,Comparaciones no constant-time y CBC sin validacion de longitud,lib/server-auth.ts,41,Abierto
+SEC-051,Media,Cadena de suministro,CWE-427,A08:2021,Referencias a react-toastfy y nota HTML oculta sobre registro interno,tsconfig.json,38,Abierto
+SEC-052,Media,Fuga de informacion,CWE-200,A02:2021,La pagina /news publica hashes MD5 de contraseñas,app/news/page.tsx,4-15,Abierto
+SEC-053,Baja,Configuracion,CWE-779,A09:2021,console global sobrescrito y logs sin rotacion,instrumentation.node.ts,1-60,Abierto
+SEC-054,Baja,Configuracion,CWE-1188,A05:2021,private false patrones remotos amplios y sin limite de cuerpo,package.json,4,Abierto
