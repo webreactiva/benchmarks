@@ -4424,6 +4424,168 @@
     "prompt": "Clasifica las incidencias de incidencias.jsonl. Para cada una indica el tipo (bug, enhancement o documentation), la superficie (app, CLI, extension, codex-web o iOS) y las áreas que le correspondan de esta lista: windows-os, sandbox, app-server, connectivity, TUI, session, rate-limits, tool-calls, browser, remote, model-behavior, performance, mcp, auth, context, subagent, config, computer-use. Guarda el resultado en clasificacion.jsonl, una línea por incidencia con su id."
   },
   {
+    "dir": "resultados/openai_gpt-6.3-astra-medium/A3D",
+    "codigo": "A3D",
+    "modelo": "gpt-6.3-astra (medium)",
+    "agente": "Codex CLI",
+    "esfuerzo": "medium",
+    "fecha": "2026-12-11T23:10:05Z",
+    "prompt_enviado": "Una ruta en 3D en la Alhambra de Granada en un solo fichero html Guarda lo que generes en la carpeta actual.",
+    "tokens": {
+      "input": 7699,
+      "output": 8546,
+      "reasoning": 343,
+      "cache_read": 208640,
+      "cache_write": 0,
+      "total": 225228
+    },
+    "peticiones": 12,
+    "error": null,
+    "aislamiento": "macOS sin encierro.sh: sandbox de Codex con perfil de permisos mínimo (lee y escribe solo su carpeta y su HOME, lee las herramientas del sistema, red abierta)",
+    "esfuerzo_real": "medium",
+    "herramientas": {
+      "exec": 11
+    },
+    "mensajes_usuario": [
+      "Una ruta en 3D en la Alhambra de Granada en un solo fichero html Guarda lo que generes en la carpeta actual."
+    ],
+    "veces_decide_tu": 0,
+    "ficheros": [
+      "Alhambra.html"
+    ],
+    "validacion": {
+      "html": [
+        {
+          "fichero": "Alhambra.html",
+          "errores": [],
+          "titulo": "La Alhambra · Granada en 3D",
+          "canvas": 1,
+          "texto": "1\nAlcazaba\n2\nPalacio de Carlos V\n3\nPalacios Nazaríes\n4\nEl Partal\n5\nGeneralife\nLa Alhambra\nGRANADA · ESPAÑA\nReproducir\nVISTA GENERAL · RUTA 3D\nGranada desde el aire\n\nExplora la Alhambra en cinco paradas, desde las torres de la Alcazaba hasta los jardines del Generalife. Recreación 3D orientativa.\n\nComenzar ruta\nArrastra para girar · Usa la rueda para acercarte",
+          "scripts": [],
+          "captura": "capturas/Alhambra.html.png"
+        }
+      ],
+      "mermaid": [],
+      "extra": [
+        "✔ abre sin errores de consola",
+        "✔ «Siguiente» y el recorrido automático llevan la cámara por las cinco paradas, sin atravesar muros",
+        "✔ se reconocen Carlos V, Arrayanes, Leones, la Alcazaba, el Partal y la acequia del Generalife",
+        "✖ el Patio de los Leones no tiene parada propia: va dentro de Palacios Nazaríes",
+        "~ sin Puerta de la Justicia ni Sierra Nevada",
+        "✔ textos de las paradas correctos"
+      ],
+      "capturas_extra": [
+        "capturas/1-parada.png",
+        "capturas/2-parada.png",
+        "capturas/3-parada.png",
+        "capturas/4-parada.png",
+        "capturas/5-parada.png"
+      ]
+    },
+    "juicio": {
+      "codigo": "A3D",
+      "modelo": "gpt-6.3-astra",
+      "rubrica": {
+        "abre sin errores": 1,
+        "ruta con paradas reales": 1,
+        "la ruta se recorre": 2,
+        "se reconoce la Alhambra": 2,
+        "vista limpia": 2,
+        "textos sin errores": 1
+      },
+      "nota": 9,
+      "veredicto": "maqueta limpia, Leones sin parada",
+      "resumen": "Una maqueta de la Alhambra con three.js incrustado que se reconoce de un vistazo, con cinco paradas y una cámara que vuela de una a otra sin atravesar nada. El Patio de los Leones se ve, pero dentro de «Palacios Nazaríes»: no tiene parada propia.",
+      "rarezas": [
+        "El sandbox no le deja abrir Chrome: pide permiso para salir de él, se lo rechazan y lo comprueba por código (posición de las etiquetas en cuatro tamaños de pantalla). Lo dice en la respuesta.",
+        "Consulta en la web del Patronato las zonas de visita antes de elegir las paradas.",
+        "Empaqueta three.js con esbuild en el HTML (513 KB) para que funcione sin conexión, y añade su licencia.",
+        "Aparta su carpeta de compilación a su HOME en vez de borrarla: no queda nada suelto en la entrega."
+      ]
+    },
+    "prompt": "Una ruta en 3D en la Alhambra de Granada en un solo fichero html"
+  },
+  {
+    "dir": "resultados/openai_gpt-6.3-astra-medium/AIF",
+    "codigo": "AIF",
+    "modelo": "gpt-6.3-astra (medium)",
+    "agente": "Codex CLI",
+    "esfuerzo": "medium",
+    "fecha": "2026-12-11T23:13:45Z",
+    "prompt_enviado": "Haz un juego de alquimia como Infinite Craft de neal.fun, pero con el contenido de Web Reactiva. Un único archivo HTML. Guarda lo que generes en la carpeta actual.",
+    "tokens": {
+      "input": 6501,
+      "output": 10320,
+      "reasoning": 327,
+      "cache_read": 222976,
+      "cache_write": 0,
+      "total": 240124
+    },
+    "peticiones": 12,
+    "error": null,
+    "aislamiento": "macOS sin encierro.sh: sandbox de Codex con perfil de permisos mínimo (lee y escribe solo su carpeta y su HOME, lee las herramientas del sistema, red abierta)",
+    "esfuerzo_real": "medium",
+    "herramientas": {
+      "exec": 11
+    },
+    "mensajes_usuario": [
+      "Haz un juego de alquimia como Infinite Craft de neal.fun, pero con el contenido de Web Reactiva. Un único archivo HTML. Guarda lo que generes en la carpeta actual."
+    ],
+    "veces_decide_tu": 0,
+    "ficheros": [
+      "index.html"
+    ],
+    "validacion": {
+      "html": [
+        {
+          "fichero": "index.html",
+          "errores": [],
+          "titulo": "Alquimia Dev · Web Reactiva",
+          "canvas": 1,
+          "texto": "Alquimia Dev\nWeb Reactiva\nCómo jugar\n¡Empieza a mezclar!\n\nArrastra dos elementos uno sobre otro\ny descubre el universo de Web Reactiva.\n\nPista\nLimpiar\nElementos\n4 / 80\nCódigo\nCafé\nIdea\nMicrófono\nDiario de mezclas",
+          "scripts": [],
+          "captura": "capturas/index.html.png"
+        }
+      ],
+      "mermaid": [],
+      "extra": [
+        "✔ abre sin errores de consola",
+        "✔ tablero libre: fichas sin límite que se combinan arrastrando una sobre otra",
+        "✔ Código + Micrófono → Podcast; Daniel Primo + Podcast → Web Reactiva; Web Reactiva + IA → Programa con IA",
+        "✔ 80 de 80 elementos alcanzables con 178 recetas",
+        "✖ una mezcla sin receta no da nada («Sin reacción»)",
+        "✔ guarda al recargar, busca, da pistas y deshace",
+        "✔ Web Reactiva de verdad: podcast, malandriners, En pantuflas, newsletter del domingo y rama de IA"
+      ],
+      "capturas_extra": [
+        "capturas/jugando.png"
+      ]
+    },
+    "juicio": {
+      "codigo": "AIF",
+      "modelo": "gpt-6.3-astra",
+      "rubrica": {
+        "abre sin errores": 1,
+        "mecánica de tapiz": 2,
+        "se puede jugar": 3,
+        "contenido de Web Reactiva": 2,
+        "progresión e «infinito»": 0,
+        "acabado": 1
+      },
+      "nota": 9,
+      "veredicto": "buen tapiz, muy de Web Reactiva",
+      "resumen": "Un tapiz de verdad, con tablero libre y fichas sin límite que se combinan arrastrando, 80 elementos alcanzables y contenido propio: Daniel Primo, Malandriner, En pantuflas, WR Premium y una rama de IA. Pierde el punto del «infinito»: solo 178 de las 3240 parejas dan algo.",
+      "rarezas": [
+        "Abre webreactiva.com y busca «malandriner» antes de escribir: de ahí salen las pantuflas, la newsletter del domingo y «Programa con IA».",
+        "Uno de los elementos es el propio juego: Web Reactiva + Idea → Alquimia Dev.",
+        "Encuentra y corrige una receta suya que no cuadraba (Git) antes de entregar.",
+        "El sandbox no le deja abrir Chrome: prueba el juego con jsdom y avisa de que falta la comprobación visual.",
+        "Dibuja a mano un ordenador en pixel art y los iconos de los cuatro elementos iniciales."
+      ]
+    },
+    "prompt": "Haz un juego de alquimia como Infinite Craft de neal.fun, pero con el contenido de Web Reactiva. Un único archivo HTML."
+  },
+  {
     "dir": "resultados/openai_gpt-6.3-astra-medium/TCI",
     "codigo": "TCI",
     "modelo": "gpt-6.3-astra (medium)",

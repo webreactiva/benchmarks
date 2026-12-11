@@ -79,7 +79,7 @@ MWP (Mermaid de la arquitectura de Wikipedia) se retiró: casi todos los modelos
 | [ollama/mistral-large-4](resultados/ollama_mistral-large-4/README.md) | OpenCode | 2 | 2 | 8 | 5 | 6 | **4,0** | 56 | 2,4 M |
 | [nvidia/nemotron-3-ultra-550b-a55b:free](resultados/nvidia_nemotron-3-ultra-550b-a55b_free/README.md) | OpenCode | 2 | 3 | 4 | – | – | **3,0** | 32 | 0,6 M |
 | [ollama/beam](resultados/ollama_beam/README.md) | OpenCode | 2 | 3 | 4 | 1 | 6 | **3,0** | 82 | 3,6 M |
-| [gpt-6.3-astra (medium)](resultados/openai_gpt-6.3-astra-medium/README.md) | Codex CLI | – | – | – | – | 9 | **en curso** | 13 | 0,3 M |
+| [gpt-6.3-astra (medium)](resultados/openai_gpt-6.3-astra-medium/README.md) | Codex CLI | 9 | 9 | – | – | 9 | **en curso** | 37 | 0,8 M |
 
 ### Versiones superadas
 
@@ -106,6 +106,7 @@ Etiqueta de cada prueba en la que el modelo saca 9 o más (la rehace `scripts/es
 |---|---|---|---:|
 | [ollama/hy4](resultados/ollama_hy4/README.md) | OpenCode | Visual (9), Producto (10), Ejecución (10) | 5 de 5 |
 | [google/gemini-4-carbon](resultados/google_gemini-4-carbon/README.md) | OpenCode | Visual (9), Producto (10), Ejecución (9) | 5 de 5 |
+| [gpt-6.3-astra (medium)](resultados/openai_gpt-6.3-astra-medium/README.md) | Codex CLI | Visual (9), Producto (9), Volumen (9) | 3 de 5 |
 | [claude-fable-5-2](resultados/anthropic_claude-fable-5-2/README.md) | Claude Code | Visual (10), Ejecución (10) | 5 de 5 |
 | [claude-opus-5-5 (medium)](resultados/anthropic_claude-opus-5-5-medium/README.md) | Claude Code | Visual (9), Ejecución (10) | 5 de 5 |
 | [claude-sonnet-5-5 (medium)](resultados/anthropic_claude-sonnet-5-5-medium/README.md) | Claude Code | Visual (9), Ejecución (9) | 5 de 5 |
@@ -123,7 +124,6 @@ Etiqueta de cada prueba en la que el modelo saca 9 o más (la rehace `scripts/es
 | [gpt-6.2-sol (medium)](resultados/openai_gpt-6.2-sol-medium/README.md) | Codex CLI | Volumen (9) | 5 de 5 |
 | [gpt-6.2-astra (default)](resultados/openai_gpt-6.2-astra-default/README.md) | Codex CLI | Volumen (10) | 5 de 5 |
 | [gpt-6.2-astra (medium)](resultados/openai_gpt-6.2-astra-medium/README.md) | Codex CLI | Volumen (9) | 5 de 5 |
-| [gpt-6.3-astra (medium)](resultados/openai_gpt-6.3-astra-medium/README.md) | Codex CLI | Volumen (9) | 1 de 5 |
 | [ollama/glm-5.3-flash](resultados/ollama_glm-5.3-flash/README.md) | OpenCode | – | 5 de 5 |
 | [gpt-6-luna (medium)](resultados/openai_gpt-6-luna-medium/README.md) | Codex CLI | – | 5 de 5 |
 | [ollama/gemma4:31b](resultados/ollama_gemma4_31b/README.md) | OpenCode | – | 5 de 5 |

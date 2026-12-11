@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alquimia Dev · Web Reactiva</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#22221f;--sun:#ffda46;--paper:#fbfaf4;--line:#deded6}
+body{margin:0;color:var(--ink);font:15px Arial,sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#fffef9}
+h1,h2,p{margin:0}
+header,.row,footer,button,.search{display:flex;align-items:center}
+header{height:80px;padding:0 30px;border-bottom:2px solid;gap:12px}
+h1,h2,.intro strong{font-weight:900;letter-spacing:-1px}
+h1{font-size:26px}
+.brand{font:bold 14px monospace;letter-spacing:-.6px;border-left:1px solid #ccc;padding:6px 0 6px 19px;margin-left:7px}
+button,input{color:inherit;font:inherit}
+button{gap:9px;justify-content:center;cursor:pointer;background:transparent;border:none;font-weight:bold;padding:10px;border-radius:10px;touch-action:manipulation}
+button:hover{background:#eeeee7}
+button:active{transform:translateY(1px)}
+svg{width:21px;height:21px;flex-shrink:0}
+header button{border:1px solid var(--line)}
+#sound{margin-left:auto}
+main{flex:1;display:grid;grid-template-columns:1fr clamp(330px,26vw,410px);min-height:0}
+#board{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(#dcdcd1 1px, transparent 1.25px) center/22px 22px,var(--paper);user-select:none;touch-action:none}
+.intro{pointer-events:none;position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);width:95%;text-align:center}
+.intro strong{font-size:29px;display:block;margin:22px 0 10px}
+.intro p{line-height:1.55;color:#65655e;font-size:16px}
+#art{width:min(305px,65%,40vh);height:auto;display:block;margin:auto}
+aside{border-left:2px solid;padding:27px 22px 0;display:flex;flex-direction:column;min-height:0;background:#fff}
+.row{justify-content:space-between}
+h2{font-size:23px}
+#count{font:bold 14px monospace;background:#f4f3ed;padding:5px 9px;border-radius:7px}
+.track{height:9px;background:#eeeee8;margin:14px 0 23px;border-radius:6px;overflow:hidden}
+#progress{height:100%;background:var(--sun);transition:.3s}
+.search{gap:9px;padding:0 12px;border:1px solid #d5d5cd;border-radius:10px;height:44px;color:#787871;background:var(--paper)}
+input{min-width:0;flex:1;border:none;outline:none;background:none;font-size:14px;color:var(--ink)}
+.search:focus-within{outline:2px solid}
+#items{display:grid;grid-template-columns:repeat(2,1fr);align-content:start;gap:12px;flex:1;overflow:auto;padding:3px 4px 8px 2px;margin:17px -4px 0 -2px}
+.tile,.solid{background:white;border:2px solid var(--ink);box-shadow:2px 3px var(--ink);user-select:none}
+.tile{touch-action:none;cursor:grab;padding:10px 12px;min-height:55px;line-height:1.15;overflow-wrap:anywhere;letter-spacing:-.3px}
+.tile:hover,.solid:hover{background:#fff5c3}
+.tile svg,header>svg{width:32px;height:32px}
+header>svg{width:42px;height:45px}
+.emoji{font-size:25px}
+.piece{position:absolute;max-width:205px}
+.chosen,.tile.target,#hint{background:var(--sun)}
+#hint:hover{background:#ffe575}
+footer{position:absolute;bottom:25px;left:26px;right:26px;gap:12px;pointer-events:none}
+footer button{pointer-events:auto;padding:11px 15px}
+#undo{margin-left:auto}
+button:disabled{opacity:.55;cursor:default}
+.bottom{border-top:1px solid var(--line);padding:16px 0;display:flex;justify-content:space-between}
+.bottom button{font-size:14px}
+#notice{position:absolute;z-index:5;left:50%;transform:translateX(-50%);top:22px;max-width:92%;width:max-content;background:var(--ink);color:white;padding:13px 18px;font-weight:bold;border-radius:10px;text-align:center;pointer-events:none}
+[hidden]{display:none!important}
+dialog{border:2px solid;border-radius:16px;box-shadow:5px 5px;width:min(430px,92%);max-height:80dvh;padding:22px;line-height:1.55}
+dialog::backdrop{background:#25251e55}
+dialog p{margin:15px 0}
+dialog li{padding:9px 0;border-bottom:1px solid var(--line)}
+ol{padding-left:25px}
+.ghost{position:fixed;z-index:20;pointer-events:none;transform:rotate(-4deg);opacity:.94;background:#fff1a7}
+.pop{animation:pop .34s ease-out}
+@keyframes pop{0%{scale:.5;rotate:-9deg}65%{scale:1.14}100%{scale:1}}
+@media(max-width:760px){
+header{height:58px;padding:0 12px;gap:7px}
+header>svg{width:32px}
+h1{font-size:20px}
+.brand,#help span{display:none}
+main{grid-template-columns:100%;grid-template-rows:1fr min(35dvh,290px)}
+aside{border-left:none;border-top:2px solid;padding:10px 14px 0;display:grid;grid-template-columns:1fr 44%;grid-template-rows:auto 1fr auto;gap:8px}
+h2{font-size:17px}
+#count{font-size:12px;padding:4px}
+.track{display:none}
+.search{height:35px;padding:0 6px;gap:4px}
+.search input{font-size:16px}
+#items{grid-column:1/-1;margin:0;gap:9px;grid-template-columns:repeat(2,1fr)}
+.tile{min-height:43px;padding:6px;font-size:14px}
+.tile svg{height:26px;width:26px}
+.bottom{grid-column:1/-1;padding:0}
+.bottom button,header button{padding:7px}
+footer{bottom:14px;left:13px;right:14px;gap:8px}
+footer button{padding:7px 10px;font-size:13px}
+#art{width:min(23vh,220px)}
+.intro{top:43%}
+.intro strong{font-size:22px;margin:8px 0}
+.intro p{font-size:14px}
+}
+@media(pointer:coarse) and (max-width:760px){
+#items{grid-auto-flow:column;grid-template-rows:repeat(2,minmax(45px,1fr));grid-template-columns:none;grid-auto-columns:calc(50% - 6px)}
+#items .tile{touch-action:pan-x}
+}
+@media(pointer:coarse) and (min-width:761px){#items .tile{touch-action:pan-y}}
+@media(max-height:590px){#art{width:18vh}.intro{top:37%}.intro p{display:none}}
+</style>
+<header><span id="logo"></span><h1>Alquimia Dev</h1><span class="brand">Web Reactiva</span>
+<button id="sound" aria-label="Activar sonido"></button><button id="help" data-i="help"><span>Cómo jugar</span></button></header>
+<main>
+<section id="board" aria-label="Mesa de mezclas">
+<div class="intro" id="intro"><canvas id="art" width="360" height="228"></canvas><strong>¡Empieza a mezclar!</strong><p>Arrastra dos elementos uno sobre otro<br>y descubre el universo de Web Reactiva.</p></div>
+<div id="notice" role="status" hidden></div>
+<footer><button id="hint" class="solid" data-i="bulb">Pista</button><button id="undo" class="solid" data-i="undo" aria-label="Deshacer" title="Deshacer" disabled></button><button class="solid" data-i="trash" id="clean">Limpiar</button></footer>
+</section>
+<aside><div class="row"><h2>Elementos</h2><span id="count"></span></div>
+<div class="track"><div id="progress"></div></div>
+<label class="search"><span data-i="search" style="display:flex"></span><input id="query" type="search" placeholder="Buscar elementos…" aria-label="Buscar elementos"></label>
+<div id="items"></div>
+<div class="bottom"><button id="historyBtn" data-i="book">Diario de mezclas</button><button id="reset" data-i="reset" title="Reiniciar partida" aria-label="Reiniciar partida"></button></div></aside>
+</main>
+<dialog id="modal"><div class="row"><h2 id="heading"></h2><button id="closeBtn" aria-label="Cerrar" data-i="close"></button></div><div id="details"></div></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const paths={
+help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 5 2.2Q12 12 12 14 M12 17v.1',
+search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0 M16 16l5 5',
+bulb:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9Z M10 21h4',
+undo:'M9 4 3 10l6 6M3 10h11q7 0 7 6v3',
+trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
+book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',
+reset:'M4 10a8.6 8.6 0 1 1 1 7M4 4v6h6',
+off:'M3 9h4l5-4v14l-5-4H3ZM16 10l5 5m0-5-5 5',
+on:'M3 9h4l5-4v14l-5-4H3ZM16 9q3 3 0 6M19 6q6 6 0 12',
+close:'M5 5l14 14M5 19 19 5'}
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
+document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.i)))
+$('sound').innerHTML=icon('off')
+const ink='#242320',yellow='#ffda46'
+function pixel(k){
+let s='<svg aria-hidden="true" viewBox="0 0 32 32" shape-rendering="crispEdges" stroke="'+ink+'" stroke-width="2.4" stroke-linejoin="round">'
+if(k===0)s+='<path fill="#94c6ff" d="M2 5h28v22H2z"/><path fill="white" d="M2 11h28v16H2z"/><path fill="none" d="M11 15l-4 4 4 4m10-8 4 4-4 4m-3-9-4 10M5 8h2m2 0h2"/>'
+if(k===1)s+='<path fill="none" d="M10 9V6h2V2m6 7V6h2V2M23 14h6v7h-7"/><path fill="#ff976b" d="M4 12h20v11l-4 4H8l-4-4z"/><path stroke="white" d="M8 15v6"/><path d="M2 28h26"/>'
+if(k===2)s+='<path fill="#ffdc40" d="M12 24v-4l-5-5V8l5-5h8l5 5v7l-5 5v4z"/><path d="M11 25h10m-8 4h6M16 23v-7l-3-3m3 3 3-3M1 12h3m24 0h3M3 3l3 3m20 0 3-3" fill="none"/>'
+if(k===3)s+='<rect x="10" y="2" width="12" height="19" rx="6" fill="#c6a2ff"/><path d="M5 13v4a11 10 0 0 0 22 0v-4M16 27v3m-7 0h14M10 9h5m-5 4h5m2-4h5m-5 4h5" fill="none"/>'
+if(k===4)s+='<path fill="white" d="M10 2h12v4h-2v7l9 13v4H3v-4l9-13V6h-2z"/><path fill="#ffda46" d="M9 18h14l6 8v4H3v-4z"/><path d="M11 6h10M10 25h3m4-4h2M4 9h5M6.5 6v6M25 14h6m-3-3v6"/>'
+return s+'</svg>'}
+$('logo').outerHTML=pixel(4)
+// Ilustración de la mesa, en una cuadrícula de 120 × 76.
+const c=$('art').getContext('2d')
+c.scale(3,3)
+function r(x,y,w,h,color=ink){c.fillStyle=color;c.fillRect(x,y,w,h)}
+function box(x,y,w,h,color){r(x+2,y,w-4,h);r(x,y+2,w,h-4);r(x+2,y+2,w-4,h-4,color)}
+function sparkle(x,y,n,color){r(x-n,y,2*n+1,1,color);r(x,y-n,1,2*n+1,color);r(x-1,y-1,3,3,color)}
+const shade='#b0a999',cream='#f8efd9',gold='#efad27'
+r(13,66,95,3,'#dedace');r(25,69,69,2,'#dedace')
+box(37,8,51,48,shade);box(32,8,48,48,cream)
+r(35,10,41,2,'white');r(34,52,44,2,shade);r(80,12,2,40,'#d1cab8')
+for(let i=0;i<4;i++)r(83,34+3*i,3,1)
+box(37,14,38,28,'#655f56');box(39,16,34,24,yellow)
+r(41,18,30,2,gold);r(42,20,2,16,'#ffec82')
+for(let x of [49,61])r(x,24,3,6)
+r(52,32,8,2);r(50,30,2,2);r(60,30,2,2)
+r(45,30,4,2,'#ff9967');r(63,30,4,2,'#ff9967')
+r(38,46,5,4);r(39,47,3,2,'#9bda72');r(58,46,16,2);r(68,49,6,1,shade)
+box(37,54,46,5,shade)
+for(let i=0;i<4;i++){r(32-i*2,58+2*i,46+4*i,3);r(34-i*2,58+2*i,42+4*i,2,cream)}
+r(26,65,58,3);r(28,65,54,1,shade)
+for(let i=0;i<10;i++){r(35+i*4,59,3,1);r(33+i*5,61,3,1)}
+r(41,63,26,1);r(31,63,7,1);r(70,63,8,1)
+box(99,51,11,11,cream);r(101,54,6,5,'#fbfaf4');box(86,48,18,19,'#ff925f');r(88,50,14,2,'#823e26');r(89,53,2,9,'#ffd9a1');r(88,63,14,2,'#d96a44')
+for(let x of [91,97]){r(x,41,2,4,shade);r(x+2,37,2,4,shade);r(x,34,2,3,shade)}
+for(let i=0;i<6;i++){r(9+i*2,39+i*2,6,6);r(28-i*2,35+i*2,5,6)}
+for(let i=0;i<5;i++){r(11+i*2,41+i*2,3,3,'#85bf70');r(29-i*2,37+i*2,2,3,'#85bf70')}
+r(19,34,3,20);r(17,31,6,10);r(19,32,2,7,'#aad16e')
+box(13,54,14,13,'#c4abf5');box(11,51,18,6,'#dfcbff')
+sparkle(21,19,5,gold);sparkle(99,14,4,ink);sparkle(109,28,5,gold);sparkle(8,28,2,ink);sparkle(89,4,2,gold)
+</script>
+<script>
+const names=['Código','Café','Idea','Micrófono'],icons=names.map((_,i)=>pixel(i)),recipes=new Map()
+const key=(a,b)=>[Math.min(a,b),Math.max(a,b)].join('-')
+function add(a,b,id){recipes.set(key(a,b),id)}
+function recipe(a,b,symbol,name){
+add(a,b,names.length)
+icons.push('<span class="emoji">'+symbol+'</span>');names.push(name)}
+recipe(0,0,'🐞','Bug') //4
+recipe(0,1,'🧑‍💻','Developer')
+recipe(0,2,'🚀','Proyecto')
+recipe(0,3,'🎧','Podcast')
+recipe(1,1,'⚡','Cafeína')
+recipe(1,2,'📝','Borrador')
+recipe(1,3,'💬','Charla')
+recipe(2,2,'🧠','IA')
+recipe(2,3,'📜','Guion')
+recipe(3,3,'🎙️','Entrevista')
+recipe(5,3,'👨‍🎤','Daniel Primo') //14
+recipe(14,7,'🧨','Web Reactiva')
+recipe(5,5,'🤝','Comunidad')
+recipe(5,15,'🥷','Malandriner')
+recipe(9,15,'📨','Newsletter')
+recipe(18,1,'☀️','Domingo')
+recipe(16,10,'✈️','Telegram') //20
+recipe(16,15,'🏆','WR Premium')
+recipe(14,16,'🎓','Masterclass')
+recipe(5,1,'🥿','Pantuflas')
+recipe(23,14,'🏠','En pantuflas')
+recipe(17,17,'🎉','Malandriners')
+recipe(4,5,'🔎','Debug')
+recipe(4,0,'🧪','Test')
+recipe(27,0,'✅','TDD')
+recipe(6,5,'📦','MVP')
+recipe(6,0,'🌐','Web') //30
+recipe(30,0,'🟨','JavaScript')
+recipe(30,2,'🎨','CSS')
+recipe(30,9,'📄','HTML')
+recipe(31,30,'⚛️','React')
+recipe(31,8,'🟢','Node.js')
+recipe(30,5,'🖥️','Frontend')
+recipe(35,5,'🗄️','Backend')
+recipe(36,37,'🥞','Full stack')
+recipe(37,30,'🔌','API')
+recipe(11,2,'💭','Prompt') //40
+recipe(11,10,'🤖','ChatGPT')
+recipe(11,0,'✨','Copilot')
+recipe(11,5,'🦾','Agente')
+recipe(43,43,'🐝','Multiagente')
+recipe(43,39,'🔗','MCP')
+recipe(43,9,'📋','AGENTS.md')
+recipe(43,2,'🛠️','Skill')
+recipe(11,11,'🧩','LLM')
+recipe(48,9,'🪙','Token')
+recipe(48,4,'🫠','Alucinación') //50
+recipe(11,27,'📊','Evals')
+recipe(11,18,'📚','RAG')
+recipe(11,6,'🎸','Vibe coding')
+recipe(11,15,'🎯','Programa con IA')
+recipe(6,9,'📐','Spec')
+recipe(55,0,'📏','SDD')
+recipe(43,0,'🟠','Claude Code')
+recipe(43,27,'💻','Codex')
+recipe(0,29,'🌱','Git')
+recipe(59,16,'🐙','GitHub') //60
+recipe(59,0,'💾','Commit')
+recipe(60,61,'🔀','Pull request')
+recipe(62,5,'👀','Code review')
+recipe(27,60,'⚙️','CI/CD')
+recipe(64,6,'🚢','Deploy')
+recipe(65,4,'🔥','Viernes en producción')
+recipe(66,1,'🌙','Noche en vela')
+recipe(8,5,'🏃','Sprint')
+recipe(68,16,'🏁','Hackathon')
+recipe(6,16,'🧑‍🤝‍🧑','Open source')
+recipe(7,7,'📻','Temporada')
+recipe(7,12,'🎵','Episodio')
+recipe(18,30,'✍️','Blog')
+recipe(22,0,'🧰','Taller')
+recipe(22,22,'📺','Curso')
+recipe(17,6,'🏋️','Reto')
+recipe(18,18,'📬','Archivo')
+recipe(15,2,'🧪','Alquimia Dev')
+recipe(25,21,'👑','Leyenda reactiva')
+;[[7,5,14],[14,3,7],[14,0,15],[7,15,14],[14,9,18],[14,1,23],[16,5,17],[16,16,25],[7,16,15],[15,1,18],[15,3,7],[15,15,21],[14,2,12],[12,3,7],[10,3,13],[10,5,13],[7,3,72],[9,3,12],[6,2,29],[4,4,66],[4,1,26],[4,2,27],[4,27,26],[5,2,6],[8,1,67],[8,0,68],[9,0,33],[9,2,55],[9,9,73],[10,10,16],[11,3,41],[11,1,49],[11,9,40],[11,4,50],[40,11,41],[40,0,42],[41,0,58],[11,39,45],[11,43,44],[31,32,34],[32,33,30],[33,0,31],[30,30,39],[31,0,35],[0,16,70],[0,14,15],[5,7,14],[5,13,14],[15,16,21],[17,16,25],[15,10,20],[15,5,17],[15,11,54],[18,2,9],[7,2,12],[7,1,10],[14,13,7],[6,6,69],[6,1,68],[6,3,10],[0,10,7],[11,16,44],[11,7,54],[40,2,47],[43,5,58],[5,30,36],[2,16,76],[15,0,78],[15,30,73],[15,17,21],[5,8,68],[0,7,15],[0,18,73],[1,16,10],[2,10,12],[3,16,22],[2,8,11],[1,9,18],[5,9,55],[0,27,28],[7,9,72],[0,8,68],[5,11,43],[0,12,7],[0,13,7],[11,12,40],[3,8,10],[1,12,9],[2,13,12],[1,13,10],[4,6,26],[4,3,7],[4,15,76],[4,8,67],[8,8,67],[3,15,7],[59,59,61],[60,5,70],[61,61,62],[62,27,64],[0,37,39],[30,1,73],[15,18,19],[15,23,24],[23,1,19],[42,43,57],[43,40,47],[15,22,75],[16,18,25],[21,17,25],[5,22,74],[21,6,76],[25,15,79]].forEach(args=>add(...args))
+const storage='alquimia-dev-wr-1'
+let log=[]
+try{log=JSON.parse(localStorage.getItem(storage)||'[]').filter(([a,b,id])=>recipes.get(key(a,b))===id)}catch{}
+const known=()=>[0,1,2,3,...log.map(x=>x[2])]
+function save(){try{localStorage.setItem(storage,JSON.stringify(log))}catch{notify('El navegador no permite guardar la partida.')}}
+let pieces=[],selected=null,undoStack=[],timer,ctx,sound=false
+const board=$('board')
+function notify(msg,time=2800){
+clearTimeout(timer);$('notice').hidden=false;$('notice').textContent=msg
+timer=setTimeout(()=>$('notice').hidden=true,time)}
+function chime(notes){
+if(!sound)return
+ctx??=new AudioContext()
+notes.forEach((f,i)=>{
+let o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.09
+o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.25)
+o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.26)})}
+$('sound').onclick=()=>{
+sound=!sound;$('sound').innerHTML=icon(sound?'on':'off');$('sound').setAttribute('aria-label',sound?'Desactivar sonido':'Activar sonido');chime([440,660])}
+function tile(id){
+const e=document.createElement('button');e.className='tile';e.dataset.id=id
+e.innerHTML=icons[id]+'<span>'+names[id]+'</span>';return e}
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+function library(){
+const list=known(),matches=list.filter(id=>norm(names[id]).includes(norm($('query').value.trim())))
+$('items').replaceChildren(...matches.map(tile))
+if(!matches.length)$('items').textContent='Sin resultados'
+$('count').textContent=list.length+' / '+names.length
+$('progress').style.width=100*list.length/names.length+'%'}
+$('query').oninput=library
+function checkpoint(){
+undoStack.push(pieces.map(({id,x,y})=>({id,x,y})))
+if(undoStack.length>60)undoStack.shift()
+$('undo').disabled=false}
+function position(p){
+const w=p.e.offsetWidth,h=p.e.offsetHeight
+p.x=Math.max(w/2+6,Math.min(p.x,board.clientWidth-w/2-7))
+p.y=Math.max(h/2+6,Math.min(p.y,board.clientHeight-h/2-74))
+p.e.style.left=(p.x-w/2)+'px';p.e.style.top=(p.y-h/2)+'px'}
+function place(id,x,y){
+const e=tile(id),p={id,x,y,e}
+e.classList.add('piece');board.append(e);pieces.push(p);position(p);$('intro').hidden=true;return p}
+function discard(p){p.e.remove();pieces=pieces.filter(i=>i!==p);$('intro').hidden=!!pieces.length}
+function select(p){
+selected?.e.classList.remove('chosen');selected=p;p?.e.classList.add('chosen')}
+function combo(id,target,from){
+const result=recipes.get(key(id,target.id))
+select(null)
+if(result===undefined){notify('Sin reacción. Prueba otra pareja.');chime([220,165]);return}
+checkpoint()
+if(from)discard(from)
+discard(target)
+const p=place(result,target.x,target.y);p.e.classList.add('pop')
+if(!known().includes(result)){
+log.push([target.id,id,result]);$('query').value='';library();$('items').scrollTop=$('items').scrollHeight;$('items').scrollLeft=$('items').scrollWidth
+notify(known().length===names.length?'¡Colección completa! 🏆':'¡Descubrimiento! '+names[result])
+save();chime([523,659,784,1047])
+}else{notify(names[target.id]+' + '+names[id]+' = '+names[result],1800);chime([440,660])}}
+function tap(id,p){
+if(selected&&selected!==p){combo(id,selected,p);return}
+if(p){select(selected===p?null:p);return}
+checkpoint()
+const n=pieces.length
+select(place(id,board.clientWidth/2+(n?((n%3)-1)*155:0),(board.clientHeight-70)/2+(n?((n%5)-2)*66:0)))
+notify('Elige otro elemento para mezclar.',2000)}
+let drag
+function point(ev){const b=board.getBoundingClientRect();return [ev.clientX-b.left,ev.clientY-b.top]}
+function hit(x,y,from){return [...pieces].reverse().find(p=>p!==from&&Math.abs(x-p.x)<p.e.offsetWidth/2+13&&Math.abs(y-p.y)<p.e.offsetHeight/2+12)}
+document.addEventListener('pointerdown',ev=>{
+const e=ev.target.closest('.tile')
+if(drag||ev.button!==0)return
+if(!e){if(ev.target===board)select(null);return}
+e.setPointerCapture(ev.pointerId)
+drag={e,ptr:ev.pointerId,id:+e.dataset.id,p:pieces.find(p=>p.e===e),x:ev.clientX,y:ev.clientY}})
+document.addEventListener('pointermove',ev=>{
+const d=drag
+if(!d||d.ptr!==ev.pointerId)return
+if(!d.ghost){
+if(Math.hypot(ev.clientX-d.x,ev.clientY-d.y)<6)return
+d.ghost=tile(d.id);d.ghost.classList.add('ghost');document.body.append(d.ghost)
+if(d.p)d.e.style.opacity=.3}
+d.ghost.style.left=ev.clientX-d.ghost.offsetWidth/2+'px';d.ghost.style.top=ev.clientY-d.ghost.offsetHeight/2+'px'
+d.target?.e.classList.remove('target')
+d.target=hit(...point(ev),d.p);d.target?.e.classList.add('target')})
+function finish(ev){
+const d=drag
+if(!d||d.ptr!==ev.pointerId)return
+drag=null;d.ghost?.remove();d.target?.e.classList.remove('target');d.e.style.opacity=''
+if(ev.type==='pointercancel')return
+if(!d.ghost){tap(d.id,d.p);return}
+select(null)
+const [x,y]=point(ev)
+if(x<0||x>board.clientWidth||y<0||y>board.clientHeight){
+if(d.p){checkpoint();discard(d.p)}return}
+const target=hit(x,y,d.p)
+if(target){combo(d.id,target,d.p);return}
+checkpoint()
+if(d.p){Object.assign(d.p,{x,y});position(d.p)}
+else place(d.id,x,y)}
+document.addEventListener('pointerup',finish)
+document.addEventListener('pointercancel',finish)
+document.addEventListener('click',ev=>{
+const e=ev.target.closest('.tile')
+if(e&&ev.detail===0)tap(+e.dataset.id,pieces.find(p=>p.e===e))})
+function clearBoard(){select(null);pieces.forEach(discard);$('notice').hidden=true}
+$('clean').onclick=()=>{if(pieces.length)checkpoint();clearBoard()}
+$('undo').onclick=()=>{if(!undoStack.length)return
+clearBoard();undoStack.pop().forEach(p=>place(p.id,p.x,p.y));$('undo').disabled=!undoStack.length}
+let hintIndex=0
+$('hint').onclick=()=>{
+const ids=known(),choices=[...recipes].filter(([k,v])=>!ids.includes(v)&&k.split('-').every(i=>ids.includes(+i)))
+if(!choices.length)return notify('¡Ya tienes todos los elementos!')
+const [a,b]=choices[hintIndex++%choices.length][0].split('-')
+notify('Prueba con '+names[a]+' + '+names[b],5000)}
+function show(title,html){$('heading').textContent=title;$('details').innerHTML=html;$('modal').showModal()}
+$('closeBtn').onclick=()=>$('modal').close()
+$('help').onclick=()=>show('Cómo jugar','<p>Descubre los '+names.length+' elementos de Web Reactiva a partir de cuatro ingredientes.</p><p><b>Arrastra</b> un elemento a la mesa y suelta otro encima. También puedes tocar dos elementos de la colección, incluso el mismo dos veces.</p><p>Para mezclar una ficha de la mesa, tócala y elige otra. Arrástrala fuera de la mesa para quitarla.</p><p><b>Pista</b> propone una mezcla nueva. Deshacer y Limpiar solo afectan a la mesa. El diario guarda tus descubrimientos en este navegador.</p>')
+$('historyBtn').onclick=()=>show('Diario de mezclas',log.length?'<ol reversed>'+[...log].reverse().map(([a,b,v])=>'<li>'+names[a]+' + '+names[b]+' → <b>'+names[v]+'</b></li>').join('')+'</ol>':'<p>Aquí aparecerá la primera receta que uses para descubrir cada elemento.</p>')
+$('reset').onclick=()=>{
+show('¿Reiniciar partida?','<p>Se borrarán todos tus descubrimientos, el diario y la mesa.</p><div class="row"><button id="cancel">Cancelar</button><button class="solid" id="confirm">Borrar partida</button></div>')
+$('cancel').onclick=$('closeBtn').onclick
+$('confirm').onclick=()=>{clearBoard();log=[];undoStack=[];hintIndex=0;$('undo').disabled=true;$('query').value='';save();library();$('modal').close()}}
+new ResizeObserver(()=>pieces.forEach(position)).observe(board)
+library()
+</script>
+</html>
