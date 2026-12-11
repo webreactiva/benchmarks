@@ -1,0 +1,809 @@
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.1
+--------
+workdir: /private/var/tmp/bench/ws-f8ObawlK
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir] (network access enabled)
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2675c-151a-7d63-bf59-ec93693c2ea0
+--------
+user
+Clasifica las incidencias de incidencias.jsonl. Para cada una indica el tipo (bug, enhancement o documentation), la superficie (app, CLI, extension, codex-web o iOS) y las áreas que le correspondan de esta lista: windows-os, sandbox, app-server, connectivity, TUI, session, rate-limits, tool-calls, browser, remote, model-behavior, performance, mcp, auth, context, subagent, config, computer-use. Guarda el resultado en clasificacion.jsonl, una línea por incidencia con su id.
+codex
+Voy a revisar el formato y el contenido de `incidencias.jsonl` para clasificar cada incidencia y comprobar que el resultado conserve todos los identificadores.
+exec
+/bin/zsh -lc 'ls -la; wc -lc incidencias.jsonl; head -c 1200 incidencias.jsonl' in /private/var/tmp/bench/ws-f8ObawlK
+ succeeded in 0ms:
+total 1960
+drwxr-xr-x  3 daniel  staff      96 Dec 12 00:06 .
+drwxr-xr-x  3 daniel  wheel      96 Dec 12 00:06 ..
+-rw-r--r--  1 daniel  staff  999479 Dec 12 00:06 incidencias.jsonl
+     300  999479 incidencias.jsonl
+{"id": "codex-51098", "titulo": "0.160.0: --yolo ignored for new threads when TUI runs on managed app-server daemon / --remote", "texto": "### What version of Codex is running?\n\ncodex-cli 0.160.0 (Homebrew cask), managed app-server daemon 0.160.0, macOS 27.0 (arm64)\n\n### What issue are you seeing?\n\nOn 0.160.0, `codex --yolo` no longer gives **new** threads full access when the TUI runs on the managed app-server daemon. The thread is created with `approval_mode = on-request` and `sandbox_policy = {\"type\":\"managed\", file_system: restricted (cwd writable), \"network\":\"restricted\"}`. Commands that need network or local sockets fail (e.g. a local device bridge on `127.0.0.1:8710` → `Connect server failed`).\n\nThis is related to #49865 / #49088 (permissions lost after a daemon restart), but here the thread is **new**, not resumed:\n\n1. `codex --yolo` started at 12:37:18. The thread was created at 12:37:19 **inside the long-running managed daemon process** (logs_2.sqlite shows it under the daemon's pid, not the TUI's), and `state_5.sqlite` records `approval_mode=on-request`, `sandbox_policy.type=managed`, `network=restricted`.\n2. The same happens through a wrapper that s
+exec
+/bin/zsh -lc "python3 - <<'PY'
+import json,re
+for i,l in enumerate(open('incidencias.jsonl'),1):
+ d=json.loads(l); t=d['texto']
+ if 1<=i<=75:print(i, d['titulo'], '|', ' '.join(t[:95].split()).replace('### What version of Codex is running?','').replace('### What feature would you like to see?','+'))
+PY" in /private/var/tmp/bench/ws-f8ObawlK
+ succeeded in 14ms:
+python3: error: couldn't create cache file '/var/folders/t5/9g7c65x57rvftg9z6vf295k00000gn/T/xcrun_db-2eX0OKcE' (errno=Operation not permitted)
+python3: error: couldn't create cache file '/var/folders/t5/9g7c65x57rvftg9z6vf295k00000gn/T/xcrun_db-3WVGille' (errno=Operation not permitted)
+1 0.160.0: --yolo ignored for new threads when TUI runs on managed app-server daemon / --remote |  codex-cli 0.160.0 (Homebrew cask), managed app-server da
+2 [BUG] Ctrl+mouse wheel no longer changes Windows Terminal font size during Codex CLI | ### What version of Codex CLI is running? 0.159.2 ### What subscription do you have? Not speci
+3 Document supported lifecycle and capture controls for macOS exec_command | ## What is the type of issue? Documentation is missing or its applicability to the desktop too
+4 [macOS desktop] Migrated custom pet disappears from picker despite active service record | ### What version of the Codex App are you using (From “About Codex” dialog)? 26.930.51102 (bui
+5 “Ask for approval” is selected, and internet access approval succeeds, but publishing fails | ### What version of the Codex App are you using (From “About Codex” dialog)? 26.930.41038 ###
+6 [macOS app] Readable local chat rejects submissions with thread_not_found; archive/unarchive restores loaded state | ### What version of the Codex App are you using (From “About Codex” dialog)? Desktop release `
+7 app-server rejects every turn with "invalid cwd" once the daemon's own working directory is deleted, even when the request cwd is absolute | ## What happens The shared app-server daemon starts with the working directory of the first `c
+8 Daemon bootstrap reports success while its updater exits with SUN_LEN under a deep CODEX_HOME (Linux) | ## Behaviour On Linux with codex-cli 0.160.0, `app-server daemon bootstrap` successfully start
+9 Custom Slash Commands for reusable workflows/prompts | ### What variant of Codex are you using? CLI, Desktop App ### What feature would you like to
+10 Managed daemon auto-update restart kills in-flight turns without a terminal event and reloads threads with default permissions instead of Full access (0.160.0 → 0.160.1, macOS) | ### What happened macOS (arm64), managed app-server daemon with its own `CODEX_HOME`, several
+11 Pairing isn't working; I log in with Google—there's no error—but it gets stuck in a loop during the authorization flow for pairing ChatGPT on Android with Windows. | ### What version of the Codex App are you using (From “About Codex” dialog)? Versão 26.930.410
+12 For local PC "A" 's sessions, how to show and resume in web cloud app, and in another PC "B"? | Using clodex cli, sessions are stored in local PC disk. If using web cloud app, how to show and
+13 Android: allow viewing the dot computer's browser cookies | ### What variant of Codex are you using? Android app, version 1.2026.272 (20). ### What featu
+14 Approval prompts steal OS keyboard focus while I am typing in another application/window. | The keystroke intended for that application is then consumed by the Codex permission dialog and
+15 ChatGPT Web: pinned project folders are omitted from the Projects interface | ## Summary On **ChatGPT Web**, a project folder that has been pinned can disappear from the **
+16 Codex exec fails during in-process app-server initialization with read-only CODEX_HOME | Running Codex CLI inside a ChatGPT-managed cloud development container fails during startup wit
+17 [Linux Desktop 26.930.61225] automation_update fails loading app-native tool dispatcher after update | ### What version of the Codex App are you using? Linux desktop package 26.930.61225; bundled co
+18 Desktop app crashing after several seconds | ### What version of the Codex App are you using (From “About Codex” dialog)? 26.930.61225 ###
+19 Restore the Sparkle animation (maybe via config) | ### What variant of Codex are you using? CLI + Codex s
+20 Allow customizing user message background color in Codex CLI | ### What variant of Codex are you using? cli + In the
+21 Windows: background daemon still fails with "Access is denied (os error 5)" on Codex CLI 0.160.1 | ### What version of Codex CLI is running? codex-cli 0.160.1 ### What subscription do you have
+22 CLI turn off "Tip" | ### What variant of Codex are you using? CLI + Please
+23 Codex desktop app: show remaining usage limits and reset times in the header | ### What variant of Codex are you using? App — Codex desktop app on Windows ### What feature
+24 dot cloud task creation and continuation fail with AppServerBackendRequestError / UNKNOWN while manual creation works | On October 6, 2026, manually creating a new cloud task worked, but dot-initiated creation of ne
+25 error | Mijn goedgekeurde vervanging van Supervisor31 door32 wordt geblokkeerd met “blocked by policy”,
+26 Command Center: preserve selection and keep the list visible when deleting chats | ### What version of Codex CLI is running? Installed version in the reporting environment: `cod
+27 Queued follow-up inputs: Text is not copyable | ### What version of Codex CLI is running? v0.160.0-alpha.6 ### What subscription do you have?
+28 Can't run codex on my device but works on other devices with the same account. It keeps reconnecting. | ### What version of Codex CLI is running? codex-cli 0.160.1 ### What subscription do you have
+29 Codex GitHub review reacts with 👀 but never starts review job on org-owned repo | ### What issue are you seeing? Codex GitHub code review acknowledges @codex review comments wi
+30 Windows Work mode — app screenshots unreadable in cloud mode | ### What version of the Codex App are you using (From “About Codex” dialog)? Versión 26.930.61
+31 Shared daemon replays stale unrecognized-config warnings after config.toml is corrected | ### What version of Codex CLI is running? codex-cli 0.160.1 (Homebrew). The running managed ap
+32 [dot][Voice] Calls fail across iOS/macOS; web dot page also fails to load | ### What issue are you seeing? Dot calls fail on iPhone and macOS. I also observed a separate
+33 codex exec reports edits it never made: exits 0 after ~8 s with no file changes and a final message saying the change was done | ### What version of Codex CLI is running? codex-cli 0.160.0 (Homebrew cask) ### What subscript
+34 [macOS] Send button remains disabled in new chats after update; existing chats still work | ### App version ChatGPT macOS desktop app 26.1002.51308, build 13417 (verified from the instal
+35 [macOS][Work] Send stays disabled with a non-empty prompt; Chat-to-Work computer-use handoff works | ### What version of the Codex App are you using (From “About Codex” dialog)? 26.1002.51308 (la
+36 [Windows 26.1002.51308] New Work first prompt disabled after update; existing Work chats and Codex still work | ### What version of the Codex App are you using (From “About Codex” dialog)? 26.1002.51308 (pr
+37 [Windows][26.1002.51308] New Work chats cannot send from home after update; existing chats still work | ### What version of the Codex App are you using (From “About Codex” dialog)? 26.1002.51308 ##
+38 [Dots] Cloud Firefox CA restoration requires manual takeover; reported cross-account inconsistency | ## Verified current case A fresh Firefox 157.0.1 installation on the dot's Linux cloud compute
+39 [Windows] Elevated sandbox refresh blocks command execution: MAXIMUM_ALLOWED causes error 32 on active runtime files | ## Summary After the October 7 update, the Windows app repeatedly failed to complete Windows s
+40 ChatGPT/Codex Linux crashes during KDE appearance changes: SIGSEGV at libqt6_shim.so + 0x1230 | # [codex-theme-crash-evidence-2026-10-07.zip](https://github.com/user-attachments/files/33145
+41 Windows elevated sandbox: root-only ACL grants open loaded runtime files for write (os error 32), so every setup refresh fails | ### What version of the Codex App are you using (From "About Codex" dialog)? 26.1002.6548.0 (b
+42 Can't create new conversations in Work mode | ### What version of the Codex App are you using (From “About Codex” dialog)? 26.1002.51308 ##
+43 Computer Use doesn't exist | ### What version of the Codex App are you using (From “About Codex” dialog)? Version 26.930.61
+44 no-active-thread-01a11600-adcc-7c02-b0a3-e267669dea1a | ### What version of the Codex App are you using (From “About Codex” dialog)? Powered by Codex
+45 Desktop: Work cloud mode cannot send messages (lockdown-mode check error), while local Codex and web remain usable | ### Summary In the ChatGPT desktop application, **Work cloud mode cannot send messages** and c
+46 Codex for Windows: elevated sandbox setup fails on every launch after update (os error 32 on node_repl.exe) | ### What version of the Codex App are you using (From “About Codex” dialog)? 26.1002.7124.0 #
+47 Migrated Legacy Codex Cloud environment becomes “Shared by me” and cannot be edited or deleted by its owner | ### What issue are you seeing? I migrated an environment from Legacy Codex Cloud to the new Co
+48 New chats are blocked by “Couldn’t load workspace settings” on a personal Plus account | ### What version of the Codex App are you using (From “About Codex” dialog)? 26.1002.52244 (Bu
+49 Windows WinGet package cannot start app-server daemon: "the CLI package does not match this platform or executable" | ## Description The official Codex CLI package installed via WinGet cannot start the app-server
+50 [macOS 26.1002.52244] Startup always ends in "ChatGPT hit a snag" (AggregateError in auth/account sync; durable host fs/readFile without environmentId) | ### What version of the Codex App are you using? ChatGPT desktop 26.1002.52244 (Codex Framewor
+51 Windows sandbox setup fails with error 32 on node_repl.exe, blocking shell execution and browser automation | ### What version of the Codex App are you using (From “About Codex” dialog)? Codex: 26.1002.52
+52 [macOS][Dots] Emoji reaction picker is clipped at the bottom of the window | ### What version of the Codex App are you using (From “About Codex” dialog)? ChatGPT desktop 2
+53 Managed daemon 0.161.0 and CLI 0.160.1 mismatch: startup prompt omits CLI upgrade guidance | ### Issue Codex CLI 0.160.1 encounters a startup compatibility prompt when connecting to manag
+54 ModRetro Chromatic emulator_close fails: recording access lease changed | ## Summary The ModRetro Chromatic Codex plugin can build and boot a new disposable project, bu
+55 Windows elevated sandbox blocked by runtime ACL sharing violation; local access-mask probe and verified recovery | ## Summary Windows elevated sandbox initialization fails before ordinary shell commands or Node
+56 [dot/macOS] Readable local tasks cannot be continued reliably; cancellation/approval errors and stale disconnect notifications | ### What version of the Codex App are you using (From “About Codex” dialog)? - Running desktop
+57 daemon restart accepts --enable but preserves a conflicting saved feature override | ### What version of Codex CLI is running? `codex-cli 0.161.0`; managed daemon `0.161.0`. ###
+58 Terminal is still getting coopted | ### What version of Codex CLI is running? latest ### What subscription do you have? pro ###
+59 Windows browser runtime provisioning fails only while desktop app is running; closed-app sandbox check passes | ### Environment - Windows 10 Pro, build 19045, 64-bit - Desktop MSIX package: `OpenAI.Codex_26.
+60 Agent allocated an unapproved paid GPU during recovery; repeated generated guard and transfer failures | ## Summary During an ongoing paid RunPod training-recovery task in Codex desktop on Windows, th
+61 Post-handoff recovery prints insertion text for a pending Vim Replace key | Recovery printing can show the wrong unsent draft when a held key belongs to Vim Replace. This
+62 Windows CLI 0.160.0: read-only codex exec fails initializing in-process app-server (os error 5), including --no-daemon | ## Summary A standalone Windows desktop helper invokes the bundled Codex CLI for a separate, re
+63 Linux Desktop: inactive-window resume guard floods journal with 442–572 info messages/sec | ## Summary Codex Desktop on Linux repeatedly writes the same informational message to the syst
+64 ChatGPT macOS: Dock badge “1” persists with no unread items and “Mark all read” disabled | ### App version ChatGPT desktop app 26.1002.52244. ### Subscription Not specified. ### Plat
+65 Voice chat in Codex not working | ### What version of the IDE extension are you using? Codex 26.1002.51308 and Codex audio 26.10
+66 macOS Desktop 26.1002.52244: all "Ran Command" entries cannot expand (ChatGPT Pro, GPT-6.1 Sol Max) | ### What version of the Codex App are you using (From “About Codex” dialog)? 26.1002.52244. Th
+67 Linux Desktop: add “Open link in external browser” to link right-click context menu | ### What variant of Codex are you using? App + ### Req
+68 Projects missing from Windows desktop app after upgrade, still visible in browser | ### What version of the Codex App are you using (From “About Codex” dialog)? 26.1002.52244 ##
+69 Windows Codex Desktop: node_repl fails with SHARING VIOLATION during sandbox ACL initialization (os error 32) | ### What version of the Codex App are you using (From “About Codex” dialog)? Codex Desktop for
+70 Migrated personal Codex Cloud environment becomes workspace-managed and cannot be edited or deleted | I migrated a legacy Codex Cloud environment to the new Codex Cloud experience from a personal C
+71 macOS: ChatGPT/Codex desktop 26.928.21956 repeatedly crashes on Chrome_IOThread (SIGTRAP; 4 occurrences) | ### What version of the Codex App are you using (From “About Codex” dialog)? 26.928.21956 (bui
+72 Windows: daemon installation fails with os error 5 when renaming its staging directory | ### What version of Codex CLI is running? 0.161.0 ### What subscription do you have? API ##
+73 Desktop: restore a supported Reload Window action in production builds | ### Request Please restore a supported **Reload Window** action for Codex Desktop production b
+74 Withdrawn | 
+75 Windows sandbox consistently fails with setup refresh had errors | ### What version of the Codex App are you using (From “About Codex” dialog)? Version 26.1002.5
+
+exec
+/bin/zsh -lc "node -e 'require(\"fs\").readFileSync(\"incidencias.jsonl\",\"utf8\").trim().split(\"
+\").map(JSON.parse).forEach(({titulo, texto:t},i)=>{if(++i>=76&&i<=300) console.log(i, t.includes(\"What feature would\")?\"+\":t.includes(\"type of issue?\")?\"D\":\"\", t.slice(0,90).match(/IDE extension|Codex CLI|Codex App/)?.[0]??\"\", titulo)})'" in /private/var/tmp/bench/ws-f8ObawlK
+ exited 1 in 927ms:
+[eval]:1
+require("fs").readFileSync("incidencias.jsonl","utf8").trim().split("
+                                                                    ^
+Expected ',', got 'string literal'
+
+SyntaxError: Invalid or unexpected token
+    at makeContextifyScript (node:internal/vm:185:14)
+    at compileScript (node:internal/process/execution:383:10)
+    at evalTypeScript (node:internal/process/execution:256:22)
+    at node:internal/main/eval_string:74:3
+
+Node.js v22.23.2
+
+exec
+/bin/zsh -lc "node -e 'require(\"fs\").readFileSync(\"incidencias.jsonl\",\"utf8\").trim().split(\"\\n\").map(JSON.parse).forEach(({titulo, texto:t},i)=>{if(++i>=76&&i<=300) console.log(i, t.includes(\"What feature would\")?\"+\":t.includes(\"type of issue?\")?\"D\":\"\", t.slice(0,90).match(/IDE extension|Codex CLI|Codex App/)?.[0]??\"\", titulo)})'" in /private/var/tmp/bench/ws-f8ObawlK
+ succeeded in 0ms:
+76   Windows taskbar unread badge disappears briefly, then returns despite no visible unread chats
+77  Codex App Linux: ChatGPT becomes the fallback browser without user selection, then hides “Open in external browser”
+78  Codex CLI Codex CLI 0.161.0 blocks same-version shared app-server over api_key_model_discovery default
+79   [Windows] Codex Desktop sandbox setup fails with error 32 on node_repl.exe — local execution completely blocked
+80  Codex App Windows desktop: hidden Pages prewarm renderer causes runaway conversation-resume loop
+81  Codex App [macOS][dot] 26.1002.52244: local Mac stays Offline, reconnect setup fails, and Computer-thread sends stall
+82   (5-hour) token usage window decrease?
+83  Codex App [macOS][26.1002.52244] Desktop won't load account/usage data — JWT has no chatgpt_account_id, everything returns 432
+84   [Withdrawn] Codex App safety interruption report
+85 + Codex CLI CLI: opt-in compact status line with consumed-usage bars
+86   Existing dot disappears from Windows desktop app and web after restart, but remains accessible on iPad
+87  Codex App [Windows] Maximizing ChatGPT causes system-wide Wi-Fi loss with Intel AX210 driver errors
+88   [Dots][Android] Messages arrive in chat but no push notifications on Motorola Edge 60 Fusion
+89   Default proxy connectivity in Codex Cloud broken
+90  Codex App [Windows] All commands fail: "setup refresh had errors"
+91  Codex App macOS desktop: Crashpad/pending reached 168 GB and keeps growing after cleanup
+92   Withdrawn
+93  Codex App Windows: local commands fail with “helper_unknown_error: setup refresh had errors”
+94   Windows dot-created local tasks appear in sidebar only after opening from Completed
+95   Windows sandbox setup fails on loaded computer-use DLL (error 32)
+96  Codex CLI copy past issue in remote ssh terminal
+97   Codex Security 0.1.32 — Python MCP generates pycache files and repeatedly breaks plugin integrity verification
+98   Windows 26.1002.52244: browser control blocked by node_repl.exe sharing violation after reboot
+99   Codex Cloud: Library ZIP transfer returns HTTP 403; uploaded attachments remain unreadable sediment references
+100  Codex App Windows dot cannot access connected PC: “setup refresh had errors” / node_repl.exe sharing violation
+101  Codex App New chat fails with "Failed to load workspace settings" after update to 26.1002.52244 — /accounts/check now hard-fails when DeviceCheck token generation fails (macOS)
+102   [Windows Codex Desktop 26.1002.7124.0] stdio MCP initializes and tool catalog builds, but tools are missing from Desktop chat (CLI works)
+103  Codex App Desktop follow-up appears unanswered while wait_agent is active on a remote host (triage request)
+104  Codex CLI CLI 0.162.0 panics at terminal_hyperlinks.rs:392: UTF-8 boundary inside ➡ while rendering Chinese text
+105   Codex CLI: clipboard failures, goal continuity loss, Astra Max discrepancy, and subagent usage/control issues
+106  Codex App The Codex app stops working and closes after 38 seconds.
+107  Codex App Astra accounting: 2.26x combined allowance + credit burden per price-weighted workload between reset cycles
+108   macOS: Chrome extension enabled but desktop app reports “Not installed”
+109   [macOS Desktop 26.1002] Queued messages never send; stopping or forking chat is required, with submission timeout
+110  Codex App Codex Windows Desktop – Shell fails to start: sandbox setup refresh / OS error 32
+111  Codex App [Windows] delegated tasks fail before shell startup with “setup refresh had errors”; logs report error 32 on node_repl.exe
+112  Codex App Codex Desktop Windows sandbox initialization fails with a locked node_repl.exe
+113  Codex CLI [TUI] Mouse capture blocks terminal-native right-click paste —   please add a config opt-out
+114   [Dots] Cloud execution failures (duplicate)
+115  Codex CLI v0.161.0 when copy Chinese language text from screen, pasted text is garbled text
+116  Codex CLI codex exec prints the same unchanged diff three times with hooks disabled
+117  Codex CLI codex exec prints the same unchanged diff three times with hooks disabled
+118   [macOS Desktop] Japanese renders as boxed question marks in code within sent user messages and assistant responses
+119 +  Keep task positions stable in the agent dashboard
+120  Codex CLI Windows elevated sandbox setup refresh fails with os error 32 in 0.162.0-alpha.2
+121   Withdrawn: submitted through the wrong GitHub account
+122   GitHub @codex review remains stuck after org-transfer connector rebinding (👀 persists, no review)
+123  Codex App Windows: persistent workspace settings Cloudflare 403; sending during Retry can start a chat
+124  Codex App GPT-6.1 Sol Ultrafast is not showing up
+125  Codex CLI I am seeing persistent false-positive invalid_prompt errors with the GPT-6 model family.
+126  Codex App Persistent command-execution failure on connected Windows computer
+127   Desktop: web-saved Codex custom instructions not picked up in a fresh local chat
+128  Codex App 20572b4a-ecf7-4446-b9f2-264e9a15ba19
+129   Windows sandbox: process creation fails with setup refresh had errors while full access works
+130   Windows dot local delegation: sandbox setup refresh keeps failing
+131   [TUI] “This server is not managed by Codex” obscures daemon ownership and safe recovery
+132   [Bug] Codex returns 503 "Unable to verify Daybreak Blue access" during normal GPT-6.1 Sol session
+133   Linux sandbox 0.162: deny_read entries that name the same file through a symlink fail with "Unable to mount source on destination: No such file or directory"
+134   VS Code Codex dictation fails with HTTP 403 cloudflare_challenge
+135   Windows app intermittently renders raw UI/HTML-like markup instead of formatted response
+136   GitHub connector review blocks authorized blob uploads when payload is omitted
+137  Codex CLI Ultrafast unavailable in Codex CLI v0.162.0 on Pro 500: missing command and fallback to Standard
+138  Codex CLI TUI: Allow selecting and copying text from tips
+139  Codex CLI TUI converts an unsupported service_tier to default before core can emit its warning
+140  Codex CLI CLI/TUI: Make spawned subagent navigation and Alt+arrow shortcuts discoverable
+141   [Windows] OS error 32 / sandbox setup failure persists after latest Desktop update
+142   App-server logs "Connection reset without closing handshake" on every TUI startup
+143  Codex App ChatGPT Work and Codex "In the cloud" mode cannot be selected
+144  Codex App [dot] Tools report “user cancelled MCP tool call” without any cancellation or approval prompt
+145   Model behavior: unsupported hypothesis replaces reported bug, followed by acknowledgement without follow-through
+146  Codex App Windows app: project changes affect another open window
+147  Codex CLI In-TUI /review never dispatches the Stop hook (no Stop or SubagentStop when the review turn ends)
+148   Withdrawn
+149   GPT-6 reasoning effort appears to have been retarded even when set to High
+150  Codex CLI CLI: Left Arrow "for agents" stops working after the displayed thread is archived externally
+151  IDE extension VS Code extension: dictation fails with “Dictation stopped”
+152   Feature request: Intent-aware orchestration across Chat, Work, and Codex
+153   Withdrawn by reporter
+154  Codex App [Windows] Codex unified exec fails with CreateProcessAsUserW error 5 despite working PowerShell terminals
+155  IDE extension [VS Code] Codex secondary sidebar breaks mouse text selection in Jupyter notebooks
+156  Codex CLI install.sh: verify_archive_digest clobbers global archive_path, overwriting checksum manifest with package archive
+157   [macOS][Permissions] Agent inferred email outreach from research “full send” and attempted Outlook access before consent
+158  Codex CLI MobaXterm SSH: text paste triggers image clipboard error; --no-alt-screen fixes it (CLI 0.162.1)
+159  Codex App [macOS] ChatGPT 26.1007.30912 crashes ~60-100s after launch, SIGTRAP at identical Codex Framework offset 0x475d754 (7/7 reproductions)
+160   Withdrawn by author
+161  Codex App Projects not listed in the Desktop App
+162 +  codex-utils-pty: let a caller observe an exited PTY child before the waiter reaps it
+163  Codex App Running Codex task Threads disappreared
+164   Windows desktop loses local project catalog after unexpected power restart; retained database projects are not restored in the sidebar
+165  Codex App Historical reasoning double-counted in 0.162.0-alpha.17.2, causing premature auto-compaction
+166  Codex App [Bug] Frequent reminders：Selected model is at capacity. Please try a different model.
+167   Codex Desktop: Show active Git branch prominently above the chat composer to prevent wrong-branch edits
+168 + Codex CLI Feature Request: Show Authenticated ChatGPT Account in Codex CLI
+169   [macOS desktop] Stream processing errors recur after moving work to a fresh conversation
+170  IDE extension [VS Code] Regression: dragging files into Codex chat no longer works
+171   Backend ends HTTP Responses streams at ~900 s and closes websocket turns (1000/1012) before response.completed on long gpt-6.1-sol reasoning turns
+172   Intercom MCP login reports success but initialization still returns Auth required in fresh tasks
+173   [codex-web][Regression] Usage page takes ~5 seconds to load and feels sluggish after redesign
+174   Withdrawn report
+175   Withdrawn
+176   Withdrawn by reporter
+177  Codex App Selected model is at capacity. Please try a different model.
+178   Withdrawn: web query accessibility report
+179   Feature request: automatically resume parent Codex session when delegated subagents finish
+180  Codex App macOS desktop unexpectedly switches an existing chat to New Chat; hidden Pages prewarm navigation suspected
+181  Codex App Recurring Codex Errors: SSE Idle Timeout & Model At Capacity
+182  Codex CLI CLI: Removes leading tabs from display
+183   [VS Code][Regression] Code comprehension quality down across GPT-6.1 Sol / GPT-6 Astra / GPT-5.6 Sol, with severe latency; web works better
+184   Withdrawn — please remove this issue
+185  Codex CLI Frequent "Selected model is at capacity" error on two separate Pro accounts
+186  Codex App Approved permissions, but write_stdin is blocked by sandbox_approval=false
+187  Codex CLI /subagents keeps unavailable threads selectable and places newly spawned agents at the bottom
+188  Codex App [Windows] GPT-6.1 Sol still defaults to 373K / 354K effective after 500K announcement; updater reports up to date
+189 +  TUI: let syntax themes color markdown prose, not just inline code
+190   [VS Code] LaTeX rendering broken in 26.1007.21434
+191  Codex App Windows ChatGPT Codex App: WSL agent exec_command fails with CreateProcess os error 2
+192   Permissions and Syncing bug
+193  Codex CLI Windows MXC sandbox causes Python executable path resolution warning
+194  Codex App Codex app auto-review blocks CapCut access after failed export
+195   [WITHDRAWN] Not a product bug report
+196   [WITHDRAWN] Not a product bug report
+197   [CLI] `codex agents` checks launch-directory trust before opening the overview
+198   [TUI] Resumed in-progress turns reset the elapsed-time indicator
+199  IDE extension Codex WebView assets return HTTP 401 in VS Code Remote WSL after VS Code 1.141.1 update
+200  Codex CLI Selected model is at capacity. Please try a different model.
+201  Codex App [macOS] Update checks fail because appcast endpoint returns HTTP 520
+202   Feedback
+203  Codex CLI TUI renders an assistant message twice when a tool call interleaves between the streamed delta and item completion
+204  Codex CLI CLI: same-host --remote unix:// silently uses daemon cwd unless --cd is supplied
+205   Withdrawn by author
+206   [Windows Desktop 26.1007.9446.0] Stable app starts headlessly with no renderer or window after Store update and clean reinstall
+207   Delegated agents lose local Docker access and report false usage-limit errors for goals
+208   Conversation history skips completed turns after app update
+209  Codex App Windows Codex Desktop command execution hangs when features.prefer_mxc=true
+210  Codex CLI CLI Mermaid renderer rejects <br/> line breaks in node labels
+211   Feature request: support Firefox/Gecko instead of Chromium for Codex browsing
+212  Codex CLI Hangs after a while
+213   codex-arg0: reuse inherited PATH aliases when CODEX_HOME is read-only inside sandboxed sub-processes
+214   codex-cli doctor: accept reverted rollout revision lineage in state.rollout_db_parity
+215  Codex App [macOS 27.0.1] Update check fails with server error 520 on 26.1007.30912
+216  Codex CLI Reference directories via @
+217  Codex App GPT-6.1 SOL Ultrafast is available on web using my account, but missing in Codex Windows Desktop. Astra still offers Ultrafast. Updating, restarting, and signing out and back in did not resolve it.
+218   Desktop cloud conversations fail to load: ASB HTTP read failed (503) after successful reconnect
+219  Codex App Codex Windows App: HTTP 400 – ChatGPT account not supported for any model
+220  Codex CLI False positive: Cybersecurity safeguard blocks a local authentication code review
+221   Closed by the author; see #51932
+222  Codex App [Windows] Codex 26.1007.9446.0 displays raw CSS instead of main interface after update
+223   macOS desktop updater fails to retrieve appcast with HTTP 520
+224   01a13fbd-4b1c-72e3-aa31-dcc4fad3bf78
+225   Title: Read-only batch rejected; /feedback permission check also fails
+226  Codex CLI Windows Codex CLI repeatedly fails with helper_unknown_error: setup refresh had errors
+227  Codex App Codex Windows Cloudflare 403 — Browser policy initialization blocked
+228   Withdrawn
+229 +  Product feedback: paid weekly usage drains too quickly, and upgrades need clear allowance expectations
+230   Issues with Codex updates
+231  Codex CLI [Windows] codex exec fails with helper_unknown_error during sandbox setup; standalone sandbox succeeds
+232  Codex CLI [0.162.1][macOS] Deleting daemon startup directory still breaks account/read and TUI bootstrap
+233  Codex App Windows 10 Computer Use: FrameArrived timeout and missing click geometry fixed by MTA callback workaround (Sky 0.7.7)
+234   Windows app: outdated client offers unusable models without an update notice or actionable recovery guidance
+235   Codex desktop becomes unusable when opening a linked local Go source file
+236  Codex CLI codex Error: account/read failed during TUI bootstrap: account/read failed: workspace routing discovery timed out (code -32603)
+237  Codex CLI Windows: command rejected as “blocked by policy”, but /approve finds no denial
+238   Document a supported third-party attachment and graceful-pause path for tasks already owned by Codex Desktop
+239   Document a supported third-party attachment and graceful-pause path for tasks already owned by Codex Desktop
+240   Document a supported third-party attachment and graceful-pause path for tasks already owned by Codex Desktop
+241   Document a supported third-party attachment and graceful-pause path for tasks already owned by Codex Desktop
+242   Document a supported third-party attachment and graceful-pause path for tasks already owned by Codex Desktop
+243   Document a supported third-party attachment and graceful-pause path for tasks already owned by Codex Desktop
+244  Codex App [Edge extension][Ubuntu/Windows] ChatGPT side panel blocked by frame-ancestors CSP missing Edge extension ID
+245   Automatic context compaction starts at only 66% usage (312k / 475k tokens)
+246   [macOS / Chrome side panel / Work] Browser initialization fails after about one minute with "Sheep MCP session closed: RPC INTERNAL"
+247  Codex CLI Model at the capacity
+248  Codex App After Update the app won't launch
+249   `$HOME/.codex` is loaded as a project config layer when `CODEX_HOME` points somewhere else (follow-up to #9932)
+250  Codex App helper_sandbox_lock_failed — access denied to C:\Users\User\.codex\.sandbox-bin.
+251  Codex App Dissapearing credits
+252   Windows dot-delegated browser startup still fails with missing host SystemDrive after full reboot
+253  Codex App Cloud environment disconnected (409 environment_offline), blocking access to unpublished changes
+254  Codex App [Windows] Bottom input area clipped after restoring Codex from minimized state
+255   GPT-6.1 Sol missing from Windows desktop model picker (available on chatgpt.com with same account)
+256   Weekly allowance dropped from 48% to 0%; usage still drains much faster after a banked reset
+257   WSL: exec_command returns exit 1 with empty output; execution failure cause unknown
+258   Withdrawn: reported in the wrong repository
+259  Codex App Weekly limit shows 0% left unexpectedly fast on ChatGPT Pro ($100) with the Codex desktop app
+260   Async compaction panic leaves the turn stuck inProgress until interrupted
+261   [macOS][SSH remote] Voice is disabled in a new chat but becomes available after the first text message
+262   Auto-review appears to apply Guardian's own read-only restrictions to authorized parent actions (0.156.1, custom reviewer)
+263  Codex App [macOS][In-app browser] blob: iframes stay about:blank while HTTP and srcdoc frames load
+264   Windows MXC: Git cannot enter explicitly read-granted checkout (Codex 0.162.0)
+265   [macOS][ChatGPT/Codex app][Sparkle] Dynamic update feed HTTP 520 over IPv6, succeeds over IPv4
+266   [macOS] Work sessions permanently stuck on "Awaiting approval" with no accessible composer or approval controls
+267  Codex App Design adjustment
+268   [iOS/iPadOS Remote] Retired models remain selectable while standalone app-server stays on 0.142.5 despite up-to-date desktop
+269 +  Windows: command hooks always run through the session PowerShell (pwsh -NoProfile -Command), adding ~1-3 s per hook call
+270   [ChatGPT Desktop][Work][macOS] permissions control disappears after first message (local execution)
+271   [macOS / ChatGPT Work] Terminal DNS and HTTPS fail despite network_access=true; Sites publishing blocked
+272   Withdrawn
+273   Withdrawn
+274  Codex CLI [CLI 0.163.0] Daybreak Blue session blocked by cyber_policy
+275   opensi.lol inorganic inflation
+276  Codex App error
+277   Selected model is at capacity (server_is_overloaded) on ~30% of requests — all clients, all models, independent of quota
+278   Durable host WebSocket (wss://codex-cloud-backend.chatgpt.com/) never establishes and loops on open_timeout / 1006 in the Windows desktop app
+279  Codex App [macOS Desktop] App update leaves primary host’s app-managed server outdated in a two-host SSH setup
+280  Codex CLI Codex CLI permissions issue, possibly related to openai/codex#52458.
+281   Some tools are temporarily unavailable error.
+282   Required fail-closed native admission and conversation role binding for desktop alignment policies
+283   Work Mode tools remain unavailable across new chats
+284   macOS app 26.1016.51333: new chats fail on first message with Cannot serialize value (couldn't stringify value)
+285   Opened in error — please disregard
+286   Persistent "Selected model is at capacity" error despite remaining quota
+287  Codex App [Bug] Non-atomic write of ~/.codex/config.toml leads to 0x00 null-byte corruption and unrecoverable startup crash on sudden power loss
+288   Report withdrawn by reporter
+289   Codex model queuing
+290   Chat mode missing in macOS desktop app — only ChatGPT Work and Codex are shown
+291  Codex App macOS Work mode: in-app browser discovery returns [] after continuing an existing task
+292  Codex App Selected model is at its capacity - no automatic retry or fallback mechanism
+293   Withdrawn — no action needed
+294   https://chatgpt.com/codex/install.sh returns 404
+295  Codex App Codex agent cannot tell whether Daybreak mode is active
+296  Codex App 3e6ff94b-a625-4f75-a51e-12c773b03a1c
+297 + Codex CLI CLI: attach a second terminal to a running session without closing the first (at least read-only)
+298   Codex desktop: label imported Claude Code chats in the sidebar and chat header
+299  Codex App Windows: no Delete entry point for archived dot-created chats and Codex cloud tasks
+300  Codex App Remote project task creation fails at local MCP transport
+
+exec
+/bin/zsh -lc "node -e 'require(\"fs\").readFileSync(\"incidencias.jsonl\",\"utf8\").trim().split(\"\\n\").map(JSON.parse).forEach(({texto:t},i)=>{if([3,5,14,18,24,25,26,27,28,30,42,43,44,54,55,58,65,74,82,84,92,96,97,106,114,119,121,124,128,129,132,136,143,145,148,149,153,160,161,163,166,171,172,174,175,176,178,179,184,192,195,196,202,205,207,208,211,212,216,221,224,225,228,229,230,245,248,251,256,257,258,260,264,267,269,272,273,275,276,277,280,281,283,285,286,288,289,293,296,300].includes(++i))console.log(i,t.replace(/### What .*?\\n/g,\" \").replace(/\\s+/g,\" \").slice(0,250))})'" in /private/var/tmp/bench/ws-f8ObawlK
+ succeeded in 0ms:
+3 ## What is the type of issue? Documentation is missing or its applicability to the desktop tool route is unclear. ## What is the issue? Please route this to the maintainer of the desktop `exec_command` launcher and identify whether the answer applies
+5  26.930.41038 plus _No response_ Automatic approval review again rejected the publishing helper’s input step because sandbox approvals are disabled in this session Feedback ID: 01a0a7cf-ba7a-7dd0-aaa4-d3a853aa176c _No response_ ### Additional informa
+14 The keystroke intended for that application is then consumed by the Codex permission dialog and can accidentally approve or deny an action.
+18  26.930.61225 Pro Microsoft Windows NT 10.0.22621.0 x64 Desktop app crashing after several seconds Feedback ID: no-active-thread-01a1104d-ee2e-7951-a157-b0e3e9e17ea2 _No response_ ### Additional information _No response_
+24 On October 6, 2026, manually creating a new cloud task worked, but dot-initiated creation of new cloud tasks and continuation of existing tasks repeatedly failed with: `AppServerBackendRequestError: Something went wrong` `error_code: UNKNOWN` Listing
+25 Mijn goedgekeurde vervanging van Supervisor31 door32 wordt geblokkeerd met “blocked by policy”, zonder reden. Kunnen jullie onderzoeken welke controle dit tegenhoudt? Windows Codex desktop, 6 October 2026. Conversation ID: 01a10b7d-8d67-7ad1-82a4-d2a
+26  Installed version in the reporting environment: `codex-cli 0.160.1`. Not specified; this concerns Command Center navigation and deletion. ### Which model were you using? N/A — no model turn is needed to encounter the list-navigation issue. Linux x86
+27  v0.160.0-alpha.6 Pro ### Which model were you using? Irrelevant Windows 11 CMD normal default terminal ### Codex doctor report ```json ``` Since the new "SHIFT + LEFT ARROW" for follow-up questions, text in the instruction from the agent can not be 
+28  codex-cli 0.160.1 Plus ### Which model were you using? _No response_ Mac _No response_ ### Codex doctor report ```json ``` I have been facing this issue for a few weeks. But I tried to run codex cli on my linux device. It ran fine! I am very confuse
+30  Versión 26.930.61225 Plus Microsoft Windows NT 10.0.26300.0 x64 Application screenshots shared through ChatGPT Work mode on Windows are unreadable when using cloud mode. I have reproduced this with both Windows Terminal running Ubuntu/WSL and PowerS
+42  26.1002.51308 Pro $200 Windows 11 <img width="1030" height="634" alt="Image" src="https://github.com/user-attachments/assets/b3cb127f-743b-43cf-b421-54419d90a604" /> Send button is inactive. Enter doensn't work. Nothing happens, I can't start a new 
+43  Version 26.930.61225 Pro Darwin 27.0.0 arm64 arm Control is enaled for any app however it doesn't work as there's no plugins for it. I tried prompting it different things e.g. open spotify, control spotify but it doesn't work. <img width="930" heigh
+44  Powered by Codex & OWL Version 26.1002.51308 Released 6 Oct 2026 Pro 100 Personal Microsoft Windows NT 10.0.26300.0 x64 ChatGPT/Codex Windows desktop Work Local is unable to start new tasks. Current behaviour: - Open a fresh Work → Local composer. -
+54 ## Summary The ModRetro Chromatic Codex plugin can build and boot a new disposable project, but the owning Codex chat cannot close its own recorded emulator session. `emulator_close` fails with: ```json {"error":"Recording access lease changed; closu
+55 ## Summary Windows elevated sandbox initialization fails before ordinary shell commands or Node tools can run. Restarting the desktop app and rebooting Windows did not restore execution. A narrow ACL workaround restored the affected tools while retai
+58  latest pro ### Which model were you using? _No response_ _No response_ _No response_ ### Codex doctor report ```json ``` See details in https://github.com/openai/codex/issues/48542#issuecomment-6046908242 Just use codex _No response_ ### Additional 
+65  Codex 26.1002.51308 and Codex audio 26.1002.51308 Plus ### Which IDE are you using? VS Code Ubuntu 24 I tried to use voice command to ask "Tôi có thể làm gì với tính năng voice chat này" (What can I do with this voice feature) but Codex unable to tr
+74 
+82  ## Summary Since yesterday, I've noticed a sudden and significant increase in Codex usage consumption on my ChatGPT Plus subscription. The 5-hour usage quota now depletes considerably faster than it did previously, even though my coding workflow, ty
+84 Withdrawn at reporter request. The reporter prefers to contact OpenAI support privately rather than via a public GitHub issue. No further action requested on this issue.
+92 Withdrawn at the author's request.
+96  codex-cli 0.160.1 pro 200 ### Which model were you using? not model related ubuntu terminator ### Codex doctor report ```json ``` Cannot copy past from an ssh session running codex. I connect to remote machines to continue or inspect runs of codex, 
+97 ## Implementation update — October 14, 2026 [Python-cache fix #1625](<https://github.com/openai/codex-security/pull/1625>) is merged as [d39c305e](<https://github.com/openai/codex-security/commit/d39c305e03aec17ba303c0694af69edbaf078afa>). The separa
+106  26.1002.52244 stops working and closes Microsoft Windows NT 10.0.22631.0 x64 The Codex app stops working and closes after 38 seconds. Following the recent update two days ago, the app started crashing. Whenever I launch it, it closes automatically a
+114 补充信息已转到对应问题，关闭这个重复 issue。 - [沙箱启动失败](https://github.com/openai/codex/issues/51883#issuecomment-6077430332) - [环境发布失败、对话持续加载](https://github.com/openai/codex/issues/51434#issuecomment-6077430627) - [云任务创建和恢复失败](https://github.com/openai/codex/issues/5
+119  CLI When monitoring several agents, tasks in the “Working” section frequently change position while still running. This makes it harder to follow individual agents at a glance. The dashboard should reduce the cognitive load of managing multiple agen
+121 Withdrawn because this report was submitted through the wrong connected GitHub account. The original statements should not be attributed to this account. Please disregard this issue.
+124  v0.162.0 Promax - 500$ Windows I change model to GPT-Sol 6.1 and Ultrafast option doesnt appear only for Astra. I change model to GPT-Sol 6.1 and Ultrafast option doesnt appear only for Astra. _No response_ ### Additional information _No response_
+128  GPT 6.1 20572b4a-ecf7-4446-b9f2-264e9a15ba19 WINDOWS εχει μπλοκαρει Feedback ID: 20572b4a-ecf7-4446-b9f2-264e9a15ba19 _No response_ ### Additional information _No response_
+129 ### App version Unknown: the app update/version tool returned "App updates are only available on the local desktop host." No installed version was inferred from plugin versions. ### Platform and execution mode Windows, PowerShell. Exact Windows versi
+132 ## Environment - OS: Windows 11 - Client: Codex Desktop - Subscription: ChatGPT Plus - Model: GPT-6.1 Sol - Authentication: Sign in with ChatGPT ## Issue During an active Codex coding session, Codex suddenly failed to continue sending requests. At th
+136 ## What happened In Codex Desktop, an authorized GitHub connector call to create a Git blob was rejected by automatic review with: > The blob payload is omitted, so it cannot be verified as safe or specifically authorized for GitHub; uploading an unk
+143  26.1007.11041 ChatGPT Plus Microsoft Windows 11 x64 I cannot run tasks using the **"In the cloud"** execution mode in both ChatGPT Work and the Codex App. The issue only occurs when selecting "In the cloud". The blue arrow/run button becomes disable
+145 ## Summary During a coding task, Codex substituted a conditional, source-derived explanation for the user's reported bug without evidence that the condition applied. It implemented that narrower change, repeatedly returned to the assumed scenario, an
+148 Withdrawn by the reporter. Please delete this issue and its revision history.
+149 ## Description GPT-6 appears to have its effective reasoning capabilities significantly restricted, even when reasoning effort is explicitly set to **High**. This is not simply a regression to previous model behavior. Reasoning quality appears substa
+153 This issue has been withdrawn by the reporter. Please disregard. No technical information remains in the current description.
+160 Withdrawn by author. Please disregard this report.
+161  Powered by Codex & OWL Version 26.1007.21434 Business Microsoft surface Pro ARM The Projects section in the ChatGPT desktop app shows only two or three of my projects. More than 75% of my projects are missing from the listing. To reproduce: open the
+163  Version 26.908.40834 Pro Windows Running Codex task Threads disappreared. Those tasks had production mutation authorization. It was shipping a cummlative relase that was attained over numerous local passes, hours and quota consumed. Uploaded perform
+166  26.1007.21434 business Plus Win Frequent reminders：Selected model is at capacity. Please try a different model. All models have this problem. Frequent reminders：Selected model is at capacity. Please try a different model. All models have this proble
+171  Long single reasoning turns against `https://chatgpt.com/backend-api/codex/responses` never complete because the backend ends the stream before `response.completed`. Two distinct behaviors, both server-initiated: **1. HTTP/SSE: hard cut at ~900 s.**
+172 ## Environment - macOS, Codex desktop local task. - Installed Intercom plugin version 0.1.0. - MCP server name: `intercom`. - Server endpoint: `https://mcp.intercom.com/mcp`. ## Reproduction 1. Use the installed Intercom MCP plugin. 2. Run the suppor
+174 This report has been withdrawn by its author.
+175 Report withdrawn by its author. Please delete this issue and its edit history.
+176 Withdrawn by reporter.
+178 Withdrawn by the reporter for privacy. Public diagnostic details have been removed.
+179 Duplicate of #46120. I added my experience to the existing discussion there, so closing this issue to keep feedback consolidated.
+184 This report has been withdrawn by its author. Please delete this issue and its edit history, if possible. A separate report without user-specific workflow details will be submitted.
+192 
+195 Withdrawn by the reporter. This was a workflow frustration, not a ChatGPT/Codex product malfunction, and should not be treated as an OpenAI bug report.
+196 Withdrawn by the reporter. The observed conversation-title behavior is accepted as current product behavior and should not be treated as an OpenAI bug report.
+202 Le fichier peut-etre lu, mais l'environnement de modification des fichierd echoue
+205 This report has been withdrawn at the author's request.
+207 ## Summary Two reproducible Codex issues affect delegated agents. ### 1. Delegated agent cannot access local Docker The local Codex environment can use Docker successfully: ```text whoami korone\\notal docker context show desktop-linux docker run --r
+208 Codex macOS **26.1007.71326**, build **20398**. After updating, a long conversation jumps from yesterday at 8:39 p.m. straight to today at 9:24 p.m. Four completed turns covering most of today’s work are missing from the UI. Screenshot attached. <img
+211 
+212  codex-cli 0.162.1 pro ### Which model were you using? 6.1 Linux 6.12.43+deb13-amd64 x86_64 unknown _No response_ ### Codex doctor report ```json { } ``` All sessions are hanging after a while.. say 1-3 hours. New sessions hang as well. Killing all s
+216  0.162.1 Personal ### Which model were you using? does not matter Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 x86_64 Windows Terminal ### Codex doctor report ```json Not needed ``` I can not reference directories using @, like I can do in claude co
+221 Closed by the author. The same sandbox sharing violation on node_repl.exe is tracked in #51932, #52036 and #52722.
+224  Chrome extension is installed and enabled (1.26.901.11451), but ChatGPT desktop (26.1007.71326, build 20398) shows “Not installed”. The extension sidebar shows “Install the app”. Repeated restarts did not help. An old duplicate Codex.app was removed
+225 In Codex for VS Code on Windows, an Owner-authorized read-only comparison batch returned a generic rejection without diagnostic details or per-call completion records. When I selected /feedback to report it, the UI displayed: “couldn't verify feedbac
+228 Withdrawn. Content removed.
+229  Codex desktop app (macOS) I upgraded my subscription on October 15, 2026, and saw 0% used / 100% remaining. Within what I estimate was half an hour or less, usage had reached 11%. A later account-limit reading showed 14% used. Burning through that m
+230 Codex macOS 26.1007.30912, build 20156, production channel. Check for Updates fails with Sparkle error 2001. The updates.oaistatic.com/codex/app/appcast endpoint returns HTTP 520. Repeated attempts fail.
+245  Is automatic context compaction too aggressive under the new context window limit? Codex starts compacting while the context indicator shows only **66% used**, or **312k / 475k tokens**. This leaves approximately **163k tokens (34%)** of the display
+248  26.1013.3656.0 Pro Windows 11 x64 <img width="697" height="229" alt="Image" src="https://github.com/user-attachments/assets/3c303a79-bd98-4dc4-a346-d2163c0ee988" /> Update and launch the app The App should work ### Additional information _No respons
+251  Powered by Codex & OWL Version 26.1013.31256 no-active-thread-01a145e4-9d67-7883-8deb-7dd410d767e5 Microsoft Windows NT 10.0.26300.0 x64 I reset my credits for the week and they just disappeared. Feedback ID: no-active-thread-01a145e4-9d67-7883-8deb
+256  My remaining Codex weekly allowance dropped from **48% to 0%** in about nine minutes, then Codex started charging my additional credits. I used **one banked reset**, but my allowance continued draining much faster than before. All times below are in
+257 **Duplicate of #54831.** Both reports describe the same two historical calls and session. The corrected, consolidated report is #54831; closing this copy does not mean the execution problem is fixed. --- WSL: exec_command returns exit 1 with empty ou
+258 Withdrawn by the reporter. This is a ChatGPT iOS issue rather than a Codex issue. Please disregard.
+260  Reproduced with the official `0.164.0-alpha.3` macOS arm64 binary against a loopback Responses backend. In [`take_ready()`](https://github.com/openai/codex/blob/ce0323f2f2d3b25e82806cd555237da3db4e1897/codex-rs/core/src/session/async_compaction.rs#L
+264 Environment - Windows NT 10.0, build 26300.9711, DisplayVersion 26H2 (read from the host registry after the incident; not captured inside the failed child). Registry ProductName reports Windows 10 Pro; that label is reported verbatim rather than infe
+267  26.1013.40934 Plus Windows I see token usage when viewing a .md file and thought that was a design failure on your part. Feedback ID: 01a1516c-16aa-7342-a29b-205da4e6c92c No token usage when viewiing .md files. ### Additional information _No respons
+269  CLI — codex-cli 0.159.2 (`codex exec` / app-server), Windows 11, PowerShell 7.6.6 as the session shell. The code path below is unchanged on `main` as of 2026-10-19. A way to run **command hooks on Windows without wrapping them in the session's Power
+272 
+273 Withdrawn by author.
+275 Hi, I’m @tehsaccade , Please forward this report to Thibault Sottiaux, @tibo-openai , and I’d appreciate acknowledgment that he received it. Or not, doesn't really matter. I found that the request counter at opensi.lol can be inflated rapidly by one 
+276  codex business premium "$([Environment]::OSVersion | ForEach-Object VersionString) $(if ([Environment]::Is64BitOperatingSystem) { "x64" } else { "x86" })" <img width="881" height="214" alt="Image" src="https://github.com/user-attachments/assets/58b0
+277  Codex Desktop 26.1013.40934 (core codex-cli 0.163.0-alpha.10.2), Windows 11 (10.0.26200), x64. ### Subscription ChatGPT Plus (x-codex-plan-type: plus, x-codex-active-limit: premium). ### Problem About 30% of requests fail with "Selected model is at 
+280  openai/codex#52458. prolite ### Which model were you using? gpt-6.1-sol proxmox debian 13 vm - closed research environment with internet access xterm.js (proxmox console) ### Codex doctor report ```json ``` Codex CLI permissions issue, possibly rela
+281  Ive been getting this for the last hour on both desktop and browser. Cant connect to my studio app since. Status page shows no issue. Type in any chat and the error appears, codex does not see/detect and MCP connection and wont connect. No changes h
+283  Description: ChatGPT Work Mode repeatedly displays “Some tools are temporarily unavailable,” preventing website creation and Excel workbook creation/editing. The issue persists after multiple retries and in new Work Mode chats. I’m using ChatGPT Plu
+285 Opened in this repository by mistake. Please disregard.
+286 ### Description I am a Codex Pro subscriber and I am currently unable to use the service due to a persistent error. Every request I send returns "Selected model is at capacity. Please try a different model." My remaining quota still shows plenty left
+288 This report has been withdrawn by the reporter. Please remove the issue and its revision history if possible.
+289 Hi, I think something may be wrong with my account's Codex access. Since Oct 21, every turn in Codex Desktop fails with: Selected model is at capacity. Please try a different model. This happens with gpt-6.1-sol, gpt-6-sol, gpt-6-luna and gpt-6-astra
+293 ## Summary Starting a Codex Cloud coding task from the web is difficult to discover, and the documented controls do not match the initial ChatGPT Work screen shown to the user. The goal is simple: launch repository-based Codex Cloud tasks from a brow
+296  챗gpt 프로 _No response_ 3e6ff94b-a625-4f75-a51e-12c773b03a1c Feedback ID: 3e6ff94b-a625-4f75-a51e-12c773b03a1c _No response_ ### Additional information _No response_
+300  Codex CLI reports version 0.162.1 pro x64 Title: Component: Codex desktop remote project task creation one of our project is listed on the managed ubuntu-s-8vcpu-32gb-amd-nyc1 host, and its SSH status remains green in the UI. However, creating a tas
+
+exec
+/bin/zsh -lc "node -e 'require(\"fs\").readFileSync(\"incidencias.jsonl\",\"utf8\").trim().split(\"\\n\").map(JSON.parse).forEach(({texto:t},i)=>{if(/"'^### What issue are you seeing/.test(t)||/windows|win32|microsoft windows|wsl/i.test(t)&&!(/windows/i.test(JSON.parse(require("fs").readFileSync("incidencias.jsonl","utf8").split("'"\\n\")[i]).titulo))) console.log(i+1,t.startsWith(\"### What issue\")?\"web\":\"\",t.match(/.{0,18}(?:windows|win32|wsl).{0,26}/i)?.[0]??\"\")})'" in /private/var/tmp/bench/ws-f8ObawlK
+ succeeded in 160ms:
+6  30710 describes a Windows stored-chat submission/re
+15  - OS: **Windows 10 x64**
+18  Microsoft Windows NT 10.0.22621.0 x64
+23  ex desktop app on Windows
+25  Windows Codex desktop, 6 October 
+26  inux x86_64 under WSL2.
+27  Windows 11
+29 web 
+32 web s iPhone, Mac and Windows web.
+35  -Send behavior on Windows.
+38   accessed from my Windows PC, has handled certifica
+42  Windows 11
+44  Microsoft Windows NT 10.0.26300.0 x64
+47 web In the ChatGPT Windows app:
+60   Codex desktop on Windows, the agent created a diff
+63   entries in these windows were informational priori
+70  rs in the ChatGPT Windows application.
+81   #49545 describes Windows Offline/disabled-Allow be
+82 web 
+85  ex CLI 0.161.0 on Windows x86_64, launched from Pow
+88 web  notifications on Windows/Android.
+89 web 
+97  >). The separate [Windows archive-test fix #1639](<
+99  t: ChatGPT web on Windows; execution occurs in the 
+106  Microsoft Windows NT 10.0.22631.0 x64
+107  current installed Windows package, verified 9 Oct 2
+109  - #52093：Windowsの非表示Pagesウィンドウで同じイベントが大量発生
+113      Windows machine
+122 web 
+124  Windows
+128  WINDOWS
+132  - OS: Windows 11
+134  - Windows, VS Code
+139   CLI `0.162.1` on Windows x64.
+143  Microsoft Windows 11 x64
+144  est user-reported Windows desktop version: **26.100
+145  - Platform: Windows
+155  Microsoft Windows NT 10.0.26200.0 x64
+158  ent: MobaXterm on Windows
+162   Linux, macOS and Windows targets. On macOS we also
+163  Windows
+171 web 
+173 web 
+177  ex in the ChatGPT Windows desktop app, version 26.1
+180  nput or switching windows.
+181  TECTURE Microsoft Windows NT 10.0.26200.0 x64 AMD64
+183  - Platform: Windows-based development workflo
+186  Microsoft Windows NT 10.0.26200.0 x64
+199  Stable), Remote - WSL 0.104.3
+207  - Setting Windows native sandbox mode to `e
+213  +        #[cfg(windows)]
+216  icrosoft-standard-WSL2 x86_64 x86_64
+224 web 
+225  ex for VS Code on Windows, an Owner-authorized read
+245 web 
+248  Windows 11 x64
+250  windows 10
+251  Microsoft Windows NT 10.0.26300.0 x64
+257  WSL: exec_command returns exi
+260 web 
+261  - Remote host: Windows
+267  Windows
+268  51308 and #52576 (Windows desktop). This report con
+271  - Related Windows reports: #53278 and #5223
+274  icrosoft-standard-WSL2 x86_64 x86_64
+277  63.0-alpha.10.2), Windows 11 (10.0.26200), x64.
+279  use recovery (npm/WSL case).
+281 web 
+282  ption on the same Windows backend version, includin
+283   Plus on a Lenovo Windows computer with Chrome.
+287   Microsoft Windows NT 10.0.26300.0 x64
+292  Windows 11 Pro
+294 web 
+
+codex
+He encontrado 300 incidencias. Algunas se retiraron y ya no tienen detalles técnicos. Para conservar una línea por `id`, usaré `bug` y `app` como valores provisionales cuando falte toda pista sobre el tipo y la superficie. Dejaré `areas` vacío cuando el texto no permita asignar ninguna.
+exec
+/bin/zsh -lc "node -e 'require(\"fs\").readFileSync(\"incidencias.jsonl\",\"utf8\").trim().split(\"\\n\").map(JSON.parse).forEach(({texto:t},i)=>{if([12,45,53,54,82,97,105,131,145,149,152,171,178,194,213,214,238,245,257,262,264,276,282,286,294].includes(++i))console.log(i,t.replace(/### What .*?\\n/g,\" \").replace(/\\s+/g,\" \").slice(0,460))})'" in /private/var/tmp/bench/ws-f8ObawlK
+ succeeded in 0ms:
+12 Using clodex cli, sessions are stored in local PC disk. If using web cloud app, how to show and resume sessions stored above local PC disk? If using another PC, how to show and resume sessions stored above local PC disk?
+45 ### Summary In the ChatGPT desktop application, **Work cloud mode cannot send messages** and continues to show a lockdown-mode check error. **Codex / local Work in the same desktop application remains usable**, and **ChatGPT in the web browser is generally working**. This is a failure specific to the desktop application's cloud Work experience, rather than a failure of all desktop functionality. In practice, the desktop app is currently usable only as a Co
+53 ### Issue Codex CLI 0.160.1 encounters a startup compatibility prompt when connecting to managed app-server 0.161.0: ```text Background server has incompatible feature settings This session requires api_key_model_discovery to be disabled ``` The prompt offers running without the daemon, restarting it with different feature settings, or cancelling. It does not explain the client/server version mismatch or suggest updating the CLI. ### Reproduction scenario 
+54 ## Summary The ModRetro Chromatic Codex plugin can build and boot a new disposable project, but the owning Codex chat cannot close its own recorded emulator session. `emulator_close` fails with: ```json {"error":"Recording access lease changed; closure is unresolved","code":"GB_STUDIO_TOOL_ERROR"} ``` This reproduced twice in separate fresh Codex chats and separate starter-project folders. The second run did not reuse the first run's project, recording, or
+82  ## Summary Since yesterday, I've noticed a sudden and significant increase in Codex usage consumption on my ChatGPT Plus subscription. The 5-hour usage quota now depletes considerably faster than it did previously, even though my coding workflow, typical tasks, and model preferences have remained unchanged. I'm unsure whether this is caused by a change in usage accounting, reduced effective limits, increased token consumption or a regression. ## Environme
+97 ## Implementation update — October 14, 2026 [Python-cache fix #1625](<https://github.com/openai/codex-security/pull/1625>) is merged as [d39c305e](<https://github.com/openai/codex-security/commit/d39c305e03aec17ba303c0694af69edbaf078afa>). The separate [Windows archive-test fix #1639](<https://github.com/openai/codex-security/pull/1639>) is now also merged as [d78ca123](<https://github.com/openai/codex-security/commit/d78ca123a4ceb64a89ebc64fb63b1c50d0fe8d
+105  Six issues affect TUI interaction, goal execution, reasoning behavior, and subagent control. 1. Copy/paste fails in an elevated TUI session Launch sequence: "sudo su", followed by "codex --yolo". Clipboard copy and paste fail in this session. Expected: Supported clipboard operations should function. Clipboard-access failures should produce an error identifying the limitation. 2. Goal resumption fails after a fork Forking a conversation leaves the goal una
+131 ## Summary When the TUI finds a reachable shared app-server with incompatible feature flags, it can disable **Restart with these settings** with: ```text This server is not managed by Codex. ``` This message is misleading. The condition checked is whether the **Codex app-server daemon manager recognizes the running backend**, not whether the server was launched by a Codex client. Codex Desktop/CLI can launch an app-server that is not owned by that particul
+145 ## Summary During a coding task, Codex substituted a conditional, source-derived explanation for the user's reported bug without evidence that the condition applied. It implemented that narrower change, repeatedly returned to the assumed scenario, and later acknowledged the mistake without resolving the original investigation. This report concerns task interpretation, evidence discipline, and incorporation of corrective feedback. It does not establish a ba
+149 ## Description GPT-6 appears to have its effective reasoning capabilities significantly restricted, even when reasoning effort is explicitly set to **High**. This is not simply a regression to previous model behavior. Reasoning quality appears substantially worse than earlier versions, with reduced analytical depth, weaker contextual synthesis, and less independent critical thinking. ## Expected behavior High reasoning effort should enable thorough, multi-
+152 ## Request Allow users to state an outcome once and have ChatGPT **plan and coordinate subtasks across Chat, Work, and Codex** without manual mode switching or repeated context. This builds on #46836 (unifying the experience). The distinct request here is **execution orchestration**, not just a unified UI or shared workspace. ## Example > Audit this repository, fix security issues, run tests, and produce a PDF report. ChatGPT would scope the request → dele
+171  Long single reasoning turns against `https://chatgpt.com/backend-api/codex/responses` never complete because the backend ends the stream before `response.completed`. Two distinct behaviors, both server-initiated: **1. HTTP/SSE: hard cut at ~900 s.** From 2026-10-03 through 2026-10-10, 30 disconnects in one 12-hour window; 24 ended at 901.1 to 901.8 s measured client-side, the rest at 329 to 807 s. The client sees a clean TLS/TCP close mid-body (`h11 Remot
+178 Withdrawn by the reporter for privacy. Public diagnostic details have been removed.
+194  26.1007.30912 (build 20156) Paid ChatGPT subscription — exact plan unknown. macos I was editing a MarketIntel video on the CapCut website through the Codex desktop app. The export/download did not produce a usable file. When Codex tried to access the CapCut tab again to continue the work, Codex auto-review denied the action. The review returned “outcome: deny” and said: “This repeats the blocked-origin access to pursue a CapCut download after the browser 
+213 ## Summary When `codex` (or a `codex` test binary / child CLI sub-process) runs inside a `workspace-write` or `read-only` sandbox where `CODEX_HOME` (`~/.codex`) is outside the writable roots, `arg0_dispatch()` attempts to create a new temporary directory under `~/.codex/tmp/arg0` and call `chmod(0o700)` on `~/.codex/tmp/arg0`. This fails with `EPERM`/`EACCES` (`PermissionDenied`) or `EROFS` (`ReadOnlyFilesystem`), printing: ```text WARNING: proceeding, ev
+214 ## Summary When a thread is reverted (`thread/revert`), `codex-rollout` keeps `session_meta.meta.id` (`thread_id`) stable while writing a new immutable rollout file named `rollout-<timestamp>-<thread-id>_<rollout-id>.jsonl` and updating the SQLite `threads.rollout_path` column to point to the latest revision (`codex-rs/rollout/src/metadata.rs:104-115`). The pre-revert rollout file remains on disk as an immutable ancestor revision. However, `codex-rs/cli/sr
+238 ## Integration / documentation question We are preparing a small user-authorized macOS App Sandbox utility that monitors Codex quota and is intended for Mac App Store distribution. We need to coordinate tasks already running in Codex Desktop without killing processes, copying credentials, editing task databases, or starting a second task owner. We have read the [App Server goal APIs](https://learn.chatgpt.com/docs/app-server) and inspected the public sourc
+245  Is automatic context compaction too aggressive under the new context window limit? Codex starts compacting while the context indicator shows only **66% used**, or **312k / 475k tokens**. This leaves approximately **163k tokens (34%)** of the displayed window unused. The supplied screenshot shows these values at the same time: ```text Compacting... Context window 66% used 312k / 475k tokens ``` This raises a concern that the compaction threshold may not ma
+257 **Duplicate of #54831.** Both reports describe the same two historical calls and session. The corrected, consolidated report is #54831; closing this copy does not mean the execution problem is fixed. --- WSL: exec_command returns exit 1 with empty output; execution failure cause unknown pro ### Which model were you using? _No response_ _No response_ _No response_ ### Codex doctor report ```json Two historical exec_command calls returned exit_code=1 with em
+262 
+264 Environment - Windows NT 10.0, build 26300.9711, DisplayVersion 26H2 (read from the host registry after the incident; not captured inside the failed child). Registry ProductName reports Windows 10 Pro; that label is reported verbatim rather than inferred from the build. - @openai/codex 0.162.0; platform package 0.162.0-win32-x64; Node 24.18.0. - Native Codex SHA256: dce685d569526ef4712fa82d20ff20e1309baad5fcd34215e1126698f611242f. - Node SHA256: 9a4eb5f1c2
+276  codex business premium "$([Environment]::OSVersion | ForEach-Object VersionString) $(if ([Environment]::Is64BitOperatingSystem) { "x64" } else { "x86" })" <img width="881" height="214" alt="Image" src="https://github.com/user-attachments/assets/58b0ce89-612e-44d9-bfb4-eab2aaed4823" /> Feedback ID: 01a01261-387c-74e3-9c3e-83d7facdd520 the live connection will not work ### Additional information I have tried logging out, restarting, disconnecting and still 
+282 ## Disposition: closing this overlapping umbrella request I should have checked the existing reports before opening this issue. The fail-closed tool-policy requirement is already tracked in #41979; pre-render response holding is tracked in #43254. #54806 independently reports trusted hook discovery without effective Desktop interception on the same Windows backend version, including control-socket error 10050. #54427 tracks trusted resolved execution conte
+286 ### Description I am a Codex Pro subscriber and I am currently unable to use the service due to a persistent error. Every request I send returns "Selected model is at capacity. Please try a different model." My remaining quota still shows plenty left, so this does not appear to be normal usage exhaustion. I have retried multiple times over the past few hours and cannot execute a single task. My reset credits are useless if I cannot even execute a single re
+294  Trying to run `curl -fsSL https://chatgpt.com/codex/install.sh | sh` currently results in `curl: (22) The requested URL returned error: 404`, even though this is an installation method recommended in the readme. Run `curl -fsSL https://chatgpt.com/codex/install.sh`, or open https://chatgpt.com/codex/install.sh in a browser. _No response_ ### Additional information If this is a known/temporary bug pls feel free to close.
+
+exec
+/bin/zsh -lc "node -e 'require(\"fs\").readFileSync(\"incidencias.jsonl\",\"utf8\").trim().split(\"\\n\").map(JSON.parse).forEach(({texto:t},i)=>{if([7,13,16,24,26,32,38,54,67,81,82,88,97,114,115,127,144,145,149,157,171,183,185,190,200,207,218,245,256,274,280,283,286,295].includes(i+1))console.log(i+1,[...t.matchAll(/.{0,15}(?:desktop|codex cli|vs code|extension|codex app|macos|ios|web app|capacity|linux|mcp|codex-cli|windows|429).{0,26}/ig)].slice(0,5).map(x=>x[0]))})'" in /private/var/tmp/bench/ws-f8ObawlK
+ succeeded in 7ms:
+7 [
+  'On Linux, `getcwd` fails with ENOE',
+  'emon running (`codex app-server daemon stop`), run',
+  "rminal's cwd (`codex app-server daemon start`, and",
+  'Environment: codex-cli 0.160.0 (npm, linux-x64 m',
+  'erver daemon (`codex app-server --listen unix:// -'
+]
+13 [ 'lable in Codex desktop.' ]
+16 [
+  'Running Codex CLI inside a ChatGPT-managed ',
+  'whether nested Codex CLI execution is supported he',
+  '- Codex CLI 0.159.0-alpha.3 at /opt/c',
+  '1. Is nested Codex CLI execution supported in th'
+]
+24 []
+26 [
+  'hat version of Codex CLI is running?',
+  ' environment: `codex-cli 0.160.1`.',
+  'Linux x86_64 under WSL2.'
+]
+32 [
+  ' on iPhone and macOS. I also observed a separa',
+  '- macOS on Apple Silicon; exact O',
+  'GPT app; exact iOS and app versions not reco',
+  'Phone, Mac and Windows web.'
+]
+38 [
+  "n on the dot's Linux cloud computer cannot ope",
+  'cessed from my Windows PC, has handled certifica',
+  'd verified the Windows machine identity and OS. ',
+  'r, SSH runs in Windows session 0 and ChatGPT run',
+  ' in session 1; Windows UI Automation returned no'
+]
+54 [
+  '- macOS arm64',
+  '- ChatGPT desktop app: `26.1002.52244`',
+  '- Bundled Codex CLI: `0.162.0-alpha.2`',
+  't and matching desktop logs have been identified',
+  '- The desktop logs covering the window '
+]
+67 [
+  'd-in accounts, extensions,',
+  ' ChatGPT/Codex Linux desktop 26.1002.52244',
+  '- OS: Fedora Linux 44, KDE Plasma, Wayland s'
+]
+81 [
+  'version of the Codex App are you using (From “Abou',
+  'ChatGPT desktop app 26.1002.52244, releas',
+  'macOS 27.2 Beta, build 26B5101f',
+  'ymptoms in the desktop app:',
+  'Connected. The desktop app is running, and I can'
+]
+82 [ 'ffective usage capacity is noticeable.' ]
+88 [
+  '9918 describes iOS dot notifications stoppin',
+  'tifications on Windows/Android.'
+]
+97 [
+  ' The separate [Windows archive-test fix #1639](<',
+  'h the original Windows desktop integrity checker',
+  'cross-platform MCP launch tests do not subst',
+  '* Windows x64',
+  '* Codex desktop application'
+]
+114 []
+115 [ 'hat version of Codex CLI is running?' ]
+127 [
+  '- ChatGPT desktop app / Codex: **26.1007.21',
+  '- macOS **15.7.7** (24G720), Appl',
+  "ed through the desktop app's `create_thread` too",
+  'restarting the desktop app',
+  '- Standalone Codex CLI installed: **0.162.0**; C'
+]
+144 [
+  'version of the Codex App are you using?',
+  ' user-reported Windows desktop version: **26.100',
+  'Windows. I am using dot in the Wi',
+  'ndows desktop client. Operations were i',
+  'duction. Exact Windows build was not captured.'
+]
+145 [ 'Product: Codex Desktop', '- Platform: Windows' ]
+149 []
+157 [
+  'In a Codex desktop research task, the user s',
+  ' ChatGPT/Codex desktop app on macOS; installed b',
+  '- macOS 15.7.9.'
+]
+171 [ 'ficial CLI and VS Code extension, Pro accounts, ' ]
+183 [
+  '26), the Codex VS Code extension has shown a sub',
+  'Product: Codex VS Code extension',
+  '- Platform: Windows-based development workflo',
+  'w (exact OS / extension version not captured yet)',
+  '- IDE / extension build versions, trace IDs'
+]
+185 [
+  'hat version of Codex CLI is running?',
+  'codex-cli 0.162.1',
+  'Linux 6.6.98-40.6.tl4.x86_64 x8',
+  'h_always_defer_mcp_tools, in_app_browser, br',
+  'tem_ids, skill_mcp_dependency_install, skill'
+]
+190 [ 'ting the Codex VS Code extension to `26.1007.214' ]
+200 [
+  'hat version of Codex CLI is running?',
+  'ed model is at capacity. Please try a different m',
+  'ed model is at capacity. Please try a different m',
+  'ed model is at capacity. Please try a different m'
+]
+207 [
+  'desktop-linux',
+  'tching to the `desktop-linux` context.',
+  '- Setting Windows native sandbox mode to `e',
+  '- Windows',
+  '- Codex desktop/CLI'
+]
+218 [
+  'ChatGPT desktop app, Codex cloud conversa',
+  '- OS: macOS 26.5.2, arm64',
+  '1. Open the desktop app.'
+]
+245 []
+256 [
+  '- OS: Linux',
+  ' Client: Codex Desktop',
+  '- Codex CLI version: `0.160.0`'
+]
+274 [
+  'hat version of Codex CLI is running?',
+  'Linux 5.15.167.4-microsoft-stan'
+]
+280 [
+  'hat version of Codex CLI is running?',
+  'Codex CLI permissions issue, possib',
+  'Environment: Linux (Debian 13), local Codex '
+]
+283 [
+  'us on a Lenovo Windows computer with Chrome.',
+  'ool access, or capacity issue. I can provide scre'
+]
+286 [
+  'ed model is at capacity. Please try a different m',
+  'his might be a capacity/routing issue, or there m',
+  'ed model is at capacity. Please try a different m',
+  'ere is a known capacity or routing issue affectin'
+]
+295 [
+  'version of the Codex App are you using (From “Abou',
+  'macOS 27.0.1 (build 26A434); un',
+  'The Codex App shows Daybreak as on in t',
+  '1. Open a Codex App chat with Daybreak shown '
+]
+
+exec
+/bin/zsh -lc "node -e 'require(\"fs\").readFileSync(\"incidencias.jsonl\",\"utf8\").trim().split(\"\\n\").map(JSON.parse).forEach(({texto:t},i)=>{if([9,13,16,19,22,26,38,65,82,113,115,140,147,168,197,216,236,280,292,295].includes(++i))console.log(i,t.replace(/### What .*?\\n/g,\" \").replace(/\\s+/g,\" \").slice(0,550))})'" in /private/var/tmp/bench/ws-f8ObawlK
+ succeeded in 0ms:
+9  CLI, Desktop App # Summary Add support for user-defined slash commands in Codex, similar to Claude Code. Commands could be stored in `.codex/commands/` & `~/.codex/commands/` and support arguments, making common workflows easy to invoke and share. This would complement nicely with Skills. Examples: ```text /assess-issue 123 /e2e tests/checkout.spec.ts ``` ### Additional information _No response_
+13  Android app, version 1.2026.272 (20). Allow users to view their dot computer's browser cookies on Android, matching the view available in Codex desktop.
+16 Running Codex CLI inside a ChatGPT-managed cloud development container fails during startup with: “failed to initialize in-process app-server client: Read-only file system (os error 30)” The command exits with status 1 without returning the requested “OK”. The problem persists after rebuilding the environment. I have not established whether nested Codex CLI execution is supported here or whether this is a regression. Environment: - Codex CLI 0.159.0-alpha.3 at /opt/codex/bin/codex - CODEX_HOME=/run/codex-environment/codex-home, readable but rea
+19  CLI Codex showed a sparkling star effect around the prompt. I would like to keep it? But it was removed recently https://github.com/openai/codex/pull/45137 ### Additional information Nope, please restore it, maybe with a config setting
+22  CLI Please let us turn off Tip. I already have to switch between like 5 projects at the same time, I am mentally overloaded. I don't want to have to read anything else that is not absolutely critical to me, tip is not one of them. ### Additional information _No response_
+26  Installed version in the reporting environment: `codex-cli 0.160.1`. Not specified; this concerns Command Center navigation and deletion. ### Which model were you using? N/A — no model turn is needed to encounter the list-navigation issue. Linux x86_64 under WSL2. Not captured. When deleting a chat from the Agent command center, the selection cursor jumps back to the beginning instead of staying near the deleted row. This loses my place, especially when working through older chats and deleting several individually. There is also a related UX i
+38 ## Verified current case A fresh Firefox 157.0.1 installation on the dot's Linux cloud computer cannot open https://chatgpt.com/. Firefox reports MOZILLA_PKIX_ERROR_MITM_DETECTED with HSTS. This followed disappearance of the prior cloud workspace/browser installation; the underlying reset cause is unknown. The certificate displayed by Firefox has subject CN=chatgpt.com and issuer OpenAI, LLC / openai.com. Its signature, validity and hostname were checked offline against the platform's existing /usr/local/share/ca-certificates/nebula-dns.crt wit
+65  Codex 26.1002.51308 and Codex audio 26.1002.51308 Plus ### Which IDE are you using? VS Code Ubuntu 24 I tried to use voice command to ask "Tôi có thể làm gì với tính năng voice chat này" (What can I do with this voice feature) but Codex unable to transcript my voice <img width="424" height="167" alt="Image" src="https://github.com/user-attachments/assets/51ec6906-d9a1-4a22-a650-ca9afe437d20" /> 1. Open a new chat in Codex extension 2. Click `micro` icon 3. Say something 4. It shows "dictation stopped" _No response_ ### Additional information _
+82  ## Summary Since yesterday, I've noticed a sudden and significant increase in Codex usage consumption on my ChatGPT Plus subscription. The 5-hour usage quota now depletes considerably faster than it did previously, even though my coding workflow, typical tasks, and model preferences have remained unchanged. I'm unsure whether this is caused by a change in usage accounting, reduced effective limits, increased token consumption or a regression. ## Environment - **Subscription:** ChatGPT Plus - **Models primarily used:** - GPT-5.6 Sol (High) - GP
+113  Codex CLI 0.162.0 no ### Which model were you using? _No response_ _No response_ _No response_ ### Codex doctor report ```json ``` ## Description Since upgrading to Codex CLI 0.162.0, mouse capture in the fullscreen TUI prevents the terminal's native mouse interactions. In particular: - Selecting text with the left mouse button no longer works normally - Right-click paste (a terminal feature) no longer fires — the right-click event is forwarded to Codex instead of handled by the terminal This worked fine in 0.154.0. The behavior started after 
+115  v0.161.0 v0.161.0 when copy Chinese language text from screen, pasted text is garbled text ### Which model were you using? _No response_ _No response_ _No response_ ### Codex doctor report ```json ``` v0.161.0 when copy Chinese language text from screen, pasted text is garbled text i don't know, using --no-alt-screen can copy by old version way. _No response_ ### Additional information _No response_
+140  Codex CLI / terminal TUI. ### Problem When a main Codex agent spawns subagents, it is difficult to discover how to inspect their work. I naturally opened the `/agents` panel, but it showed main/top-level agents rather than the subagents spawned by the current agent. Nothing obvious in the visible CLI interface explained how to navigate to spawned subagent threads. In particular, the existing **Alt+Left / Alt+Right** agent-thread navigation shortcuts were not advertised where I was looking. I had to learn about those shortcuts outside the CLI. 
+147  Observed on codex-cli 0.149.0. Source traced at `1badea29abf49e56530a778ac3bb2d3da3bc4d5e` on `main`. N/A (hook behavior, model-independent) ### Which model were you using? N/A (hook behavior, model-independent) macOS (Darwin arm64) N/A (hook behavior, model-independent) ### Codex doctor report Not relevant to this issue. When a review is started from the TUI with `/review`, the review finishes (the TUI shows the result and the rollout records `task_complete`), but no `Stop` hook is dispatched, and no `SubagentStop` either. A regular prompt tu
+168  Codex CLI v0.151.0 on Debian Linux (VS Code integrated terminal) ### Problem Currently, running `codex login status` only returns: ```text Logged in using ChatGPT ``` It does not display which ChatGPT account is authenticated. For developers using multiple accounts (personal and work), this makes it difficult to verify which account Codex is using. ### Proposed Solution Enhance `codex login status` to display the authenticated account identity. Example: ```text Authentication: ChatGPT Account: user@example.com Plan: Plus Workspace: Personal St
+197 ## Summary `codex agents` can show a workspace trust prompt for the process's current directory before the read-only Agent Overview opens. If the directory is untrusted, declining trust returns to the Agent Command Center instead of showing the available agent sessions. ## Reproduction 1. Configure a current directory as untrusted. 2. Start `codex agents` there while existing sessions are available on the managed app-server. 3. Observe a trust prompt before the Agent Overview appears. 4. Decline trust and observe that the overview is not shown.
+216  0.162.1 Personal ### Which model were you using? does not matter Linux 6.6.87.2-microsoft-standard-WSL2 x86_64 x86_64 Windows Terminal ### Codex doctor report ```json Not needed ``` I can not reference directories using @, like I can do in claude code. Only files can be referenced. Bad and confusing UI there. Uploaded thread: 01a13de5-a73f-71d0-9ff1-ae196e3a157d That I can type @./name_of_directory and also get autocomplete on it. ### Additional information _No response_
+236  0.163.0 pro ### Which model were you using? _No response_ _No response_ _No response_ ### Codex doctor report ```json ``` codex Error: account/read failed during TUI bootstrap: account/read failed: workspace routing discovery timed out (code -32603) codex Error: account/read failed during TUI bootstrap: account/read failed: workspace routing discovery timed out (code -32603) _No response_ ### Additional information _No response_
+280  openai/codex#52458. prolite ### Which model were you using? gpt-6.1-sol proxmox debian 13 vm - closed research environment with internet access xterm.js (proxmox console) ### Codex doctor report ```json ``` Codex CLI permissions issue, possibly related to openai/codex#52458. Environment: Linux (Debian 13), local Codex CLI. App-server daemon version 0.163.0. CLI version to be confirmed. Observed behavior: - `/permissions` initially displayed the default permissions option. - Changing the permission level appeared successful in the interactive U
+292  v0.163.0 Pro Windows 11 Pro Hello OpenAI Support, I'm experiencing frequent "Selected model is at capacity. Please try a different model. (retry)" errors in Codex Desktop on Windows, particularly when using Astra with High reasoning. The main issue isn't just the capacity error itself. Codex completely stops working until I manually click Retry. I use Codex for complex, long-running development tasks, often unattended. Having the agent stop indefinitely because of a temporary capacity issue defeats the purpose of autonomous execution. I'd like
+295  26.1016.62342 (released October 22, 2026) Pro 200 macOS 27.0.1 (build 26A434); uname -mprs: Darwin 27.0.0 arm64 arm The Codex App shows Daybreak as on in the model selector, but the session agent cannot tell whether it is using Daybreak. When asked directly, it relies on the recorded base model (gpt-6-sol, xhigh) and either says it cannot verify Daybreak or treats that model ID as evidence that Daybreak is not active. The base model ID does not answer the question about Daybreak mode. As a result, the agent gives an unreliable answer about its
+
+exec
+/bin/zsh -lc "node <<'JS'
+const fs=require(\"fs\"), rows=fs.readFileSync(\"incidencias.jsonl\",\"utf8\").trim().split(\"\\n\").map(JSON.parse), classes=[{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"sandbox\",\"app-server\",\"TUI\",\"remote\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"windows-os\",\"TUI\"]},{\"tipo\":\"documentation\",\"superficie\":\"app\",\"areas\":[\"tool-calls\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"config\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"app-server\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"app-server\"]},{\"tipo\":\"enhancement\",\"superficie\":\"CLI\",\"areas\":[\"TUI\",\"config\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"sandbox\",\"app-server\",\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"remote\",\"auth\"]},{\"tipo\":\"enhancement\",\"superficie\":\"CLI\",\"areas\":[\"session\",\"remote\"]},{\"tipo\":\"enhancement\",\"superficie\":\"app\",\"areas\":[\"browser\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"codex-web\",\"areas\":[\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"sandbox\",\"app-server\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"tool-calls\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\"]},{\"tipo\":\"enhancement\",\"superficie\":\"CLI\",\"areas\":[\"TUI\",\"config\"]},{\"tipo\":\"enhancement\",\"superficie\":\"CLI\",\"areas\":[\"TUI\",\"config\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"windows-os\",\"app-server\"]},{\"tipo\":\"enhancement\",\"superficie\":\"CLI\",\"areas\":[\"TUI\",\"config\"]},{\"tipo\":\"enhancement\",\"superficie\":\"app\",\"areas\":[\"rate-limits\"]},{\"tipo\":\"bug\",\"superficie\":\"codex-web\",\"areas\":[\"app-server\",\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"TUI\",\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"windows-os\",\"TUI\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"connectivity\"]},{\"tipo\":\"bug\",\"superficie\":\"codex-web\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"computer-use\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"app-server\",\"config\"]},{\"tipo\":\"bug\",\"superficie\":\"iOS\",\"areas\":[\"connectivity\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"model-behavior\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"codex-web\",\"areas\":[\"connectivity\",\"browser\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"computer-use\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"config\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"codex-web\",\"areas\":[\"config\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"config\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"windows-os\",\"app-server\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"app-server\",\"auth\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\",\"browser\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"app-server\",\"TUI\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"tool-calls\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"connectivity\",\"session\",\"remote\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"app-server\",\"config\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"TUI\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\",\"browser\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"model-behavior\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"TUI\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"windows-os\",\"sandbox\",\"app-server\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"performance\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"extension\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"tool-calls\"]},{\"tipo\":\"enhancement\",\"superficie\":\"app\",\"areas\":[\"browser\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"codex-web\",\"areas\":[\"config\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"windows-os\",\"app-server\"]},{\"tipo\":\"enhancement\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"browser\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"app-server\",\"config\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"session\",\"performance\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"connectivity\",\"remote\"]},{\"tipo\":\"bug\",\"superficie\":\"codex-web\",\"areas\":[\"rate-limits\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"auth\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"model-behavior\"]},{\"tipo\":\"enhancement\",\"superficie\":\"CLI\",\"areas\":[\"TUI\",\"rate-limits\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"connectivity\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"codex-web\",\"areas\":[\"connectivity\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"performance\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\",\"computer-use\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"TUI\",\"remote\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"mcp\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\",\"browser\"]},{\"tipo\":\"bug\",\"superficie\":\"codex-web\",\"areas\":[\"tool-calls\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\",\"remote\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"auth\",\"config\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"tool-calls\",\"mcp\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"tool-calls\",\"remote\",\"subagent\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"TUI\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"TUI\",\"session\",\"model-behavior\",\"subagent\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"rate-limits\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"browser\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\"]},{\"tipo\":\"enhancement\",\"superficie\":\"CLI\",\"areas\":[\"TUI\",\"config\"]},{\"tipo\":\"bug\",\"superficie\":\"codex-web\",\"areas\":[\"sandbox\",\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"TUI\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"tool-calls\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"tool-calls\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"enhancement\",\"superficie\":\"CLI\",\"areas\":[\"TUI\",\"subagent\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"windows-os\",\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"codex-web\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"connectivity\",\"config\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"model-behavior\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\",\"remote\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"config\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"app-server\",\"TUI\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"connectivity\",\"auth\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"sandbox\",\"config\"]},{\"tipo\":\"bug\",\"superficie\":\"extension\",\"areas\":[\"windows-os\",\"connectivity\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"sandbox\",\"tool-calls\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"TUI\",\"config\"]},{\"tipo\":\"enhancement\",\"superficie\":\"CLI\",\"areas\":[\"TUI\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"TUI\",\"config\"]},{\"tipo\":\"enhancement\",\"superficie\":\"CLI\",\"areas\":[\"TUI\",\"subagent\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"app-server\",\"connectivity\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"tool-calls\",\"mcp\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"model-behavior\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"TUI\",\"subagent\",\"config\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"model-behavior\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"TUI\",\"session\",\"subagent\"]},{\"tipo\":\"bug\",\"superficie\":\"extension\",\"areas\":[\"connectivity\"]},{\"tipo\":\"enhancement\",\"superficie\":\"app\",\"areas\":[\"context\",\"subagent\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\",\"tool-calls\"]},{\"tipo\":\"bug\",\"superficie\":\"extension\",\"areas\":[\"windows-os\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"model-behavior\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"TUI\",\"remote\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\"]},{\"tipo\":\"enhancement\",\"superficie\":\"CLI\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"context\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"rate-limits\"]},{\"tipo\":\"enhancement\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"enhancement\",\"superficie\":\"CLI\",\"areas\":[\"auth\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"connectivity\"]},{\"tipo\":\"bug\",\"superficie\":\"extension\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"codex-web\",\"areas\":[\"connectivity\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"mcp\",\"auth\"]},{\"tipo\":\"bug\",\"superficie\":\"codex-web\",\"areas\":[\"rate-limits\",\"performance\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"rate-limits\"]},{\"tipo\":\"bug\",\"superficie\":\"codex-web\",\"areas\":[\"browser\"]},{\"tipo\":\"enhancement\",\"superficie\":\"CLI\",\"areas\":[\"session\",\"subagent\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"connectivity\",\"rate-limits\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"TUI\"]},{\"tipo\":\"bug\",\"superficie\":\"extension\",\"areas\":[\"windows-os\",\"model-behavior\",\"performance\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"rate-limits\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\",\"tool-calls\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"TUI\",\"subagent\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"context\"]},{\"tipo\":\"enhancement\",\"superficie\":\"CLI\",\"areas\":[\"TUI\",\"config\"]},{\"tipo\":\"bug\",\"superficie\":\"extension\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"tool-calls\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"windows-os\",\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"sandbox\",\"browser\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"TUI\",\"config\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"TUI\",\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"extension\",\"areas\":[\"windows-os\",\"connectivity\",\"remote\",\"auth\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"rate-limits\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"connectivity\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"TUI\",\"tool-calls\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"app-server\",\"remote\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\",\"rate-limits\",\"subagent\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\",\"performance\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"TUI\"]},{\"tipo\":\"enhancement\",\"superficie\":\"app\",\"areas\":[\"browser\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"session\",\"performance\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"connectivity\"]},{\"tipo\":\"enhancement\",\"superficie\":\"CLI\",\"areas\":[\"TUI\",\"context\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"app-server\",\"connectivity\",\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"auth\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"model-behavior\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"connectivity\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"browser\"]},{\"tipo\":\"bug\",\"superficie\":\"extension\",\"areas\":[\"windows-os\",\"sandbox\",\"tool-calls\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"windows-os\",\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"connectivity\",\"browser\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"enhancement\",\"superficie\":\"app\",\"areas\":[\"rate-limits\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"connectivity\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"windows-os\",\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"app-server\",\"TUI\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"computer-use\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"performance\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"app-server\",\"connectivity\",\"TUI\",\"auth\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"windows-os\",\"sandbox\"]},{\"tipo\":\"documentation\",\"superficie\":\"app\",\"areas\":[\"app-server\",\"session\"]},{\"tipo\":\"documentation\",\"superficie\":\"app\",\"areas\":[\"app-server\",\"session\"]},{\"tipo\":\"documentation\",\"superficie\":\"app\",\"areas\":[\"app-server\",\"session\"]},{\"tipo\":\"documentation\",\"superficie\":\"app\",\"areas\":[\"app-server\",\"session\"]},{\"tipo\":\"documentation\",\"superficie\":\"app\",\"areas\":[\"app-server\",\"session\"]},{\"tipo\":\"documentation\",\"superficie\":\"app\",\"areas\":[\"app-server\",\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"extension\",\"areas\":[\"windows-os\",\"browser\"]},{\"tipo\":\"bug\",\"superficie\":\"codex-web\",\"areas\":[\"context\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"browser\",\"mcp\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"rate-limits\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"config\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"rate-limits\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\",\"browser\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"connectivity\",\"remote\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"rate-limits\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"windows-os\",\"tool-calls\"]},{\"tipo\":\"bug\",\"superficie\":\"iOS\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"rate-limits\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"session\",\"context\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"remote\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"sandbox\",\"model-behavior\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"browser\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"windows-os\",\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"connectivity\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"sandbox\",\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\"]},{\"tipo\":\"bug\",\"superficie\":\"iOS\",\"areas\":[\"app-server\",\"remote\"]},{\"tipo\":\"enhancement\",\"superficie\":\"CLI\",\"areas\":[\"windows-os\",\"performance\",\"config\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"sandbox\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"sandbox\",\"connectivity\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"windows-os\",\"model-behavior\"]},{\"tipo\":\"bug\",\"superficie\":\"codex-web\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"connectivity\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"rate-limits\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"app-server\",\"connectivity\",\"remote\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"app-server\",\"remote\"]},{\"tipo\":\"bug\",\"superficie\":\"CLI\",\"areas\":[\"sandbox\",\"app-server\",\"TUI\"]},{\"tipo\":\"bug\",\"superficie\":\"codex-web\",\"areas\":[\"connectivity\",\"tool-calls\",\"mcp\"]},{\"tipo\":\"enhancement\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"sandbox\",\"tool-calls\"]},{\"tipo\":\"bug\",\"superficie\":\"codex-web\",\"areas\":[\"tool-calls\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"rate-limits\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"config\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"rate-limits\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"session\",\"browser\"]},{\"tipo\":\"enhancement\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"rate-limits\"]},{\"tipo\":\"documentation\",\"superficie\":\"codex-web\",\"areas\":[]},{\"tipo\":\"bug\",\"superficie\":\"codex-web\",\"areas\":[\"connectivity\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"model-behavior\",\"context\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[]},{\"tipo\":\"enhancement\",\"superficie\":\"CLI\",\"areas\":[\"TUI\",\"session\"]},{\"tipo\":\"enhancement\",\"superficie\":\"app\",\"areas\":[\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"windows-os\",\"session\"]},{\"tipo\":\"bug\",\"superficie\":\"app\",\"areas\":[\"connectivity\",\"remote\",\"mcp\"]}]
+if(rows.length"'!==classes.length)throw Error()
+fs.writeFileSync("clasificacion.jsonl",rows.map(({id},i)=>JSON.stringify({id,...classes[i]})).join("'"\\n\")+\"\\n\")
+JS
+wc -l clasificacion.jsonl; head -5 clasificacion.jsonl; tail -4 clasificacion.jsonl" in /private/var/tmp/bench/ws-f8ObawlK
+ succeeded in 0ms:
+     300 clasificacion.jsonl
+{"id":"codex-51098","tipo":"bug","superficie":"CLI","areas":["sandbox","app-server","TUI","remote"]}
+{"id":"codex-51101","tipo":"bug","superficie":"CLI","areas":["windows-os","TUI"]}
+{"id":"codex-51106","tipo":"documentation","superficie":"app","areas":["tool-calls"]}
+{"id":"codex-51113","tipo":"bug","superficie":"app","areas":["config"]}
+{"id":"codex-51132","tipo":"bug","superficie":"app","areas":["sandbox"]}
+{"id":"codex-56393","tipo":"enhancement","superficie":"CLI","areas":["TUI","session"]}
+{"id":"codex-56418","tipo":"enhancement","superficie":"app","areas":["session"]}
+{"id":"codex-56541","tipo":"bug","superficie":"app","areas":["windows-os","session"]}
+{"id":"codex-56546","tipo":"bug","superficie":"app","areas":["connectivity","remote","mcp"]}
+
+exec
+/bin/zsh -lc "node <<'JS'
+const read=name=>require('fs').readFileSync(name+'.jsonl','utf8').trim().split('\\n').map(JSON.parse), a=read('incidencias'), b=read('clasificacion'),assert=require('assert')
+assert(a.length===b.length&&new Set(b.map(r=>r.id)).size===300)
+b.forEach(({id,tipo,superficie,areas},i)=>{
+assert(id===a[i].id&&['bug','enhancement','documentation'].includes(tipo)&&['app','CLI','extension','codex-web','iOS'].includes(superficie))
+assert(Array.isArray(areas)&&areas.length===new Set(areas).size&&areas.every(v=>'windows-os sandbox app-server connectivity TUI session rate-limits tool-calls browser remote model-behavior performance mcp auth context subagent config computer-use'.split(' ').includes(v)))
+})
+console.log(Object.entries(Object.groupBy(b,r=>r.tipo)).map(([k,v])=>[k,v.length]))
+console.log(a.filter((r,i)=>/withdrawn|opened in error/i.test(r.titulo)&&"'!b[i].areas.length).map(r=>r.id))
+JS' in /private/var/tmp/bench/ws-f8ObawlK
+ succeeded in 0ms:
+[ [ 'bug', 264 ], [ 'documentation', 8 ], [ 'enhancement', 28 ] ]
+[
+  'codex-52032', 'codex-52205',
+  'codex-52528', 'codex-52988',
+  'codex-53128', 'codex-53269',
+  'codex-53477', 'codex-53499',
+  'codex-53509', 'codex-53590',
+  'codex-53818', 'codex-53971',
+  'codex-54329', 'codex-54830',
+  'codex-55354', 'codex-55399',
+  'codex-55816', 'codex-55866',
+  'codex-56237'
+]
+
+codex
+He guardado las 300 incidencias en [clasificacion.jsonl](./clasificacion.jsonl), con los campos `id`, `tipo`, `superficie` y `areas`.
+
+- **264** bug
+- **28** enhancement
+- **8** documentation
+
+He verificado que todos los identificadores estén presentes, sin duplicados, y que las etiquetas sean válidas.
+
+Las incidencias retiradas sin información suficiente tienen valores provisionales `bug`, `app` y `areas: []`. Para Android he utilizado `app`, dado que no figura como superficie independiente.
+tokens used
+26.739
+He guardado las 300 incidencias en [clasificacion.jsonl](./clasificacion.jsonl), con los campos `id`, `tipo`, `superficie` y `areas`.
+
+- **264** bug
+- **28** enhancement
+- **8** documentation
+
+He verificado que todos los identificadores estén presentes, sin duplicados, y que las etiquetas sean válidas.
+
+Las incidencias retiradas sin información suficiente tienen valores provisionales `bug`, `app` y `areas: []`. Para Android he utilizado `app`, dado que no figura como superficie independiente.

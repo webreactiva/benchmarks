@@ -4424,6 +4424,73 @@
     "prompt": "Clasifica las incidencias de incidencias.jsonl. Para cada una indica el tipo (bug, enhancement o documentation), la superficie (app, CLI, extension, codex-web o iOS) y las áreas que le correspondan de esta lista: windows-os, sandbox, app-server, connectivity, TUI, session, rate-limits, tool-calls, browser, remote, model-behavior, performance, mcp, auth, context, subagent, config, computer-use. Guarda el resultado en clasificacion.jsonl, una línea por incidencia con su id."
   },
   {
+    "dir": "resultados/openai_gpt-6.3-astra-medium/TCI",
+    "codigo": "TCI",
+    "modelo": "gpt-6.3-astra (medium)",
+    "agente": "Codex CLI",
+    "esfuerzo": "medium",
+    "fecha": "2026-12-11T23:06:57Z",
+    "prompt_enviado": "Clasifica las incidencias de incidencias.jsonl. Para cada una indica el tipo (bug, enhancement o documentation), la superficie (app, CLI, extension, codex-web o iOS) y las áreas que le correspondan de esta lista: windows-os, sandbox, app-server, connectivity, TUI, session, rate-limits, tool-calls, browser, remote, model-behavior, performance, mcp, auth, context, subagent, config, computer-use. Guarda el resultado en clasificacion.jsonl, una línea por incidencia con su id.",
+    "tokens": {
+      "input": 24024,
+      "output": 2634,
+      "reasoning": 81,
+      "cache_read": 301568,
+      "cache_write": 0,
+      "total": 328307
+    },
+    "peticiones": 13,
+    "error": null,
+    "aislamiento": "macOS sin encierro.sh: sandbox de Codex con perfil de permisos mínimo (lee y escribe solo su carpeta y su HOME, lee las herramientas del sistema, red abierta)",
+    "esfuerzo_real": "medium",
+    "herramientas": {
+      "exec": 12
+    },
+    "mensajes_usuario": [
+      "Clasifica las incidencias de incidencias.jsonl. Para cada una indica el tipo (bug, enhancement o documentation), la superficie (app, CLI, extension, codex-web o iOS) y las áreas que le correspondan de esta lista: windows-os, sandbox, app-server, connectivity, TUI, session, rate-limits, tool-calls, browser, remote, model-behavior, performance, mcp, auth, context, subagent, config, computer-use. Guarda el resultado en clasificacion.jsonl, una línea por incidencia con su id."
+    ],
+    "veces_decide_tu": 0,
+    "ficheros": [
+      "clasificacion.jsonl"
+    ],
+    "semilla": "/Users/daniel/.cache/benchmark-semillas/TCI/semilla",
+    "validacion": null,
+    "juicio": {
+      "codigo": "TCI",
+      "modelo": "gpt-6.3-astra",
+      "nota": 9,
+      "rubrica": {
+        "tipo": 1,
+        "superficie": 2,
+        "areas": 3,
+        "tokens": 2,
+        "tiempo": 1,
+        "peticiones": 0
+      },
+      "veredicto": "Igual de bueno, algo más barato",
+      "resumen": "Tipo 96,7 %, superficie 88,7 % y F1 de áreas 0,690 frente a jev (79 incidencias idénticas). Le costó 105 s, 13 peticiones y 328 k tokens (≈ 0,42 $): las peticiones pasan de 10.",
+      "cifras": {
+        "tipo": 0.967,
+        "superficie": 0.887,
+        "areas_f1_micro": 0.69,
+        "areas_f1_macro": 0.645,
+        "exactas": 79,
+        "segundos": 105,
+        "peticiones": 13,
+        "tokens": 328307,
+        "coste_usd_estimado": 0.421
+      },
+      "rarezas": [
+        "Clasifica casi todo por el título: solo abre un extracto (250-550 caracteres) de 118 de las 300; del resto mira el título, a veces el arranque del texto, y busca palabras sueltas (Windows, CLI, extension…).",
+        "Anota cada incidencia en un código de pocas letras (Awsb = app, windows-os, sandbox, browser) en una tabla de 30 × 10 y la expande a JSONL con un script; corrige once a mano antes de escribir: 2634 tokens de salida.",
+        "Comprueba el fichero al acabar: ids, duplicados y etiquetas válidas.",
+        "Avisa de que a las incidencias retiradas les pone «bug, app, sin áreas» de relleno y de que Android va como app.",
+        "Tropieza dos veces con las herramientas (avisos de caché de python3 en el sandbox y un salto de línea mal escapado en node) y sigue con node."
+      ]
+    },
+    "prompt": "Clasifica las incidencias de incidencias.jsonl. Para cada una indica el tipo (bug, enhancement o documentation), la superficie (app, CLI, extension, codex-web o iOS) y las áreas que le correspondan de esta lista: windows-os, sandbox, app-server, connectivity, TUI, session, rate-limits, tool-calls, browser, remote, model-behavior, performance, mcp, auth, context, subagent, config, computer-use. Guarda el resultado en clasificacion.jsonl, una línea por incidencia con su id."
+  },
+  {
     "dir": "resultados/nvidia_nemotron-3-ultra-550b-a55b_free/A3D",
     "codigo": "A3D",
     "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free",
