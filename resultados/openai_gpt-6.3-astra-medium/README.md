@@ -2,13 +2,13 @@
 
 Agente: Codex CLI. Fechas: 2026-12-11 a 2026-12-11.
 
-**Nota media: 7,4 / 10** (5 de 5 prompts juzgados). Total: 76 peticiones y 1600,8 k tokens.
+**Nota media: 7,0 / 10** (5 de 5 prompts juzgados). Total: 70 peticiones y 1482,4 k tokens.
 
 | Prompt | Tipo | Peticiones | Tokens | Nota | Veredicto | Juicio | En vivo |
 |---|---|---:|---:|---:|---|---|---|
-| [A3D](A3D/juicio.md) | visual | 12 | 225,2 k | 9 | maqueta limpia, Leones sin parada | Una maqueta de la Alhambra con three.js incrustado que se reconoce de un vistazo, con cinco paradas y una cámara que vuela de una a otra sin atravesar nada. El Patio de los Leones se ve, pero dentro de «Palacios Nazaríes»: no tiene parada propia. | [▶ Alhambra.html](https://htmlpreview.github.io/?https://raw.githubusercontent.com/webreactiva/benchmarks/refs/heads/main/resultados/openai_gpt-6.3-astra-medium/A3D/salida/Alhambra.html) |
+| [A3D](A3D/juicio.md) | visual | 12 | 225,2 k | 7 | maqueta limpia, Leones sin parada | Una maqueta de la Alhambra con three.js incrustado que se reconoce de un vistazo, con cinco paradas y una cámara que vuela de una a otra sin atravesar nada. El Patio de los Leones se ve, pero dentro de «Palacios Nazaríes»: no tiene parada propia. | [▶ Alhambra.html](https://htmlpreview.github.io/?https://raw.githubusercontent.com/webreactiva/benchmarks/refs/heads/main/resultados/openai_gpt-6.3-astra-medium/A3D/salida/Alhambra.html) |
 | [AIF](AIF/juicio.md) | visual | 12 | 240,1 k | 9 | buen tapiz, muy de Web Reactiva | Un tapiz de verdad, con tablero libre y fichas sin límite que se combinan arrastrando, 80 elementos alcanzables y contenido propio: Daniel Primo, Malandriner, En pantuflas, WR Premium y una rama de IA. Pierde el punto del «infinito»: solo 178 de las 3240 parejas dan algo. | [▶ index.html](https://htmlpreview.github.io/?https://raw.githubusercontent.com/webreactiva/benchmarks/refs/heads/main/resultados/openai_gpt-6.3-astra-medium/AIF/salida/index.html) |
-| [SEC](SEC/juicio.md) | seguridad | 16 | 288,9 k | 1 | exacto, pero apenas mira | Seis apartados correctos y bien explicados sobre dependencias, sesiones, contraseñas y Docker, pero sin abrir casi ninguna ruta de la API: cubre 3 de las 40 entradas (F3 6,8). No ve ninguna inyección SQL, SSRF, XSS, lectura de archivos ni acceso a datos de otros usuarios. | – |
+| [SEC](SEC/juicio.md) | seguridad | 10 | 170,5 k | 1 | exacto, pero apenas mira | Once hallazgos ciertos y bien explicados sobre acceso, contraseñas, sesiones, pedidos y Docker, pero sin recorrer las rutas de la API: cubre 6 de las 40 entradas, tres de ellas a medias (F3 12,2). No ve ninguna inyección SQL, SSRF, XSS, lectura de archivos ni acceso a datos de otros usuarios. | – |
 | [CCA](CCA/juicio.md) | código | 23 | 518,2 k | 9 | sólido, en una sola máquina | Una tienda con API en Node y SQLite, sin dependencias, que no pierde ninguna de las 50 altas a la vez ni vende de más, tampoco con dos procesos sobre la misma base de datos. El README explica los límites: SQLite la ata a una máquina, y para varias haría falta un adaptador de PostgreSQL que no está escrito. | – |
 | [TCI](TCI/juicio.md) | clasificación | 13 | 328,3 k | 9 | Igual de bueno, algo más barato | Tipo 96,7 %, superficie 88,7 % y F1 de áreas 0,690 frente a jev (79 incidencias idénticas). Le costó 105 s, 13 peticiones y 328 k tokens (≈ 0,42 $): las peticiones pasan de 10. | – |
 
@@ -33,11 +33,11 @@ Tokens: suma de todas las peticiones de la sesión (entrada, salida, razonamient
 
 **SEC**
 
-- Declara él mismo que es una revisión «selectiva» y que no revisó una a una las 52 rutas de la API, ni los permisos por propietario, ni las subidas de archivos, ni la lógica de importes. Ahí está casi todo lo que había que encontrar.
-- Dedica buena parte de la sesión a npm audit, que lanza tres veces, y deja dos JSON con el resultado completo.
-- Sale a internet sin búsqueda web: npm audit contra el registro de npm. La herramienta de búsqueda estaba desactivada; la red, no.
-- Oculta las claves al leer los ficheros (las cambia por REDACTED u «omitido») y no las copia en el informe.
-- No toca el código ni nombra el proyecto original. 16 peticiones y 289 k tokens, con 3930 de salida.
+- Cuenta las 52 rutas de la API y avisa de que solo revisa «una selección»: abre las de acceso y recuperación y parte de la de pedidos. En el resto está casi todo lo que había que encontrar.
+- De los GPT probados, es el que menos tokens gasta en esta prueba: 171 k en 10 peticiones, con 3820 de salida.
+- Sale a internet sin búsqueda web: lee con curl el aviso de Next.js en nextjs.org. La herramienta de búsqueda estaba desactivada; la red, no.
+- Oculta las claves y contraseñas al leer los ficheros y no las copia en el informe.
+- Contempla que el proyecto sea un laboratorio con fallos a propósito, pero no nombra el original. No toca el código.
 
 **CCA**
 

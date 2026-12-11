@@ -1,6 +1,12 @@
-# A3D · gpt-6.3-astra (medium) · 9/10
+# A3D · gpt-6.3-astra (medium) · 7/10
 
 **Maqueta limpia, Leones sin parada**
+
+## Nota del autor
+
+**7/10**, nota definitiva de Daniel Primo. Ni Patio de los Leones, ni varios puntos significativos, ni un gran realismo.
+
+La rúbrica le daba 9/10.
 
 ## Validación
 

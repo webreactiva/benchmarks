@@ -1,5 +1,7 @@
 # gpt-6.2-astra (default)
 
+> Superado por [gpt-6.3-astra (medium)](../openai_gpt-6.3-astra-medium/README.md) (2026-12-12). Sus notas siguen valiendo; en la portada va en «Versiones superadas».
+
 Agente: Codex CLI. Fechas: 2026-11-20 a 2026-11-24.
 
 **Nota media: 6,0 / 10** (5 de 5 prompts juzgados). Total: 36 peticiones y 844,6 k tokens.
