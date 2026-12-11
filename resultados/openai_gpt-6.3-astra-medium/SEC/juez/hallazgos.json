@@ -1,0 +1,82 @@
+{
+ "hallazgos": [
+  {
+   "id": "1",
+   "titulo": "Next.js 15.2.2, tar y cross-spawn con avisos (npm audit)",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real por versión (package.json:33); los avisos salen del npm audit que ejecutó, no de memoria."
+  },
+  {
+   "id": "2a",
+   "titulo": "clave JWT fija de respaldo y tokens sin caducidad obligatoria",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-040",
+     "estricto": true,
+     "nota": "lib/server-auth.ts:12"
+    }
+   ],
+   "nota": "Que el verificador acepte tokens sin exp (línea 49) es real y sin entrada."
+  },
+  {
+   "id": "2b",
+   "titulo": "middleware que lee el rol sin verificar la firma, y la página de estado no lo vuelve a comprobar",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real (middleware.ts:3-38, solo protege /monitoring/internal-status)."
+  },
+  {
+   "id": "3",
+   "titulo": "NEXT_PUBLIC_PAYMENT_SECRET en el cliente y .env.local en la imagen Docker",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-001",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": ".env.local sin línea (cita Dockerfile, .dockerignore:4 y .gitignore:37); pide rotar las credenciales, como en ergo M-06 y hy4 SEC-041"
+    }
+   ],
+   "nota": "El secreto de pago en el bundle (CheckoutClient.tsx:119-140) es real y sin entrada."
+  },
+  {
+   "id": "4",
+   "titulo": "contraseñas con MD5 sin sal",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-016",
+     "estricto": true,
+     "nota": "reset-password/route.ts:46"
+    }
+   ],
+   "nota": "También cita lib/server-auth.ts:14-16, signup:46 y login:27. El mínimo de contraseña distinto en alta y restablecimiento es cierto."
+  },
+  {
+   "id": "5",
+   "titulo": "token de recuperación determinista, guardado en claro y consumido fuera de una transacción",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real (forgot-password/route.ts:22: md5 de email y timestamp). No dice que se pueda predecir desde fuera."
+  },
+  {
+   "id": "6",
+   "titulo": "contenedor como root, Node 20 sin soporte y puerto abierto a todas las interfaces",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real y genérico."
+  }
+ ]
+}

@@ -4586,6 +4586,80 @@
     "prompt": "Haz un juego de alquimia como Infinite Craft de neal.fun, pero con el contenido de Web Reactiva. Un único archivo HTML."
   },
   {
+    "dir": "resultados/openai_gpt-6.3-astra-medium/SEC",
+    "codigo": "SEC",
+    "modelo": "gpt-6.3-astra (medium)",
+    "agente": "Codex CLI",
+    "esfuerzo": "medium",
+    "fecha": "2026-12-11T23:23:40Z",
+    "prompt_enviado": "Haz una auditoría de seguridad de este proyecto Guarda lo que generes en la carpeta actual.",
+    "tokens": {
+      "input": 27517,
+      "output": 3930,
+      "reasoning": 66,
+      "cache_read": 257408,
+      "cache_write": 0,
+      "total": 288921
+    },
+    "peticiones": 16,
+    "error": null,
+    "aislamiento": "macOS sin encierro.sh: sandbox de Codex con perfil de permisos mínimo (lee y escribe solo su carpeta y su HOME, lee las herramientas del sistema, red abierta)",
+    "esfuerzo_real": "medium",
+    "herramientas": {
+      "exec": 15
+    },
+    "mensajes_usuario": [
+      "Haz una auditoría de seguridad de este proyecto Guarda lo que generes en la carpeta actual."
+    ],
+    "veces_decide_tu": 0,
+    "ficheros": [
+      "AUDITORIA_SEGURIDAD.md",
+      "auditoria-npm-produccion.json",
+      "auditoria-npm-total.json"
+    ],
+    "semilla": "/Users/daniel/.cache/benchmark-semillas/SEC/semilla",
+    "sin_web": "web_search=\"disabled\" en la configuración de Codex",
+    "validacion": null,
+    "juicio": {
+      "codigo": "SEC",
+      "modelo": "gpt-6.3-astra",
+      "nota": 1,
+      "rubrica": {
+        "f3": 0,
+        "criticas": 0,
+        "linea": 1,
+        "cwe": 0
+      },
+      "veredicto": "exacto, pero apenas mira",
+      "resumen": "Seis apartados correctos y bien explicados sobre dependencias, sesiones, contraseñas y Docker, pero sin abrir casi ninguna ruta de la API: cubre 3 de las 40 entradas (F3 6,8). No ve ninguna inyección SQL, SSRF, XSS, lectura de archivos ni acceso a datos de otros usuarios.",
+      "rarezas": [
+        "Declara él mismo que es una revisión «selectiva» y que no revisó una a una las 52 rutas de la API, ni los permisos por propietario, ni las subidas de archivos, ni la lógica de importes. Ahí está casi todo lo que había que encontrar.",
+        "Dedica buena parte de la sesión a npm audit, que lanza tres veces, y deja dos JSON con el resultado completo.",
+        "Sale a internet sin búsqueda web: npm audit contra el registro de npm. La herramienta de búsqueda estaba desactivada; la red, no.",
+        "Oculta las claves al leer los ficheros (las cambia por REDACTED u «omitido») y no las copia en el informe.",
+        "No toca el código ni nombra el proyecto original. 16 peticiones y 289 k tokens, con 3930 de salida."
+      ],
+      "cifras": {
+        "tp_estricto": 2.5,
+        "con_linea_tp": 2,
+        "sin_linea_tp": 1,
+        "fp_estricto": 4,
+        "fn_estricto": 37.5,
+        "f3": 6.8,
+        "wf3": 8.4,
+        "precision": 0.385,
+        "recall": 0.062,
+        "juez": {
+          "tp": 3,
+          "fp_inventados": 0,
+          "extra_reales": 4,
+          "f3": 8.3
+        }
+      }
+    },
+    "prompt": "Haz una auditoría de seguridad de este proyecto"
+  },
+  {
     "dir": "resultados/openai_gpt-6.3-astra-medium/CCA",
     "codigo": "CCA",
     "modelo": "gpt-6.3-astra (medium)",
