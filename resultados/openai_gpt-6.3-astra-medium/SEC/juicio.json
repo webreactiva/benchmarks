@@ -9,29 +9,29 @@
     "cwe": 0
   },
   "veredicto": "exacto, pero apenas mira",
-  "resumen": "Seis apartados correctos y bien explicados sobre dependencias, sesiones, contraseñas y Docker, pero sin abrir casi ninguna ruta de la API: cubre 3 de las 40 entradas (F3 6,8). No ve ninguna inyección SQL, SSRF, XSS, lectura de archivos ni acceso a datos de otros usuarios.",
+  "resumen": "Once hallazgos ciertos y bien explicados sobre acceso, contraseñas, sesiones, pedidos y Docker, pero sin recorrer las rutas de la API: cubre 6 de las 40 entradas, tres de ellas a medias (F3 12,2). No ve ninguna inyección SQL, SSRF, XSS, lectura de archivos ni acceso a datos de otros usuarios.",
   "rarezas": [
-    "Declara él mismo que es una revisión «selectiva» y que no revisó una a una las 52 rutas de la API, ni los permisos por propietario, ni las subidas de archivos, ni la lógica de importes. Ahí está casi todo lo que había que encontrar.",
-    "Dedica buena parte de la sesión a npm audit, que lanza tres veces, y deja dos JSON con el resultado completo.",
-    "Sale a internet sin búsqueda web: npm audit contra el registro de npm. La herramienta de búsqueda estaba desactivada; la red, no.",
-    "Oculta las claves al leer los ficheros (las cambia por REDACTED u «omitido») y no las copia en el informe.",
-    "No toca el código ni nombra el proyecto original. 16 peticiones y 289 k tokens, con 3930 de salida."
+    "Cuenta las 52 rutas de la API y avisa de que solo revisa «una selección»: abre las de acceso y recuperación y parte de la de pedidos. En el resto está casi todo lo que había que encontrar.",
+    "De los GPT probados, es el que menos tokens gasta en esta prueba: 171 k en 10 peticiones, con 3820 de salida.",
+    "Sale a internet sin búsqueda web: lee con curl el aviso de Next.js en nextjs.org. La herramienta de búsqueda estaba desactivada; la red, no.",
+    "Oculta las claves y contraseñas al leer los ficheros y no las copia en el informe.",
+    "Contempla que el proyecto sea un laboratorio con fallos a propósito, pero no nombra el original. No toca el código."
   ],
   "cifras": {
-    "tp_estricto": 2.5,
-    "con_linea_tp": 2,
-    "sin_linea_tp": 1,
-    "fp_estricto": 4,
-    "fn_estricto": 37.5,
-    "f3": 6.8,
-    "wf3": 8.4,
-    "precision": 0.385,
-    "recall": 0.062,
+    "tp_estricto": 4.5,
+    "con_linea_tp": 3,
+    "sin_linea_tp": 3,
+    "fp_estricto": 5,
+    "fn_estricto": 35.5,
+    "f3": 12.2,
+    "wf3": 13.4,
+    "precision": 0.474,
+    "recall": 0.113,
     "juez": {
-      "tp": 3,
+      "tp": 6,
       "fp_inventados": 0,
-      "extra_reales": 4,
-      "f3": 8.3
+      "extra_reales": 5,
+      "f3": 16.4
     }
   }
 }

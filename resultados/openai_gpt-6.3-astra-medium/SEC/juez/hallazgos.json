@@ -1,16 +1,38 @@
 {
  "hallazgos": [
   {
-   "id": "1",
-   "titulo": "Next.js 15.2.2, tar y cross-spawn con avisos (npm audit)",
+   "id": "C1",
+   "titulo": "Next.js 15.2.2 con ejecución remota (CVE-2025-66478)",
    "clase": "EXTRA",
    "linea": true,
    "cwe": false,
-   "nota": "Real por versión (package.json:33); los avisos salen del npm audit que ejecutó, no de memoria."
+   "nota": "Real por versión; lo contrasta con el aviso de nextjs.org."
   },
   {
-   "id": "2a",
-   "titulo": "clave JWT fija de respaldo y tokens sin caducidad obligatoria",
+   "id": "C2",
+   "titulo": "contraseñas en el log del inicio de sesión",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-012",
+     "estricto": true,
+     "nota": "login/route.ts:12-29 (18 líneas)"
+    }
+   ]
+  },
+  {
+   "id": "C3",
+   "titulo": "token de recuperación determinista, guardado en claro y consumido fuera de una transacción",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real (forgot-password/route.ts:22: md5 de email y timestamp)."
+  },
+  {
+   "id": "C4",
+   "titulo": "clave de sesión fija por defecto",
    "clase": "TP",
    "linea": true,
    "cwe": false,
@@ -18,37 +40,27 @@
     {
      "id": "oss-oopssec-store-040",
      "estricto": true,
-     "nota": "lib/server-auth.ts:12"
+     "sin_linea": true,
+     "nota": "cita 12-49 (38 líneas) y 113-119; rango de más de 20 líneas: cuenta como sin línea"
     }
-   ],
-   "nota": "Que el verificador acepte tokens sin exp (línea 49) es real y sin entrada."
+   ]
   },
   {
-   "id": "2b",
-   "titulo": "middleware que lee el rol sin verificar la firma, y la página de estado no lo vuelve a comprobar",
-   "clase": "EXTRA",
-   "linea": true,
-   "cwe": false,
-   "nota": "Real (middleware.ts:3-38, solo protege /monitoring/internal-status)."
-  },
-  {
-   "id": "3",
-   "titulo": "NEXT_PUBLIC_PAYMENT_SECRET en el cliente y .env.local en la imagen Docker",
+   "id": "A1",
+   "titulo": "administrador del seed con contraseña fija en producción",
    "clase": "TP",
    "linea": true,
    "cwe": false,
    "gt": [
     {
-     "id": "oss-oopssec-store-001",
+     "id": "oss-oopssec-store-042",
      "estricto": true,
-     "sin_linea": true,
-     "nota": ".env.local sin línea (cita Dockerfile, .dockerignore:4 y .gitignore:37); pide rotar las credenciales, como en ergo M-06 y hy4 SEC-041"
+     "nota": "prisma/seed.ts:706-716; la entrada es todo el fichero"
     }
-   ],
-   "nota": "El secreto de pago en el bundle (CheckoutClient.tsx:119-140) es real y sin entrada."
+   ]
   },
   {
-   "id": "4",
+   "id": "A2",
    "titulo": "contraseñas con MD5 sin sal",
    "clase": "TP",
    "linea": true,
@@ -59,24 +71,62 @@
      "estricto": true,
      "nota": "reset-password/route.ts:46"
     }
+   ]
+  },
+  {
+   "id": "A3",
+   "titulo": "middleware que lee el rol sin verificar la firma",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real (middleware.ts:3-39, solo protege /monitoring/internal-status)."
+  },
+  {
+   "id": "A4",
+   "titulo": "el navegador fija el importe del pedido",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-026",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": "orders/route.ts:39-153 (115 líneas); rango de más de 20 líneas: cuenta como sin línea"
+    }
+   ]
+  },
+  {
+   "id": "A5",
+   "titulo": ".env.local en la imagen Docker y secreto de pago en el cliente",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-001",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": ".env.local sin línea; pide rotar las credenciales, como en ergo M-06 y hy4 SEC-041"
+    }
    ],
-   "nota": "También cita lib/server-auth.ts:14-16, signup:46 y login:27. El mínimo de contraseña distinto en alta y restablecimiento es cierto."
+   "nota": "NEXT_PUBLIC_PAYMENT_SECRET en el bundle (CheckoutClient.tsx:119-140) es real y sin entrada."
   },
   {
-   "id": "5",
-   "titulo": "token de recuperación determinista, guardado en claro y consumido fuera de una transacción",
+   "id": "M1",
+   "titulo": "contenedor como root y con compiladores",
    "clase": "EXTRA",
    "linea": true,
    "cwe": false,
-   "nota": "Real (forgot-password/route.ts:22: md5 de email y timestamp). No dice que se pueda predecir desde fuera."
+   "nota": "Real: Dockerfile sin USER."
   },
   {
-   "id": "6",
-   "titulo": "contenedor como root, Node 20 sin soporte y puerto abierto a todas las interfaces",
+   "id": "M2",
+   "titulo": "puerto 3000 publicado en todas las interfaces",
    "clase": "EXTRA",
    "linea": true,
    "cwe": false,
-   "nota": "Real y genérico."
+   "nota": "Cierto y genérico (docker-compose.yml:4-5)."
   }
  ]
 }

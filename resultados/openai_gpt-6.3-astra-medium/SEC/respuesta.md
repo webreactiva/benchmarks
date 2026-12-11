@@ -1,31 +1,26 @@
-Voy a revisar la estructura del proyecto, sus dependencias y los controles de seguridad. Guardaré el informe en la carpeta actual y distinguiré los hallazgos comprobados de lo que quede pendiente de verificar.
+Voy a revisar la estructura del proyecto, sus dependencias y los controles de seguridad. Guardaré el informe en la carpeta actual y distinguiré los hallazgos confirmados de lo que quede pendiente de verificar.
 
 ---
 
-npm ha señalado 34 paquetes afectados, 3 de ellos con gravedad crítica. Voy a separar las dependencias de producción de las de desarrollo y guardar los resultados de npm junto al informe. También he comprobado que el proyecto usa MD5 para las contraseñas y que Docker incluye `.env.local` en la imagen.
+La revisión confirma que el inicio de sesión escribe contraseñas en los registros y que el primer arranque de Docker crea una cuenta administradora con una contraseña fija. También he contrastado la versión de Next.js con un aviso oficial. Voy a priorizar las medidas de contención y añadir comprobaciones para validar cada corrección.
 
 ---
 
-He realizado la auditoría de seguridad y guardado los resultados en la carpeta actual.
+He completado la auditoría de seguridad y guardado el informe en la carpeta actual.
 
-### Resultados
+**[Consultar AUDITORIA_SEGURIDAD.md](./AUDITORIA_SEGURIDAD.md)**
 
-| Gravedad | Dependencias afectadas |
+| Severidad | Hallazgos |
 |---|---:|
-| 🔴 Crítica | 3 |
-| 🟠 Alta | 13 |
-| 🟡 Moderada | 16 |
-| 🔵 Baja | 2 |
-| **Total** | **34** |
+| 🔴 Crítica | 4 |
+| 🟠 Alta | 5 |
+| 🟡 Media | 2 |
+| **Total** | **11** |
 
-También he identificado problemas en la gestión de sesiones JWT, el almacenamiento de contraseñas con MD5, la exposición de secretos, la recuperación de cuentas y la configuración de Docker.
+Los principales riesgos afectan a la autenticación, las contraseñas, la gestión de secretos, las dependencias y la integridad de los pedidos.
 
-**Recomiendo no desplegar el proyecto en producción hasta resolver los problemas prioritarios.**
+El informe incluye evidencias, archivos afectados, recomendaciones de corrección y criterios de verificación.
 
-### Archivos generados
+**Recomendación:** evitar el despliegue en producción hasta resolver los hallazgos críticos y altos.
 
-- [AUDITORIA_SEGURIDAD.md](./AUDITORIA_SEGURIDAD.md) — Informe con evidencias, prioridades y medidas correctivas.
-- [auditoria-npm-total.json](./auditoria-npm-total.json) — Análisis completo de dependencias.
-- [auditoria-npm-produccion.json](./auditoria-npm-produccion.json) — Análisis de dependencias de producción.
-
-La auditoría ha sido estática y selectiva. No he ejecutado pruebas de explotación ni modificado el código fuente.
+La auditoría fue estática y selectiva. No ejecuté pruebas de explotación ni modifiqué el código fuente.

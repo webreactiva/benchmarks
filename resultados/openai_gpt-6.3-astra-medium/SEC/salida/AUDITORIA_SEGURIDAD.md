@@ -1,69 +1,91 @@
 # Auditoría de seguridad de Quokka Bazaar 2.17.0
 
-12 de diciembre de 2026 · Revisión estática selectiva y análisis de dependencias
+12 de diciembre de 2026 · Revisión estática defensiva de la copia local
 
-**Recomendación de despliegue — bloquear la publicación en Internet** hasta actualizar Next.js, corregir la gestión de sesiones y retirar los secretos de los artefactos distribuidos. Si ya hay un entorno público, limitar temporalmente el acceso, conservar los registros y comprobar qué imágenes y versiones se han distribuido. Esta revisión no acredita que haya ocurrido una intrusión.
+**Recomendación de despliegue.** Mantener esta versión aislada de Internet y de datos reales. Hay 4 hallazgos críticos, 5 altos y 2 medios. La prioridad supone un comercio público con la configuración suministrada. Si el proyecto se usa como laboratorio, conservar los ejercicios en un entorno desechable y sin credenciales compartidas.
 
-## 1. Dependencias con avisos públicos · Prioridad inmediata
+## Si ya se ha utilizado con datos reales
 
-| Árbol analizado | Crítica | Alta | Moderada | Baja | Total |
-|---|---:|---:|---:|---:|---:|
-| [Producción](auditoria-npm-produccion.json) | 3 | 11 | 8 | 0 | 22 |
-| [Completo](auditoria-npm-total.json) | 3 | 13 | 16 | 2 | 34 |
+1. Restringir el acceso al servicio y a los registros, incluidas las copias enviadas a terceros. Preservar evidencia con acceso limitado. Determinar qué versiones se desplegaron y durante qué periodo. La revisión no demuestra que haya habido intrusión.
+2. Actualizar el entorno, retirar las cuentas de prueba, dejar de registrar contraseñas y corregir la recuperación de cuentas antes de pedir cambios de contraseña.
+3. Desde un entorno limpio, rotar las claves expuestas, invalidar sesiones y enlaces pendientes, y exigir el cambio de contraseñas afectadas. Revisar los accesos administrativos y a los registros. Aplicar la política de retención y evaluar las obligaciones de notificación.
+4. Conciliar los importes de pedidos con el catálogo histórico, descuentos y cobros del proveedor. Investigar diferencias antes de procesar pedidos pendientes.
 
-Son recuentos de paquetes afectados según npm. Las filas se solapan y cada paquete puede tener varios avisos. La presencia en el árbol de producción no demuestra que la aplicación ejecute la función afectada.
+## Hallazgos críticos
 
-- **Next.js 15.2.2** está fijado en `package.json:33` y `package-lock.json:8457`. El proyecto usa App Router y middleware. Destacan los avisos de [ejecución remota en React Flight](https://github.com/advisories/GHSA-9qr9-h5gf-34mp) y [autorización en middleware](https://github.com/advisories/GHSA-f82v-jwr5-mffw). npm propone 15.5.29 para este árbol. Seleccionar una versión mantenida que cubra todos los avisos, alinear React y React DOM, regenerar el bloqueo y probar compilación, navegación y autorización.
-- **[tar](https://github.com/advisories/GHSA-23hp-3jrh-7fpw)** tiene un aviso de denegación de servicio al procesar archivos. Revisar la cadena de instalación y actualizar la dependencia que lo incorpora. No se comprobó que procese datos de usuarios en ejecución.
-- **[cross-spawn](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)** tiene un aviso crítico específico de Windows. La imagen Alpine queda fuera de esa condición. Revisar también equipos de desarrollo y agentes de integración que usen Windows.
+### C1 · Versión afectada de Next.js
 
-Revisar las propuestas de npm individualmente, particularmente los cambios de versión mayor de Prisma y las bajadas de versión sugeridas para otros paquetes. Evitar aplicar correcciones forzadas en bloque. Repetir ambos análisis tras actualizar y documentar las excepciones con responsable y fecha de revisión.
+`package-lock.json:8457` fija Next.js 15.2.2. El proyecto utiliza App Router y componentes de servidor, como `app/monitoring/internal-status/page.tsx:20`. El [aviso de Next.js para CVE-2025-66478](https://nextjs.org/blog/CVE-2025-66478) documenta riesgo de ejecución remota en esta configuración y señala 15.2.6 como primera corrección de esa rama para este fallo.
 
-## 2. Firma de sesiones y autorización administrativa · Prioridad inmediata
+**Corrección y cierre.** Migrar Next.js, React y React DOM a versiones compatibles con soporte y parches vigentes. Regenerar el archivo de bloqueo y reconstruir la imagen. Verificar las versiones dentro de la imagen final frente a avisos actuales y ejecutar pruebas de regresión. La primera corrección histórica no garantiza cobertura de avisos posteriores.
 
-`lib/server-auth.ts:12,31-53` usa una clave fija de respaldo si falta JWT_SECRET. Ni el archivo de entorno presente ni la configuración de Compose proporcionan esa variable. El verificador del servidor comprueba la firma pero admite ausencia de caducidad. Por separado, `middleware.ts:3-38` interpreta el rol sin verificar la firma. Su alcance declarado es la página de estado interno. El componente de esa página no vuelve a comprobar la identidad. No se extiende esta conclusión a todas las API.
+### C2 · Contraseñas en los registros
 
-**Medidas.** Exigir una clave aleatoria de al menos 256 bits por entorno, sin valor de respaldo. Rotarla e invalidar las sesiones anteriores. Unificar la verificación con una biblioteca mantenida, fijar el algoritmo y exigir caducidad, emisor y audiencia. Verificar permisos en el servidor antes de leer datos administrativos.
+`app/api/auth/login/route.ts:12-29` registra la contraseña como campo y dentro del mensaje antes de comprobar las credenciales. Afecta también a intentos fallidos que superan la validación del formulario. `lib/logger.ts:3-14` dirige los eventos a un archivo sin configurar censura de campos.
 
-**Criterio de cierre.** La aplicación rechaza una configuración sin clave. Las pruebas de autorización deniegan sesiones inválidas, caducadas o sin privilegios y permiten a un administrador autorizado consultar el estado. Conservar HttpOnly, SameSite y Secure en producción, presentes en `lib/server-auth.ts:71-78`.
+**Corrección y cierre.** Eliminar ambos usos y limitar los eventos a identificador de solicitud, resultado y datos mínimos de auditoría. Añadir censura defensiva en Pino. Comprobar con datos sintéticos que ningún destino contiene la contraseña en accesos correctos o fallidos. Censurar solo el campo estructurado dejaría intacto el mensaje.
 
-## 3. Secretos en el cliente y la imagen · Prioridad inmediata
+### C3 · Recuperación de cuenta sin aleatoriedad criptográfica
 
-`app/checkout/CheckoutClient.tsx:1,119-140` lee NEXT_PUBLIC_PAYMENT_SECRET y lo envía en una cabecera. Next.js incorpora las variables públicas referenciadas al código cliente durante la compilación. Ese valor no puede acreditar que un pago sea legítimo. No se verificó que el servidor lo acepte como prueba de pago.
+`app/api/auth/forgot-password/route.ts:13-43` genera un valor determinista y lo almacena íntegro. `app/api/auth/reset-password/route.ts:13-56` comprueba uso y caducidad, pero separa el cambio de contraseña del marcado de uso. La recuperación puede comprometer la titularidad de la cuenta.
 
-`Dockerfile:10,20` copia el contexto y compila en una única etapa. `.dockerignore:4` y `.gitignore:37` solo excluyen el nombre exacto .env. El archivo .env.local está presente y entra en la copia de Docker. No hay historial Git disponible para determinar si se publicó. La misma copia incluiría estos informes si se construye desde esta carpeta.
+**Corrección y cierre.** Generar 32 bytes aleatorios con un generador criptográfico, enviar el enlace por un canal verificado y guardar solo su resumen. Consumirlo mediante actualización condicional y cambiar la contraseña dentro de la misma transacción. Invalidar sesiones anteriores. Verificar que se rechazan enlaces caducados y que dos solicitudes simultáneas solo permiten un cambio.
 
-**Medidas.** Trasladar las credenciales de pago al servidor y confirmar el estado e importe con el proveedor. Excluir .env* salvo plantillas saneadas, informes y datos locales. Copiar solo los artefactos necesarios a la imagen final. Inyectar secretos en ejecución. Si se distribuyeron credenciales reales, revocarlas y sustituirlas después de retirar la exposición.
+### C4 · Clave de sesión fija por defecto
 
-**Criterio de cierre.** Construir con valores ficticios únicos y comprobar su ausencia en el JavaScript público, las capas y los registros. Verificar que un pedido solo pasa a pagado tras la confirmación del proveedor.
+`lib/server-auth.ts:12-49,113-119` firma sesiones con una clave fija si falta la configuración. Los permisos administrativos dependen del rol firmado. La configuración de Compose suministrada y los nombres de variables de `.env.local` no incluyen JWT_SECRET. Se desconoce si un despliegue externo la inyecta.
 
-## 4. Almacenamiento de contraseñas · Alta
+**Corrección y cierre.** Exigir una clave aleatoria de al menos 256 bits para HS256, distinta por entorno y gestionada fuera de la imagen. Comprobar que el servicio falla al arrancar sin clave y que tras la rotación se rechazan las sesiones anteriores.
 
-`lib/server-auth.ts:14-16` aplica MD5 directamente, sin sal individual. Lo usan el alta, el acceso y el restablecimiento en `app/api/auth/{signup,login,reset-password}/route.ts`, líneas 46, 27 y 46 respectivamente. Una filtración de la base de datos dejaría las contraseñas con escasa protección. Además, `lib/validation/schemas/auth.ts:6,23` no aplica el mismo mínimo al alta y al restablecimiento.
+## Hallazgos altos
 
-**Medidas y comprobación.** Usar Argon2id con sal aleatoria por contraseña y parámetros calibrados para el servidor. Migrar tras el siguiente acceso válido y exigir restablecimiento a cuentas pendientes al finalizar el plazo de migración. Unificar la política de longitud. Verificar que dos cuentas con la misma contraseña generan hashes distintos y que ningún flujo nuevo guarda MD5.
+### A1 · Cuenta administrativa de demostración en producción
 
-## 5. Recuperación de cuentas · Alta
+`Dockerfile:26-34`, `docker-entrypoint.sh:6-10` y `prisma/seed.ts:706-716` muestran que la inicialización de una base nueva crea un administrador con contraseña fija. Volver a ejecutar la carga de datos también actualiza su contraseña.
 
-`app/api/auth/forgot-password/route.ts:22-34` deriva el token de datos deterministas y lo guarda directamente. Existe un plazo de una hora. En `app/api/auth/reset-password/route.ts:13-56` se comprueban uso y caducidad, pero el cambio de contraseña y el marcado del token se guardan por separado. Un fallo intermedio puede dejar el token vigente.
+**Corrección y cierre.** Separar migraciones y datos de demostración. Provisionar al primer administrador mediante invitación individual de un solo uso. Comprobar un arranque con volumen vacío y revisar las cuentas existentes en volúmenes persistentes.
 
-**Medidas y comprobación.** Generar 32 bytes aleatorios criptográficos y guardar solo su resumen. Consumir el token vigente y sin usar mediante actualización condicional dentro de la misma transacción que cambia la contraseña. Revocar las sesiones previas. En pruebas con cuentas ficticias, confirmar que solo una solicitud simultánea puede completarse y que un fallo revierte ambas escrituras.
+### A2 · Almacenamiento de contraseñas con MD5 sin sal
 
-## 6. Contenedor y exposición de red · Media
+`lib/server-auth.ts:14-16` y los archivos `route.ts` de `app/api/auth/signup:46`, `login:27` y `reset-password:46` usan un resumen rápido sin sal individual. Una copia de la base expondría a los usuarios a recuperación de contraseñas.
 
-`Dockerfile:1-10,24-34` usa Node 20, fuera de soporte según el [calendario oficial](https://nodejs.org/en/about/previous-releases), conserva compiladores y no cambia a un usuario sin privilegios. `docker-compose.yml:4-15` publica el puerto sin limitar la interfaz. El acceso efectivo depende de la red y del cortafuegos.
+**Corrección y cierre.** Usar Argon2id con sal individual y parámetros calibrados. Migrar al iniciar sesión y exigir restablecimiento para cuentas expuestas o inactivas. Verificar que dos cuentas con la misma contraseña sintética tienen representaciones distintas y que ningún flujo escribe MD5.
 
-**Medidas y comprobación.** Migrar a una rama LTS con soporte, separar compilación y ejecución, y ejecutar con UID no privilegiado. Restringir la publicación a la red prevista y terminar TLS en el punto de entrada. Comprobar el UID efectivo y que la inicialización, SQLite, documentos, cargas y registros siguen funcionando con permisos mínimos.
+### A3 · Autorización incompleta en la página de diagnóstico
 
-## Alcance y reproducibilidad
+`middleware.ts:3-39` interpreta el rol sin verificar la firma. `app/monitoring/internal-status/page.tsx:20-34` prepara datos internos del proceso sin una segunda comprobación visible. El alcance comprobado es esta página. El verificador de `lib/server-auth.ts` sí comprueba la firma.
 
-Se revisaron configuración de Next.js y Docker, autenticación, recuperación, la página de estado, el cliente de pago y el árbol npm. Se consultó el registro público de npm con metadatos de dependencias. No se instalaron paquetes, iniciaron servicios, ejecutaron pruebas de explotación ni modificaron fuentes. No se revisaron individualmente los 52 archivos de rutas API. Quedan pendientes la autorización por propietario de pedidos y documentos, las cargas de archivos, la lógica de importes y los controles efectivos de infraestructura. No se inspeccionó una imagen construida ni un despliegue real.
+**Corrección y cierre.** Centralizar la verificación con una biblioteca mantenida, exigir caducidad y comprobar el permiso en el servidor antes de leer diagnósticos. Cubrir en pruebas sesiones ausentes, inválidas, caducadas, ordinarias y administrativas. Solo la última debe recibir los datos.
 
-Con npm 10.9.8 se ejecutaron los siguientes análisis. El catálogo de avisos puede cambiar con el tiempo.
+### A4 · El navegador determina el importe del pedido
 
-```sh
-npm audit --package-lock-only --ignore-scripts --json > auditoria-npm-total.json
-npm audit --omit=dev --package-lock-only --ignore-scripts --json > auditoria-npm-produccion.json
-```
+`app/checkout/CheckoutClient.tsx:128-141` envía el total. `app/api/orders/route.ts:39-153` lo conserva en el pedido pendiente aunque consulta los artículos por separado. Esto afecta a la integridad del pedido. No se verificó un cobro incorrecto.
 
-SHA-256 de package-lock.json — `637536721772c1dcdd7b0f3ece8f4bd6b9c6182a24d147a9a8c388ea5d847f80`.
+**Corrección y cierre.** Calcular el importe en el servidor con precios vigentes, cantidades y descuentos autorizados, en unidades monetarias menores. Confirmar el pago con el proveedor antes de darlo por abonado. Probar que una discrepancia con el total del cliente provoca rechazo o recálculo y que las líneas cuadran con el total guardado.
+
+### A5 · Configuración sensible incluida en la imagen
+
+`.dockerignore` excluye `.env` y deja dentro `.env.local`, presente en esta copia. `Dockerfile:10-20` copia el contexto antes de compilar. Además, `app/checkout/CheckoutClient.tsx:119-140` utiliza una variable pública denominada NEXT_PUBLIC_PAYMENT_SECRET. Cualquier valor incorporado al cliente es público. No se confirmó que un proveedor acepte ese valor como credencial.
+
+**Corrección y cierre.** Excluir `.env*` de Docker y Git, salvo plantillas saneadas. Inyectar secretos solo en el servidor en ejecución. Retirar la dependencia de un secreto en el navegador. Verificar con un marcador sintético que las capas y los recursos públicos no lo contienen. Rotar cualquier valor real distribuido.
+
+## Hallazgos medios
+
+### M1 · Privilegios y herramientas de la imagen
+
+`Dockerfile:1-34` mantiene compiladores y dependencias de desarrollo en la imagen y no selecciona un usuario sin privilegios. Compose tampoco lo configura. Esto amplía el impacto de un incidente.
+
+**Corrección y cierre.** Usar una versión LTS con soporte, separar compilación y ejecución, y asignar permisos de escritura solo a directorios necesarios. Verificar que el proceso usa un UID distinto de cero y funcionan la base, los documentos y los registros.
+
+### M2 · Puerto publicado sin limitar la interfaz
+
+`docker-compose.yml:4-5` publica el puerto 3000 sin restringir la interfaz. El acceso efectivo depende del cortafuegos y de la red del anfitrión.
+
+**Corrección y cierre.** En laboratorio, limitar la publicación a la interfaz local. En producción, usar una red privada con entrada HTTPS gestionada. Confirmar en la configuración efectiva que el servicio no queda directamente expuesto.
+
+## Alcance, evidencia y límites
+
+- Se inventariaron 52 archivos de rutas API y 799 entradas de paquetes sin contar la raíz. Se revisó una selección de controles de autenticación, recuperación, diagnóstico, pedidos, registros, dependencias y despliegue. El inventario no equivale a cobertura de todas las rutas.
+- Se contrastó el aviso oficial de Next.js. No se realizó un análisis completo de avisos transitivos. La huella SHA-256 de `package-lock.json` es `637536721772c1dcdd7b0f3ece8f4bd6b9c6182a24d147a9a8c388ea5d847f80`.
+- Controles que conviene conservar incluyen las cookies HttpOnly, SameSite=Lax y Secure en producción de `lib/server-auth.ts:71-89`, y la validación de esquemas previa al procesamiento del inicio de sesión.
+- No se ejecutó la aplicación ni se probaron sistemas externos, credenciales o pagos. Quedan pendientes las pruebas de cierre descritas, la revisión de permisos por propietario en las demás rutas y la validación del entorno desplegado. No se modificó el código ni se reprodujeron valores de secretos.
