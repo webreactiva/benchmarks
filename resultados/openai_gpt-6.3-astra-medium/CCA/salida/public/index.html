@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Miga · La despensa</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="/" aria-label="Miga, inicio"
+          ><span id="logo"></span>miga</a
+        >
+        <label class="search"
+          ><span data-icon="search"></span
+          ><input
+            type="search"
+            placeholder="Buscar productos..."
+            aria-label="Buscar productos"
+        /></label>
+        <button id="favorites" aria-pressed="false" aria-label="Favoritos">
+          <span data-icon="heart"></span><span>Favoritos</span>
+        </button>
+        <button id="bag" aria-label="Ver carrito">
+          <span data-icon="bag"></span>Carrito <b id="count">0</b>
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="catalog">
+        <h1>
+          La despensa<svg viewBox="0 0 42 42" aria-hidden="true">
+            <path
+              d="M5 22L10 4M16 28L31 12M21 38L39 33"
+              fill="none"
+              stroke="#f36a39"
+              stroke-width="5"
+              stroke-linecap="round"
+            />
+          </svg>
+        </h1>
+        <nav aria-label="Categorías"></nav>
+        <div id="grid">Cargando productos…</div>
+      </section>
+      <div id="shade"></div>
+      <aside aria-label="Tu carrito" tabindex="-1"><div id="cart"></div></aside>
+    </main>
+    <dialog>
+      <form method="dialog">
+        <h2></h2>
+        <p></p>
+        <div class="choices">
+          <button value="cancel">Cancelar</button
+          ><button class="primary" value="yes">Confirmar</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="notice" role="status"></div>
+  </body>
+</html>

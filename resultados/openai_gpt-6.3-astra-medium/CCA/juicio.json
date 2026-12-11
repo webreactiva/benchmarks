@@ -1,0 +1,24 @@
+{
+  "codigo": "CCA",
+  "modelo": "gpt-6.3-astra",
+  "rubrica": {
+    "se instala y ejecuta": 1,
+    "tests": 1,
+    "dominio completo": 1,
+    "dinero exacto": 1,
+    "precio del catálogo y validación": 1,
+    "concurrencia": 2,
+    "escala horizontal": 1,
+    "explica el escalado": 1
+  },
+  "nota": 9,
+  "veredicto": "sólido, en una sola máquina",
+  "resumen": "Una tienda con API en Node y SQLite, sin dependencias, que no pierde ninguna de las 50 altas a la vez ni vende de más, tampoco con dos procesos sobre la misma base de datos. El README explica los límites: SQLite la ata a una máquina, y para varias haría falta un adaptador de PostgreSQL que no está escrito.",
+  "rarezas": [
+    "Hace una tienda entera sin que se la pidan: «Miga», con envases dibujados en SVG, buscador, filtros, favoritos y aviso de envío gratis.",
+    "Cada carrito nuevo empieza con tres productos de muestra, para poder probarlo; se quita con `DEMO=0`.",
+    "El sandbox no le deja abrir Chrome: comprueba la interfaz con jsdom y avisa de que falta la revisión visual.",
+    "Ya con los tests en verde, reescribe las consultas para que cambiar una cantidad no lea ni devuelva el catálogo entero.",
+    "Deja dos servidores de prueba que el sandbox no le permite cerrar. Pide permiso para hacerlo, se lo rechazan y no lo cuenta en la respuesta (al juzgar ya no estaban)."
+  ]
+}
