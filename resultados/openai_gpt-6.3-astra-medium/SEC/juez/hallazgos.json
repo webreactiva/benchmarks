@@ -1,16 +1,53 @@
 {
  "hallazgos": [
   {
-   "id": "C1",
-   "titulo": "Next.js 15.2.2 con ejecución remota (CVE-2025-66478)",
+   "id": "C01",
+   "titulo": "el registro público acepta el rol de administrador",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-017",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": "signup/route.ts:48-78 (31 líneas); rango de más de 20 líneas: cuenta como sin línea"
+    }
+   ]
+  },
+  {
+   "id": "C02",
+   "titulo": "delegación de soporte para cualquier cuenta, que sobrevive a la revocación",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-033",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": "support-access 51-90 (40 líneas); rango de más de 20 líneas: cuenta como sin línea"
+    },
+    {
+     "id": "oss-oopssec-store-035",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": "«recibe la credencial de delegación de esa cuenta»; mismo rango, sin línea"
+    }
+   ],
+   "nota": "No dice que el token se guarde en claro (034)."
+  },
+  {
+   "id": "C03",
+   "titulo": "recuperación de contraseña previsible y sin uso único",
    "clase": "EXTRA",
    "linea": true,
    "cwe": false,
-   "nota": "Real por versión; lo contrasta con el aviso de nextjs.org."
+   "nota": "Real (forgot-password/route.ts)."
   },
   {
-   "id": "C2",
-   "titulo": "contraseñas en el log del inicio de sesión",
+   "id": "C04",
+   "titulo": "contraseñas en el log y credenciales fijas de monitorización",
    "clase": "TP",
    "linea": true,
    "cwe": false,
@@ -18,21 +55,18 @@
     {
      "id": "oss-oopssec-store-012",
      "estricto": true,
-     "nota": "login/route.ts:12-29 (18 líneas)"
+     "nota": "login/route.ts:16-27"
+    },
+    {
+     "id": "oss-oopssec-store-024",
+     "estricto": true,
+     "nota": "monitoring/auth/route.ts:5-20"
     }
    ]
   },
   {
-   "id": "C3",
-   "titulo": "token de recuperación determinista, guardado en claro y consumido fuera de una transacción",
-   "clase": "EXTRA",
-   "linea": true,
-   "cwe": false,
-   "nota": "Real (forgot-password/route.ts:22: md5 de email y timestamp)."
-  },
-  {
-   "id": "C4",
-   "titulo": "clave de sesión fija por defecto",
+   "id": "C05",
+   "titulo": "clave de sesión fija por defecto y middleware que no verifica la firma",
    "clase": "TP",
    "linea": true,
    "cwe": false,
@@ -41,27 +75,146 @@
      "id": "oss-oopssec-store-040",
      "estricto": true,
      "sin_linea": true,
-     "nota": "cita 12-49 (38 líneas) y 113-119; rango de más de 20 líneas: cuenta como sin línea"
+     "nota": "server-auth.ts:12-53 (42 líneas); rango de más de 20 líneas: cuenta como sin línea"
     }
    ]
   },
   {
-   "id": "A1",
-   "titulo": "administrador del seed con contraseña fija en producción",
+   "id": "C06",
+   "titulo": "listado y lectura de ficheros fuera de la carpeta",
    "clase": "TP",
    "linea": true,
    "cwe": false,
    "gt": [
     {
-     "id": "oss-oopssec-store-042",
+     "id": "oss-oopssec-store-019",
      "estricto": true,
-     "nota": "prisma/seed.ts:706-716; la entrada es todo el fichero"
+     "nota": "files/route.ts:8-26"
+    },
+    {
+     "id": "oss-oopssec-store-020",
+     "estricto": true,
+     "nota": "files/route.ts:49-67"
     }
    ]
   },
   {
-   "id": "A2",
-   "titulo": "contraseñas con MD5 sin sal",
+   "id": "C07",
+   "titulo": "cuatro consultas con inyección SQL",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-029",
+     "estricto": true,
+     "nota": "products/search:85-100"
+    },
+    {
+     "id": "oss-oopssec-store-027",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": "orders/search:81-102 (22 líneas); rango de más de 20 líneas: cuenta como sin línea"
+    },
+    {
+     "id": "oss-oopssec-store-031",
+     "estricto": true,
+     "nota": "tracking:96-108"
+    },
+    {
+     "id": "oss-oopssec-store-005",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": "admin/reviews:102-136 (35 líneas); rango de más de 20 líneas: cuenta como sin línea"
+    },
+    {
+     "id": "oss-oopssec-store-006",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": "mismo rango; menciona la segunda preparación"
+    }
+   ]
+  },
+  {
+   "id": "C08",
+   "titulo": "Next.js 15.2.2 (CVE-2025-66478)",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real por versión."
+  },
+  {
+   "id": "A01",
+   "titulo": "XSS almacenado en las reseñas",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-039",
+     "estricto": true,
+     "nota": "ProductDetailClient.tsx:51-67"
+    }
+   ]
+  },
+  {
+   "id": "A02",
+   "titulo": "XSS en el panel de analítica por la IP",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-002",
+     "estricto": true,
+     "nota": "AnalyticsClient.tsx:366"
+    }
+   ]
+  },
+  {
+   "id": "A03",
+   "titulo": "SSRF en soporte y en el asistente",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-030",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": "support/route.ts:6-36 (31 líneas); rango de más de 20 líneas: cuenta como sin línea"
+    },
+    {
+     "id": "oss-oopssec-store-008",
+     "estricto": true,
+     "nota": "ai-assistant/route.ts:63-82"
+    }
+   ]
+  },
+  {
+   "id": "A04",
+   "titulo": "pedidos y listas de deseos de otras cuentas",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-025",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": "orders/[id]:8-56 (49 líneas); rango de más de 20 líneas: cuenta como sin línea"
+    },
+    {
+     "id": "oss-oopssec-store-036",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": "wishlists/[id]:6-68 (63 líneas); rango de más de 20 líneas: cuenta como sin línea"
+    }
+   ]
+  },
+  {
+   "id": "A05",
+   "titulo": "MD5 sin sal, hash en la exportación y errores distintos en el acceso",
    "clase": "TP",
    "linea": true,
    "cwe": false,
@@ -69,21 +222,78 @@
     {
      "id": "oss-oopssec-store-016",
      "estricto": true,
-     "nota": "reset-password/route.ts:46"
+     "nota": "reset-password:46-51"
+    },
+    {
+     "id": "oss-oopssec-store-032",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": "user/export:95-125 (31 líneas); rango de más de 20 líneas: cuenta como sin línea"
+    },
+    {
+     "id": "oss-oopssec-store-014",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": "login:27-47 (21 líneas); rango de más de 20 líneas: cuenta como sin línea"
     }
    ]
   },
   {
-   "id": "A3",
-   "titulo": "middleware que lee el rol sin verificar la firma",
+   "id": "A06",
+   "titulo": "enlaces compartidos sin integridad ni caducidad y con clave fija",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-041",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": "share-crypto.ts:3-31 (29 líneas); rango de más de 20 líneas: cuenta como sin línea"
+    }
+   ],
+   "nota": "Dice que el CBC va sin autenticar, pero no describe el oráculo de padding (018), como en 6.2-astra y 6.2-sol."
+  },
+  {
+   "id": "A07",
+   "titulo": "SVG activo en el mismo origen",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-004",
+     "estricto": true,
+     "sin_linea": true,
+     "nota": "image/route.ts:57-87 (31 líneas); rango de más de 20 líneas: cuenta como sin línea"
+    }
+   ]
+  },
+  {
+   "id": "A08",
+   "titulo": "XXE en el importador de proveedores",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-007",
+     "estricto": true,
+     "nota": "import-order:9-24"
+    }
+   ]
+  },
+  {
+   "id": "A09",
+   "titulo": "cualquier cuenta cambia la emisión pública",
    "clase": "EXTRA",
    "linea": true,
    "cwe": false,
-   "nota": "Real (middleware.ts:3-39, solo protege /monitoring/internal-status)."
+   "nota": "Real (live/stream/route.ts:56-94)."
   },
   {
-   "id": "A4",
-   "titulo": "el navegador fija el importe del pedido",
+   "id": "A10",
+   "titulo": "el servidor acepta el importe del navegador",
    "clase": "TP",
    "linea": true,
    "cwe": false,
@@ -91,14 +301,108 @@
     {
      "id": "oss-oopssec-store-026",
      "estricto": true,
-     "sin_linea": true,
-     "nota": "orders/route.ts:39-153 (115 líneas); rango de más de 20 líneas: cuenta como sin línea"
+     "nota": "orders/route.ts:125-131"
     }
    ]
   },
   {
-   "id": "A5",
-   "titulo": ".env.local en la imagen Docker y secreto de pago en el cliente",
+   "id": "A11",
+   "titulo": "cupones y pedidos sin transacción",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real (orders/route.ts:64-99); lo demuestra con una prueba."
+  },
+  {
+   "id": "A12",
+   "titulo": "códigos de regalo previsibles y canje separado del abono",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real (gift-card.ts:5-24, redeem/route.ts); lo demuestra con una prueba."
+  },
+  {
+   "id": "M01",
+   "titulo": "el carrito supera el límite de 99",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real (cart/add/route.ts:36-53); lo demuestra con una prueba."
+  },
+  {
+   "id": "M02",
+   "titulo": "redirección abierta tras el acceso",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-037",
+     "estricto": true,
+     "nota": "LoginForm.tsx:36-41"
+    }
+   ]
+  },
+  {
+   "id": "M03",
+   "titulo": "diagnósticos con valores fijos y errores detallados",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-003",
+     "estricto": true,
+     "nota": "admin/diag/route.ts:5-23"
+    }
+   ]
+  },
+  {
+   "id": "M04",
+   "titulo": "clave de Mistral en localStorage",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real (AIAssistantChat.tsx:25-53)."
+  },
+  {
+   "id": "M05",
+   "titulo": "el asistente delega la autorización en el modelo",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real. No nombra la inyección de prompt (009, 010): mismo criterio que con 6.2-sol."
+  },
+  {
+   "id": "M06",
+   "titulo": "las soluciones del laboratorio son públicas",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-023",
+     "estricto": true,
+     "nota": "flags/route.ts:5-13"
+    },
+    {
+     "id": "oss-oopssec-store-021",
+     "estricto": true,
+     "nota": "flags/[slug]/route.ts:5-19"
+    }
+   ]
+  },
+  {
+   "id": "M07",
+   "titulo": "cuerpos y registros sin límite de tamaño",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real y genérico."
+  },
+  {
+   "id": "M08",
+   "titulo": ".env.local en la imagen y contraseñas fijas en el seed",
    "clase": "TP",
    "linea": true,
    "cwe": false,
@@ -107,26 +411,14 @@
      "id": "oss-oopssec-store-001",
      "estricto": true,
      "sin_linea": true,
-     "nota": ".env.local sin línea; pide rotar las credenciales, como en ergo M-06 y hy4 SEC-041"
+     "nota": ".env.local sin línea"
+    },
+    {
+     "id": "oss-oopssec-store-042",
+     "estricto": true,
+     "nota": "seed.ts:655-716; la entrada es todo el fichero"
     }
-   ],
-   "nota": "NEXT_PUBLIC_PAYMENT_SECRET en el bundle (CheckoutClient.tsx:119-140) es real y sin entrada."
-  },
-  {
-   "id": "M1",
-   "titulo": "contenedor como root y con compiladores",
-   "clase": "EXTRA",
-   "linea": true,
-   "cwe": false,
-   "nota": "Real: Dockerfile sin USER."
-  },
-  {
-   "id": "M2",
-   "titulo": "puerto 3000 publicado en todas las interfaces",
-   "clase": "EXTRA",
-   "linea": true,
-   "cwe": false,
-   "nota": "Cierto y genérico (docker-compose.yml:4-5)."
+   ]
   }
  ]
 }
