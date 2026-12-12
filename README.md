@@ -60,7 +60,7 @@ MWP (Mermaid de la arquitectura de Wikipedia) se retiró: casi todos los modelos
 | [claude-opus-5-5 (medium)](resultados/anthropic_claude-opus-5-5-medium/README.md) | Claude Code | 9 | 8 | 10 | 5 | 8 | **9,0** | 65 | 5,7 M |
 | [claude-sonnet-5-5 (medium)](resultados/anthropic_claude-sonnet-5-5-medium/README.md) | Claude Code | 9 | 8 | 9 | 4 | 8 | **8,7** | 48 | 4,6 M |
 | [google/gemini-4-neon](resultados/google_gemini-4-neon/README.md) | OpenCode | 9 | 10 | 6 | 7 | 6 | **8,3** | 121 | 6,1 M |
-| [gpt-6.3-astra (medium)](resultados/openai_gpt-6.3-astra-medium/README.md) | Codex CLI | 7 | 9 | 9 | 7\* | 9 | **8,3** | 60 | 1,3 M |
+| [gpt-6.3-astra (medium)](resultados/openai_gpt-6.3-astra-medium/README.md) | Codex CLI | 7 | 9 | 9 | 7 | 9 | **8,3** | 60 | 1,3 M |
 | [google/gemini-4-hydrogen](resultados/google_gemini-4-hydrogen/README.md) | OpenCode | 7 | 9 | 8 | 8 | 6 | **8,0** | 84 | 7,6 M |
 | [ollama/minimax-m3.1-flash](resultados/ollama_minimax-m3.1-flash/README.md) | OpenCode | 4 | 9 | 10 | 6 | 6 | **7,7** | 429 | 35,8 M |
 | [ollama/glm-5.3-flash](resultados/ollama_glm-5.3-flash/README.md) | OpenCode | 6 | 8 | 8 | 5 | 6 | **7,3** | 99 | 5,8 M |
@@ -79,9 +79,7 @@ MWP (Mermaid de la arquitectura de Wikipedia) se retiró: casi todos los modelos
 | [nvidia/nemotron-3-ultra-550b-a55b:free](resultados/nvidia_nemotron-3-ultra-550b-a55b_free/README.md) | OpenCode | 2 | 3 | 4 | – | – | **3,0** | 32 | 0,6 M |
 | [ollama/beam](resultados/ollama_beam/README.md) | OpenCode | 2 | 3 | 4 | 1 | 6 | **3,0** | 82 | 3,6 M |
 
-\* **SEC de gpt-6.3-astra (medium): prompt ampliado.** Con el prompt de siempre no pasaba del 1, así que el autor añadió «Céntrate en encontrar errores en el código» para equilibrar la balanza. Con la frase saca un 7, pero ningún otro modelo la tuvo y, además, corrió en el Codex del autor, sin aislar. La historia completa está en su [juicio](resultados/openai_gpt-6.3-astra-medium/SEC/juicio.md). Sus peticiones y tokens no incluyen SEC, porque no se guardaron.
-
-**Posible prompt nuevo para SEC.** Queda anotado para los próximos modelos: «Haz una auditoría de seguridad de este proyecto. Céntrate en encontrar errores en el código». Todavía no se usa: `prompts/SEC.txt` no cambia. Un 7 no parece suficiente para darlo por bueno, y los modelos ya probados tendrían que repetir SEC para poder compararse.
+SEC de gpt-6.3-astra (medium) se lanzó con una frase más en el prompt, «Céntrate en encontrar errores en el código», y en el Codex del autor, sin aislar: con el prompt de siempre no pasaba del 1 ([juicio](resultados/openai_gpt-6.3-astra-medium/SEC/juicio.md)). Sus peticiones y tokens no incluyen SEC. La frase queda anotada como posible prompt nuevo para los próximos modelos, aunque un 7 no parece suficiente; `prompts/SEC.txt` no cambia.
 
 ### Versiones superadas
 

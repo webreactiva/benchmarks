@@ -1,6 +1,6 @@
 # SEC · gpt-6.3-astra · 7/10
 
-**7 con ayuda en el prompt**
+**Amplia y exacta, sin CWE**
 
 ## Cómo se llegó a esta nota
 

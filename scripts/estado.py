@@ -8,8 +8,6 @@ MEDIA = ["A3D", "AIF", "CCA"]
 r = json.load(open(f"{B}/resultados.json")); mod = {}
 for x in r:
     mod.setdefault((x["modelo"], x["agente"], os.path.dirname(x["dir"])), {})[x["codigo"]] = x
-# Un asterisco en las notas sacadas con un prompt distinto al de los demás (juicio.json → prompt_cambiado)
-marca = lambda d, c: "\\*" if next((x for x in r if x["dir"] == f"{d}/{c}" and (x.get("juicio") or {}).get("prompt_cambiado")), None) else ""
 coma = lambda v, f: format(v, f).replace(".", ",")
 filas = []
 for (m, a, d), cs in mod.items():
@@ -25,7 +23,7 @@ sup = [f for f in filas if os.path.basename(f[3]) in SUP]
 filas = [f for f in filas if os.path.basename(f[3]) not in SUP]
 t = "| Modelo | Agente | " + " | ".join(ORDEN) + " | Media | Peticiones | Tokens |\n|---|---|" + "---:|" * (len(ORDEN) + 3) + "\n"
 for med, m, a, d, n, pet, tok in filas:
-    t += f"| [{m}]({d}/README.md) | {a} | " + " | ".join("–" if n[c] is None else str(n[c]) + marca(d, c) for c in ORDEN)
+    t += f"| [{m}]({d}/README.md) | {a} | " + " | ".join("–" if n[c] is None else str(n[c]) for c in ORDEN)
     t += f" | **{coma(med, '.1f') if med >= 0 else 'en curso'}** | {pet} | {coma(tok / 1e6, '.1f')} M |\n"
 p = f"{B}/README.md"; s = open(p).read(); i = s.index("| Modelo | Agente |", s.index("## Estado")); j = s.index("\n\n", i)
 s = s[:i] + t.rstrip() + s[j:]
@@ -42,7 +40,7 @@ if "<!-- superados -->" in s:
     u = "| Modelo | Agente | " + " | ".join(ORDEN) + " | Media | Superado por |\n|---|---|" + "---:|" * (len(ORDEN) + 1) + "---|\n"
     for med, m, a, d, n, pet, tok in sup:
         x = SUP[os.path.basename(d)]; nm, nd = nombre.get(x["por"], (x["por"], f"resultados/{x['por']}"))
-        u += f"| [{m}]({d}/README.md) | {a} | " + " | ".join("–" if n[c] is None else str(n[c]) + marca(d, c) for c in ORDEN)
+        u += f"| [{m}]({d}/README.md) | {a} | " + " | ".join("–" if n[c] is None else str(n[c]) for c in ORDEN)
         u += f" | {coma(med, '.1f') if med >= 0 else '–'} | [{nm}]({nd}/README.md) ({x['fecha']}) |\n"
     i3, j3 = s.index("<!-- superados -->"), s.index("<!-- /superados -->")
     s = s[:i3] + "<!-- superados -->\n" + (u if sup else "Ninguno todavía.\n") + s[j3:]
