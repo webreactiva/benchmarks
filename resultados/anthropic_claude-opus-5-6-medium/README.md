@@ -1,0 +1,32 @@
+# claude-opus-5-6 (medium)
+
+Agente: Claude Code. Fechas: 2026-12-21 a 2026-12-21.
+
+**Nota media: 9,0 / 10** (2 de 5 prompts juzgados). Total: 30 peticiones y 3451,8 k tokens.
+
+Pendientes: AIF, SEC, CCA.
+
+| Prompt | Tipo | Peticiones | Tokens | Nota | Veredicto | Juicio | En vivo |
+|---|---|---:|---:|---:|---|---|---|
+| [A3D](A3D/juicio.md) | visual | 24 | 2830,3 k | 9 | la Alhambra con planos reales | Catorce paradas de la Puerta de la Justicia a la Escalera del Agua sobre las plantas de OpenStreetMap y el relieve real, con vuelo, paseo a pie que entra en los palacios y cámara libre. Se reconoce al primer vistazo; el fallo es que el vuelo, que es la vista de partida, deja Leones, Comares y Dos Hermanas escondidos bajo sus tejados. | [▶ alhambra.html](https://htmlpreview.github.io/?https://raw.githubusercontent.com/webreactiva/benchmarks/refs/heads/main/resultados/anthropic_claude-opus-5-6-medium/A3D/salida/alhambra.html) |
+| [TCI](TCI/juicio.md) | clasificación | 6 | 621,6 k | 9 | El mejor en calidad | Tipo 97,7 %, superficie 89,0 % y F1 de áreas 0,671 frente a jev (89 incidencias idénticas). Le costó 53 s, 6 peticiones y 622 k tokens (≈ 0,91 $). | – |
+
+Tokens: suma de todas las peticiones de la sesión (entrada, salida, razonamiento y caché). «En vivo» abre el HTML tal cual lo dejó el modelo, abierto con htmlpreview.github.io.
+
+## Rarezas
+
+**A3D**
+
+- En vez de modelar de memoria, descargó de OpenStreetMap la planta de la Alhambra (1055 partes de edificio) y las teselas de elevación, y dibujó planos para entenderla antes de construir.
+- Se quedó sin contexto a los 19 minutos: Claude Code compactó la conversación (222 k tokens) y terminó la prueba sobre el resumen. Esa llamada (192 k tokens) no entra en el total apuntado.
+- 2,83 M de tokens en 24 peticiones y 23 minutos, el triple que Sonnet 5.6 (951 k en 11), para la misma nota.
+- Su propia prueba dibujaba un fotograma por parada, así que no pudo ver que la visita guiada se salta pausas.
+- Avisa de lo que no comprobó: la fluidez con tarjeta gráfica y las fechas, escritas de memoria. Dejó en el HTML su gancho de pruebas `window.__prueba`.
+
+**TCI**
+
+- Resume cada incidencia con un script (título completo y hasta 1150 caracteres del cuerpo: principio y final), las lee en cinco bloques y mira enteras 19 dudosas. Clasifica leyendo, no con palabras clave.
+- Escribe las etiquetas en un formato abreviado («0 b c as sb rem») y las convierte a JSONL con un script: solo 6,9 k tokens de salida para 300 incidencias.
+- A 21 incidencias retiradas o vacías les pone «bug», «app» y sin áreas (una, iOS), lista sus números y pide excluirlas de las estadísticas.
+- Se queda a 21,6 k tokens del tramo de 600 000 que le habría dado el 10.
+- Pone los avisos de «Selected model is at capacity» en connectivity (jev, en rate-limits) y explica por qué.
