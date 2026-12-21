@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alquimia Reactiva</title>
+<style>
+  :root{--fondo:#0e1621;--panel:#182533;--linea:#2b3d52;--texto:#e8f1fa;--tenue:#8ea4bb;--azul:#7dc5f1;--coral:#e56a54;--oro:#fdc022}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden}
+  body{background:var(--fondo);color:var(--texto);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;height:100dvh}
+  header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--linea)}
+  h1{font-size:18px}
+  h1 b{color:var(--azul)}
+  .progreso{flex:1;min-width:150px;max-width:320px}
+  .progreso small{color:var(--tenue)}
+  .barra{height:5px;background:var(--linea);border-radius:5px;overflow:hidden}
+  .barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--azul),var(--coral));transition:width .4s}
+  .acciones{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .btn{background:var(--panel);border:1px solid var(--linea);border-radius:8px;padding:5px 10px}
+  .btn:hover{border-color:var(--azul)}
+  main{flex:1;display:flex;min-height:0}
+  #mesa{flex:1;position:relative;overflow:hidden;background:radial-gradient(circle,#1d2c3e 1px,transparent 1px) 0 0/24px 24px}
+  #ayuda{position:absolute;inset:auto 16px 14px;text-align:center;color:var(--tenue);pointer-events:none}
+  aside{width:340px;display:flex;flex-direction:column;background:var(--panel);border-left:1px solid var(--linea);min-height:0}
+  .filtros{display:flex;gap:6px;padding:10px}
+  .filtros input,.filtros select{font:inherit;color:inherit;background:var(--fondo);border:1px solid var(--linea);border-radius:8px;padding:6px 9px;min-width:0}
+  .filtros input{flex:1}
+  #lista{flex:1;overflow:auto;padding:0 10px 14px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+  .ficha{display:inline-flex;gap:6px;align-items:center;background:var(--fondo);border:1px solid var(--linea);border-radius:10px;padding:7px 11px;user-select:none;-webkit-user-select:none;cursor:grab;white-space:nowrap}
+  .ficha:hover{border-color:var(--azul)}
+  #lista .ficha{touch-action:pan-y}
+  #mesa .ficha,.fantasma{position:absolute;touch-action:none;background:var(--panel);box-shadow:0 4px 14px #0006}
+  .fantasma{position:fixed!important;z-index:60;pointer-events:none}
+  .ficha.diana,.ficha.elegida{border-color:var(--oro);box-shadow:0 0 0 3px #fdc02255}
+  .ficha.nueva{animation:pop .5s ease-out}
+  .ficha.no{animation:no .4s}
+  @keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+  @keyframes no{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+  #aviso{position:fixed;left:50%;top:64px;transform:translate(-50%,-12px);width:min(440px,calc(100% - 32px));background:var(--panel);border:1px solid var(--azul);border-radius:12px;padding:11px 15px;opacity:0;pointer-events:none;transition:.25s;z-index:70;box-shadow:0 10px 30px #0008}
+  #aviso.ver{opacity:1;transform:translate(-50%,0)}
+  #aviso strong{color:var(--oro)}
+  #aviso p{color:var(--tenue);font-size:14px}
+  dialog{margin:auto;background:var(--panel);color:var(--texto);border:1px solid var(--linea);border-radius:14px;width:min(560px,calc(100% - 32px));max-height:80dvh;padding:0}
+  dialog::backdrop{background:#000a}
+  dialog header{position:sticky;top:0;background:var(--panel);justify-content:space-between}
+  dialog .cuerpo{padding:12px 16px 18px}
+  .receta{padding:8px 0;border-bottom:1px solid var(--linea)}
+  .receta p{color:var(--tenue);font-size:13px}
+  a{color:var(--azul)}
+  @media (max-width:700px){
+    main{flex-direction:column}
+    aside{width:100%;height:44%;border-left:0;border-top:1px solid var(--linea)}
+    header{padding:8px 16px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚗️ Alquimia <b>Reactiva</b></h1>
+  <div class="progreso"><small id="cuenta"></small><div class="barra"><i id="relleno"></i></div></div>
+  <div class="acciones">
+    <button class="btn" id="bPista">💡 Pista</button>
+    <button class="btn" id="bRecetas">📖 Recetario</button>
+    <button class="btn" id="bLimpiar">🧹 Limpiar mesa</button>
+    <button class="btn" id="bSonido" aria-label="Sonido">🔊</button>
+    <button class="btn" id="bReiniciar">↺ Reiniciar</button>
+  </div>
+</header>
+<main>
+  <section id="mesa" aria-label="Mesa de mezclas">
+    <div id="ayuda">Arrastra un elemento encima de otro, o tócalos uno detrás de otro.<br><small>Un homenaje al universo de <a href="https://www.webreactiva.com" target="_blank" rel="noopener" style="pointer-events:auto">Web Reactiva</a>.</small></div>
+  </section>
+  <aside>
+    <div class="filtros">
+      <input id="buscar" type="search" placeholder="Buscar elemento…" aria-label="Buscar elemento">
+      <select id="orden" aria-label="Orden"><option value="t">Recientes al final</option><option value="n">Recientes primero</option><option value="a">A-Z</option></select>
+    </div>
+    <div id="lista"></div>
+  </aside>
+</main>
+<div id="aviso" role="status" aria-live="polite"></div>
+<dialog id="dialogo">
+  <header><h1>📖 Recetario</h1><button class="btn" id="bCerrar">Cerrar</button></header>
+  <div class="cuerpo" id="recetas"></div>
+</dialog>
+
+<script id="datos">
+/* Formato de cada línea:  emoji|Nombre|A+B, C+D|descripción opcional  */
+const INICIALES = ["🧑‍💻|Developer", "☕|Café", "📄|Código", "🤖|IA", "🎙️|Micrófono"];
+const RECETAS = `
+🎧|Podcast|Developer+Micrófono|Web Reactiva abre el micrófono para hablar de programación en español desde 2017.
+🐛|Bug|Código+Café, Developer+Código|Donde hay código, hay bicho.
+💬|Prompt|Developer+IA, IA+Micrófono|Pedir por esa boquita.
+🌙|Trasnochar|Developer+Café, Café+Café
+🧠|Idea|Café+IA, Developer+Developer, Micrófono+Café
+📦|Proyecto|Código+Código, Idea+Código
+🖥️|Frontend|Código+IA
+🗄️|Backend|Código+Frontend, Base de datos+Código
+👥|Equipo|Proyecto+Developer, Charla+Developer
+🗣️|Charla|Micrófono+Micrófono, Developer+Podcast
+📻|Episodio|Podcast+Idea, Podcast+Código, Podcast+Café
+🤝|Invitado|Charla+Podcast
+🎓|Aprender|Developer+Idea, Developer+Bug
+🔧|Refactor|Deuda técnica+Café
+🧪|Test|Bug+Código, Bug+Bug
+🕵️|Depurar|Bug+Café, Bug+IA
+🚀|Deploy|Proyecto+Café, Proyecto+Frontend
+🌐|Web|Frontend+Backend
+⚡|Web Reactiva|Web+Podcast, Comunidad+Podcast|El lugar donde se programa con la IA sin alucinar, rodeado de developers inquietos.
+⚛️|React|Frontend+Idea, Web+Frontend
+🟦|TypeScript|Código+Test, Frontend+Test
+🐘|Laravel|Backend+Idea, Backend+Web
+🟢|Node.js|Backend+Café
+🎨|CSS|Frontend+Café, Frontend+Bug
+📰|WordPress|Web+Charla, Web+Episodio|En 2026 toca mirar alternativas: hay artículo sobre ello en el blog.
+🛒|Ecommerce|Web+Negocio, WordPress+Negocio
+☁️|Cloud|Deploy+Backend, Deploy+Web
+🐳|Docker|Cloud+Código, Cloud+Proyecto
+🗃️|Base de datos|Backend+Proyecto, Backend+Backend
+🔌|API|Backend+IA, Backend+Código
+🏛️|Arquitectura|Backend+Equipo, Proyecto+Proyecto
+🌿|Git|Código+Equipo, Proyecto+Equipo
+🔀|Pull request|Git+Developer, Git+Código
+👀|Code review|Pull request+Developer, Pull request+Equipo
+🔁|CI/CD|Deploy+Test, Git+Deploy
+🗓️|Viernes|Deploy+Trasnochar, Trasnochar+Equipo
+🔥|Producción en llamas|Deploy+Bug, Viernes+Bug
+😎|Desplegar en viernes|Viernes+Deploy|«Despliega pronto, aunque sea viernes», dice una de las cartas de la newsletter.
+🚒|Hotfix|Producción en llamas+Developer, Producción en llamas+Café
+💸|Deuda técnica|Proyecto+Bug, Bug+Trasnochar
+🦖|Dinosaurio|Developer+Deuda técnica, Developer+WordPress|WR 325: «Hackea el tiempo para no volverte un dinosaurio».
+🦕|Legacy|Dinosaurio+Código, Deuda técnica+Proyecto
+🐃|Yak|Refactor+Refactor, Refactor+Trasnochar|Ibas a cambiar una línea y acabaste afeitando un yak.
+🫒|Poke|Yak+Café, Yak+Charla
+🎁|400 envíos|Yak+Newsletter, Poke+Newsletter|WR 354: «400 envíos y te regalo un yak y un poke».
+
+✉️|Newsletter|Episodio+Developer, Web Reactiva+Idea, Blog+Podcast
+🔗|Enlaces|Web+Idea, Newsletter+Web
+📚|Recursos a tutiplén|Enlaces+Enlaces, Newsletter+Enlaces|Cuando las notas del episodio traen de todo.
+✍️|Blog|Web+Developer
+📕|Ebook|Blog+Blog, Blog+Aprender
+🗺️|Roadmap|Aprender+Proyecto, Aprender+Idea
+📘|Guía práctica|Roadmap+Código, Roadmap+Aprender
+🎥|Masterclass|Charla+Aprender, Comunidad+Aprender
+🔴|Directo|Masterclass+Micrófono, Comunidad+Micrófono
+💇|Peluca|Directo+Developer, Directo+Bug|Los directos se graban siempre. Salvo peluca.
+🏘️|Comunidad|Equipo+Podcast, Equipo+Charla, Invitado+Equipo
+😏|Malandriner|Comunidad+Developer, Web Reactiva+Developer|Developer inquieto de la comunidad de Web Reactiva.
+✈️|Telegram|Comunidad+Web, Comunidad+Charla
+💎|Premium|Malandriner+Negocio, Web Reactiva+Negocio, Web Reactiva+Malandriner
+🧭|Atlas Malandriner|Malandriner+Recursos a tutiplén, Premium+MCP|Los recursos y enlaces de Web Reactiva, conectados a tu agente.
+🩴|Pantuflas|Trasnochar+Podcast, Developer+Sofá
+🛋️|Sofá|Trasnochar+Developer, Descanso+Proyecto
+👑|CEO en pantuflas|Pantuflas+Negocio, Pantuflas+Web Reactiva|Cargo oficial en Web Reactiva.
+🙋|Dani Primo|CEO en pantuflas+Micrófono, Web Reactiva+Micrófono|El «programador en pantuflas» que está detrás del micrófono.
+🌶️|Salseos del sector|Charla+Charla, Charla+Redes sociales
+📢|Rincón Reactionario|React+Charla, React+Episodio|Sección para las novedades de los frameworks.
+🥊|Developer contra las cuerdas|Developer+Reto, Developer+Entrevista técnica|Serie de proyectos guiados del podcast.
+🎯|Reto|Aprender+Equipo, Comunidad+Proyecto
+⚡️|Código Calambrazo|Code review+Podcast, Code review+Mentoría|Mentorías sobre el código de un proyecto real.
+🧙|Mentoría|Aprender+Invitado, Code review+Aprender
+💡|Mastermind|Comunidad+Negocio, Comunidad+Idea
+🦚|Faisanes|Mastermind+Proyecto, Mastermind+Developer|Una de las rondas de proyectos de la Mastermind.
+🦆|Ornitorrincos|Mastermind+IA, Faisanes+Faisanes
+🦘|Canguros|Mastermind+Deploy, Faisanes+Ornitorrincos
+🐒|Lémures|Mastermind+Trasnochar, Canguros+Canguros
+
+🧩|LLM|IA+IA, IA+Base de datos
+🪙|Tokens|LLM+Código, Prompt+LLM|WR 353: «Cómo ahorrar tokens derribando mitos».
+🧾|Factura de tokens|Tokens+Negocio, Tokens+Tokens|WR 342: buenas prácticas contra los tokens cada vez más caros.
+🌀|Alucinación|LLM+Bug, Prompt+Bug, IA+Trasnochar
+🧘|Programar sin alucinar|Alucinación+Web Reactiva, Alucinación+Test|El objetivo del lema.
+🪄|Copilot|IA+Pull request, IA+Git
+🟠|Claude Code|IA+Terminal, Agente+Terminal|WR 327: el mejor asistente de IA para developers… por el momento.
+⬛|Terminal|Developer+Docker, Developer+Backend
+🔓|OpenCode|Claude Code+Comunidad, Terminal+LLM
+🕶️|Agente|IA+Proyecto, LLM+API
+🐝|Multiagente|Agente+Agente, Agente+Equipo
+🧷|MCP|API+Agente
+🧰|Skill|Agente+Aprender, Agente+Guía práctica|WR 339: las skills, la herramienta de IA más infravalorada.
+📋|AGENTS.md|Agente+Blog, Agente+Enlaces, Agente+Código
+🧱|Contexto|Prompt+Recursos a tutiplén, Prompt+Base de datos, Prompt+Prompt
+🔎|RAG|LLM+Enlaces, Contexto+Base de datos
+📏|Evals|LLM+Test, Agente+Test
+📝|Plan mode|Agente+Idea, Claude Code+Idea
+📐|Spec Driven Development|Plan mode+Proyecto, Plan mode+Arquitectura, Prompt+Arquitectura
+🔄|Loop infinito|Agente+Trasnochar, Agente+Bug|WR 355: cuánto cuesta que la IA programe sola en un loop infinito.
+🦾|Harness Engineer|Agente+Arquitectura, Skill+Arquitectura|WR 350: «Cómo demonios te haces Harness Engineer».
+🫠|AI Slop|Alucinación+Código, Alucinación+Frontend
+🧼|Anti-slop|AI Slop+Skill, AI Slop+Code review
+🤥|Agente mentiroso|Agente+Alucinación|WR 340: los agentes mienten, pero nosotros no leemos el código.
+🎸|Vibe coding|IA+Viernes, Prompt+Viernes, Prompt+Sofá
+🍷|Cata de modelos|LLM+Café, LLM+LLM|En el blog se prueban modelos y se anotan las notas de la cata.
+🏮|Modelo open source|LLM+Comunidad, LLM+Git
+🔇|Ruido de la IA|Salseos del sector+IA, Redes sociales+IA
+📲|Redes sociales|Web+Trasnochar
+😱|FOMO|Ruido de la IA+Developer, Redes sociales+Developer
+🏄|Surfear la ola|FOMO+Aprender, Ruido de la IA+Aprender|WR 328: «Surfeando la ola de la IA».
+🐢|Más lento con IA|Developer+Loop infinito, Programar sin alucinar+Developer|WR 357: «Más lento con IA que los demás (esa es mi ventaja)».
+🏗️|Arquitecto de IA|Harness Engineer+Developer, Spec Driven Development+Developer
+✨|El año sin escribir código|Vibe coding+Agente, Claude Code+Sofá|WR 333: «El año en el que dejamos de escribir código».
+
+💼|Trabajo|Developer+Equipo
+💰|Negocio|Idea+Proyecto, Trabajo+Idea
+🧢|Freelance|Trabajo+Sofá, Trabajo+Negocio|WR 343: «Multiplícate con la IA», contado por un freelance.
+🤑|Cliente|Freelance+Proyecto, Freelance+Web
+⏰|Lo quiero para mañana|Cliente+IA, Cliente+Trasnochar|WR 352: «Te pago Claude y lo quiero hecho mañana».
+🧸|Side project|Proyecto+Trasnochar, Proyecto+Sofá
+🧫|POC|Side project+IA, Side project+Test|WR 326: «Muerte a los side project: Vivan las POC».
+📈|SaaS|Side project+Negocio, Negocio+Cloud
+🔷|LinkedIn|Redes sociales+Trabajo, Trabajo+Web
+🎤|Entrevista técnica|Trabajo+Test, Trabajo+Charla|WR 330: consejos para superar entrevistas técnicas.
+🏋️|Fichómetro|Entrevista técnica+IA, Entrevista técnica+Aprender|El saco de boxeo para llegar a la entrevista ya sudado.
+🎭|Síndrome del impostor|Developer+Code review, Developer+LinkedIn|Hay una carta entera de la newsletter dedicada a él.
+🤡|Parecer estúpido|Síndrome del impostor+Charla, Síndrome del impostor+Aprender|WR 321: el reto de parecer estúpido y estar bien con ello.
+😵|Burnout|Trasnochar+Trabajo, Lo quiero para mañana+Developer, Producción en llamas+Trasnochar
+😴|Descanso|Burnout+Developer, Burnout+Sofá|WR 322: el reto de aprender a descansar.
+🌱|Developer inquieto|Aprender+Aprender, Malandriner+Aprender
+🏆|Alquimista Malandriner|Developer inquieto+Atlas Malandriner, Dani Primo+Malandriner, Premium+Developer inquieto|Has llegado a la cima de la marmita. ¡Eso sí que es un malandriner!
+`;
+</script>
+
+<script id="motor">
+const clave = (a,b) => [a,b].sort().join("+");
+const ELEMENTOS = new Map(), MEZCLAS = new Map();
+for (const s of INICIALES){ const [e,n] = s.split("|"); ELEMENTOS.set(n,{e,n,d:"Elemento inicial.",r:[]}); }
+for (const linea of RECETAS.split("\n")){
+  if (!linea.trim()) continue;
+  const [e,n,rec,d=""] = linea.split("|");
+  const r = rec.split(",").map(x=>x.trim().split("+"));
+  ELEMENTOS.set(n,{e,n,d,r});
+  for (const [a,b] of r) MEZCLAS.set(clave(a,b), n);
+}
+</script>
+
+<script>
+const $ = id => document.getElementById(id);
+const mesa = $("mesa"), lista = $("lista"), aviso = $("aviso");
+const GUARDADO = "alquimia-reactiva-v1";
+const base = INICIALES.map(s=>s.split("|")[1]);
+let hallados, sonido = true, pista = null, elegida = null, temporizador;
+
+function cargar(){
+  hallados = new Map(base.map(n=>[n,null]));
+  try{
+    const g = JSON.parse(localStorage.getItem(GUARDADO));
+    for (const [n,r] of g.h) if (ELEMENTOS.has(n)) hallados.set(n,r);
+    sonido = g.s !== false;
+  }catch{}
+}
+function guardar(){
+  try{ localStorage.setItem(GUARDADO, JSON.stringify({h:[...hallados],s:sonido})); }catch{}
+}
+
+function ficha(n){
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "ficha"; b.dataset.n = n;
+  b.textContent = ELEMENTOS.get(n).e + " " + n;
+  b.title = ELEMENTOS.get(n).d;
+  return b;
+}
+function pintarLista(){
+  const sin = s => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"");
+  let ns = [...hallados.keys()];
+  if ($("orden").value === "n") ns.reverse();
+  if ($("orden").value === "a") ns.sort((a,b)=>a.localeCompare(b,"es"));
+  const q = sin($("buscar").value);
+  lista.replaceChildren(...ns.filter(n=>sin(n).includes(q)).map(n=>{
+    const b = ficha(n); arrastrable(b,false); return b;
+  }));
+  $("cuenta").textContent = `${hallados.size} de ${ELEMENTOS.size} descubiertos`;
+  $("relleno").style.width = 100*hallados.size/ELEMENTOS.size + "%";
+}
+
+function colocar(el,x,y){
+  el.style.left = Math.max(0,Math.min(x, mesa.clientWidth - el.offsetWidth)) + "px";
+  el.style.top = Math.max(0,Math.min(y, mesa.clientHeight - el.offsetHeight)) + "px";
+}
+function enMesa(n,x,y){
+  const b = ficha(n); mesa.append(b); arrastrable(b,true);
+  colocar(b,x,y); return b;
+}
+function huecoLibre(){
+  const w = Math.max(1,mesa.clientWidth-180), h = Math.max(1,mesa.clientHeight-130);
+  const i = mesa.querySelectorAll(".ficha").length;
+  return [20 + (i*173)%w, 20 + (i*67)%h];
+}
+function bajoPuntero(x,y,excepto){
+  const r = excepto.getBoundingClientRect();
+  const cx = x, cy = y;
+  return [...mesa.querySelectorAll(".ficha")].reverse().find(o=>{
+    if (o === excepto) return false;
+    const s = o.getBoundingClientRect();
+    const solapa = r.left < s.right-12 && r.right > s.left+12 && r.top < s.bottom-8 && r.bottom > s.top+8;
+    return solapa || (cx>=s.left && cx<=s.right && cy>=s.top && cy<=s.bottom);
+  });
+}
+function marcar(o){
+  mesa.querySelectorAll(".diana").forEach(e=>e.classList.remove("diana"));
+  o?.classList.add("diana");
+}
+function elegir(el){
+  elegida?.classList.remove("elegida");
+  elegida = el; el?.classList.add("elegida");
+}
+function pulsar(el){
+  if (elegida && elegida !== el && elegida.isConnected) mezclar(elegida, el);
+  else elegir(elegida === el ? null : el);
+}
+
+function arrastrable(el, yaEnMesa){
+  let arrastrado = false;
+  el.addEventListener("pointerdown", ev=>{
+    if (ev.button !== 0) return;
+    arrastrado = false;
+    const r = el.getBoundingClientRect(), dx = ev.clientX-r.left, dy = ev.clientY-r.top;
+    let mov = null;
+    const mover = e=>{
+      if (e.pointerId !== ev.pointerId) return;
+      if (!mov){
+        if (Math.hypot(e.clientX-ev.clientX, e.clientY-ev.clientY) < 6) return;
+        arrastrado = true; elegir(null);
+        if (yaEnMesa){ mov = el; mesa.append(el); }
+        else { mov = ficha(el.dataset.n); mov.classList.add("fantasma"); document.body.append(mov); }
+      }
+      if (yaEnMesa){ const m = mesa.getBoundingClientRect(); colocar(mov, e.clientX-m.left-dx, e.clientY-m.top-dy); }
+      else { mov.style.left = e.clientX-dx+"px"; mov.style.top = e.clientY-dy+"px"; }
+      marcar(bajoPuntero(e.clientX,e.clientY,mov));
+    };
+    const fin = e=>{
+      if (e.pointerId !== ev.pointerId) return;
+      removeEventListener("pointermove",mover); removeEventListener("pointerup",fin); removeEventListener("pointercancel",fin);
+      marcar(null);
+      if (!mov) return;
+      const destino = e.type === "pointerup" ? bajoPuntero(e.clientX,e.clientY,mov) : null;
+      const m = mesa.getBoundingClientRect();
+      const dentro = e.clientX>=m.left && e.clientX<=m.right && e.clientY>=m.top && e.clientY<=m.bottom;
+      if (!yaEnMesa){
+        mov.remove();
+        if (e.type !== "pointerup" || !dentro) return;
+        mov = enMesa(el.dataset.n, e.clientX-m.left-dx, e.clientY-m.top-dy);
+      } else if (e.type === "pointerup" && !dentro){ mov.remove(); return; }  // sacar de la mesa = borrar
+      if (destino) mezclar(mov,destino);
+    };
+    addEventListener("pointermove",mover); addEventListener("pointerup",fin); addEventListener("pointercancel",fin);
+  });
+  el.addEventListener("click", ()=>{
+    if (arrastrado){ arrastrado = false; return; }
+    if (yaEnMesa) pulsar(el);
+    else {
+      const nueva = enMesa(el.dataset.n, ...huecoLibre());
+      if (elegida?.isConnected) mezclar(elegida,nueva);
+    }
+  });
+  if (yaEnMesa){
+    el.addEventListener("contextmenu", e=>{ e.preventDefault(); el.remove(); });
+    el.addEventListener("dblclick", ()=>{ elegir(null); enMesa(el.dataset.n, el.offsetLeft+24, el.offsetTop+44); });
+  }
+}
+
+function mezclar(a,b){
+  elegir(null);
+  const na = a.dataset.n, nb = b.dataset.n, n = MEZCLAS.get(clave(na,nb));
+  if (!n){
+    for (const el of [a,b]){ el.classList.remove("no"); void el.offsetWidth; el.classList.add("no"); }
+    colocar(a, b.offsetLeft+20, b.offsetTop+b.offsetHeight+8);
+    tono(130);
+    avisar("Sin reacción", `${na} + ${nb} no produce nada. Prueba otra mezcla.`, 1600);
+    return;
+  }
+  const x = (a.offsetLeft+b.offsetLeft)/2, y = (a.offsetTop+b.offsetTop)/2;
+  a.remove(); b.remove();
+  enMesa(n,x,y).classList.add("nueva");
+  if (hallados.has(n)){ tono(440); return; }
+  hallados.set(n,[na,nb]); guardar(); pintarLista();
+  if (pista?.n === n) pista = null;
+  const el = ELEMENTOS.get(n);
+  tono(660); setTimeout(()=>tono(880),110);
+  if (hallados.size === ELEMENTOS.size) avisar("🎉 ¡Marmita completa!", "Has descubierto todos los elementos.", 8000);
+  else avisar(`¡Nuevo! ${el.e} ${n}`, el.d || `${na} + ${nb}`, el.d ? 5000 : 2500);
+}
+
+function avisar(titulo,texto,ms){
+  const s = document.createElement("strong"), p = document.createElement("p");
+  s.textContent = titulo; p.textContent = texto;
+  aviso.replaceChildren(s,p); aviso.classList.add("ver");
+  clearTimeout(temporizador);
+  temporizador = setTimeout(()=>aviso.classList.remove("ver"), ms);
+}
+
+let audio;
+function tono(f){
+  if (!sonido) return;
+  try{
+    audio ||= new AudioContext();
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+    o.frequency.value = f;
+    g.gain.setValueAtTime(.06,t); g.gain.exponentialRampToValueAtTime(.001,t+.18);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t+.2);
+  }catch{}
+}
+
+$("bPista").onclick = ()=>{
+  if (pista && !hallados.has(pista.n)){
+    avisar("💡 Pista completa", `Mezcla ${pista.a} + ${pista.b}.`, 6000); return;
+  }
+  const opciones = [];
+  for (const el of ELEMENTOS.values()){
+    if (hallados.has(el.n)) continue;
+    const r = el.r.find(([a,b])=>hallados.has(a)&&hallados.has(b));
+    if (r) opciones.push({n:el.n,a:r[0],b:r[1]});
+  }
+  if (!opciones.length){ avisar("💡 Pista", "No queda nada por descubrir.", 3000); return; }
+  pista = opciones[Math.floor(Math.random()*opciones.length)];
+  avisar("💡 Pista", `Con «${pista.a}» puedes crear algo nuevo. Pulsa otra vez para ver la mezcla entera.`, 6000);
+};
+$("bRecetas").onclick = ()=>{
+  $("recetas").replaceChildren(...[...hallados].reverse().map(([n,r])=>{
+    const el = ELEMENTOS.get(n), d = document.createElement("div"), t = document.createElement("div"), p = document.createElement("p");
+    d.className = "receta";
+    const f = x => `${ELEMENTOS.get(x).e} ${x}`;
+    t.textContent = f(n) + (r ? `  =  ${f(r[0])} + ${f(r[1])}` : "");
+    p.textContent = el.d; d.append(t,p); return d;
+  }));
+  $("dialogo").showModal();
+};
+$("bCerrar").onclick = ()=>$("dialogo").close();
+$("bLimpiar").onclick = ()=>{ elegir(null); mesa.querySelectorAll(".ficha").forEach(e=>e.remove()); };
+$("bSonido").onclick = ()=>{ sonido = !sonido; $("bSonido").textContent = sonido?"🔊":"🔇"; guardar(); };
+$("bReiniciar").onclick = ()=>{
+  if (!confirm("¿Borrar todos tus descubrimientos y empezar de cero?")) return;
+  hallados = new Map(base.map(n=>[n,null])); pista = null;
+  $("bLimpiar").onclick(); guardar(); pintarLista();
+};
+$("buscar").oninput = $("orden").onchange = pintarLista;
+addEventListener("resize", ()=>mesa.querySelectorAll(".ficha").forEach(e=>colocar(e,e.offsetLeft,e.offsetTop)));
+
+cargar(); $("bSonido").textContent = sonido?"🔊":"🔇"; pintarLista();
+</script>
+</body>
+</html>
