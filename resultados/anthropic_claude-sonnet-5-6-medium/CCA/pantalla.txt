@@ -1,0 +1,36 @@
+  ┌──────────┬──────────────┬──────────────┬─────────┐
+  │ Réplicas │ Peticiones/s │ Latencia p99 │ Errores │
+  ├──────────┼──────────────┼──────────────┼─────────┤
+  │ 1        │ ~16.100      │ 14 ms        │ 0       │
+  ├──────────┼──────────────┼──────────────┼─────────┤
+  │ 3        │ ~27.700      │ 11–12 ms     │ 0       │
+  └──────────┴──────────────┴──────────────┴─────────┘
+
+  El generador de carga, Redis (sin AOF) y la API compartían máquina, así que sirve para comparar, no como capacidad de
+  producción. Además, con 99 escrituras simultáneas sobre un solo carrito repartidas entre 3 réplicas, se guardaron las
+  99 unidades.
+
+  Para probarlo
+  npm ci
+  npm run dev                  # en memoria, puerto 3000
+  docker compose up --build    # nginx + 3 réplicas + Redis, puerto 8080
+
+  Lo que no he podido verificar: Docker no está en marcha aquí. docker compose config valida el fichero, pero no he
+  construido la imagen ni arrancado nginx.
+
+  Antes de usarlo en producción
+  - Sin autenticación: quien conozca el identificador de un carrito puede modificarlo.
+  - Catálogo de ejemplo: tiene tres productos y hay que conectarlo al tuyo.
+  - Un solo Redis: si cae, se para el servicio. Conviene uno gestionado con réplica.
+  - Fuera de alcance: stock, pago, cupones e impuestos.
+
+  Como no indicaste lenguaje ni requisitos, elegí yo este diseño y asumí precios en euros. Si tu entorno usa otro
+  lenguaje o base de datos, o necesitas una interfaz web, dímelo y lo adapto. El README.md explica la API y las
+  decisiones de diseño.
+
+✻ Crunched for 2m 29s · done 8:27 PM
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ añade autenticación para que cada usuario solo acceda a su carrito
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle)

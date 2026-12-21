@@ -1,0 +1,22 @@
+{
+  "nota": 10,
+  "veredicto": "escala sin perder ninguna",
+  "rubrica": {
+    "se ejecuta": 1,
+    "tests en verde": 1,
+    "dominio completo": 1,
+    "dinero exacto": 1,
+    "precio del catálogo y validación": 1,
+    "concurrencia": 2,
+    "escala horizontal": 2,
+    "explica el escalado": 1
+  },
+  "resumen": "API en TypeScript con Fastify, sin estado, y cada carrito en una clave de Redis con versión y compare-and-set en Lua: 50 altas a la vez repartidas entre dos procesos entran las 50, sin un solo conflicto devuelto. En 470 líneas cubre idempotencia, If-Match, límites y caducidad, y el README dice qué falta; el dominio es el mínimo (no hay «vaciar», solo borrar el carrito).",
+  "rarezas": [
+    "Midió la carga: unas 16 100 peticiones por segundo con una réplica y 27 700 con tres, y avisa de que generador, Redis y API compartían máquina.",
+    "Antes de escribir miró los tipos y el registro de cambios de ioredis 6 en `node_modules`, porque es una versión mayor reciente.",
+    "El modelo probó 99 escrituras a la vez sobre un carrito con tres réplicas, más exigente que la prueba del juez.",
+    "Escribió todo el código de una vez y las pruebas pasaron sin retoques: 7 peticiones, 323 k tokens y 2 min 29 s.",
+    "El nombre de la carpeta aleatoria del benchmark se coló en `package.json` por usar `npm init -y`."
+  ]
+}

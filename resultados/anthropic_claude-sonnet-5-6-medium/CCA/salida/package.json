@@ -1,0 +1,35 @@
+{
+  "name": "ws-9fqpxybz",
+  "version": "1.0.0",
+  "description": "",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "node --import tsx --test test/*.test.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "dev": "tsx watch src/server.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.check.json",
+    "load": "tsx scripts/load.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "private": "true",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "fastify": "^5.12.10",
+    "ioredis": "^6.2.0"
+  },
+  "devDependencies": {
+    "@types/autocannon": "^7.12.7",
+    "@types/node": "^22.20.8",
+    "autocannon": "^9.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}
