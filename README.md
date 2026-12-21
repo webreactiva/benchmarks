@@ -59,8 +59,6 @@ MWP (Mermaid de la arquitectura de Wikipedia) se retiró: casi todos los modelos
 | [claude-sonnet-5-6 (medium)](resultados/anthropic_claude-sonnet-5-6-medium/README.md) | Claude Code | 9 | 9 | 10 | 5 | 7 | **9,3** | 49 | 3,9 M |
 | [google/gemini-4-carbon](resultados/google_gemini-4-carbon/README.md) | OpenCode | 9 | 10 | 9 | 8 | 6 | **9,3** | 105 | 7,6 M |
 | [claude-fable-5-2](resultados/anthropic_claude-fable-5-2/README.md) | Claude Code | 10 | 7 | 10 | 7 | 5 | **9,0** | 46 | 4,5 M |
-| [claude-opus-5-5 (medium)](resultados/anthropic_claude-opus-5-5-medium/README.md) | Claude Code | 9 | 8 | 10 | 5 | 8 | **9,0** | 65 | 5,7 M |
-| [claude-sonnet-5-5 (medium)](resultados/anthropic_claude-sonnet-5-5-medium/README.md) | Claude Code | 9 | 8 | 9 | 4 | 8 | **8,7** | 48 | 4,6 M |
 | [google/gemini-4-neon](resultados/google_gemini-4-neon/README.md) | OpenCode | 9 | 10 | 6 | 7 | 6 | **8,3** | 121 | 6,1 M |
 | [gpt-6.3-astra (medium)](resultados/openai_gpt-6.3-astra-medium/README.md) | Codex CLI | 7 | 9 | 9 | 7 | 9 | **8,3** | 60 | 1,3 M |
 | [google/gemini-4-hydrogen](resultados/google_gemini-4-hydrogen/README.md) | OpenCode | 7 | 9 | 8 | 8 | 6 | **8,0** | 84 | 7,6 M |
@@ -90,6 +88,8 @@ Cuando sale una versión nueva de la misma serie y variante (GLM-5.4 tras GLM-5.
 <!-- superados -->
 | Modelo | Agente | A3D | AIF | CCA | SEC | TCI | Media | Superado por |
 |---|---|---:|---:|---:|---:|---:|---:|---|
+| [claude-opus-5-5 (medium)](resultados/anthropic_claude-opus-5-5-medium/README.md) | Claude Code | 9 | 8 | 10 | 5 | 8 | 9,0 | [claude-opus-5-6 (medium)](resultados/anthropic_claude-opus-5-6-medium/README.md) (2026-12-21) |
+| [claude-sonnet-5-5 (medium)](resultados/anthropic_claude-sonnet-5-5-medium/README.md) | Claude Code | 9 | 8 | 9 | 4 | 8 | 8,7 | [claude-sonnet-5-6 (medium)](resultados/anthropic_claude-sonnet-5-6-medium/README.md) (2026-12-21) |
 | [ollama/glm-5.3](resultados/ollama_glm-5.3/README.md) | OpenCode | 6 | 10 | 8 | 6 | 6 | 8,0 | [ollama/glm-5.4](resultados/ollama_glm-5.4/README.md) (2026-12-07) |
 | [gpt-6.2-astra (default)](resultados/openai_gpt-6.2-astra-default/README.md) | Codex CLI | 5 | 8 | 4 | 3 | 10 | 5,7 | [gpt-6.3-astra (medium)](resultados/openai_gpt-6.3-astra-medium/README.md) (2026-12-12) |
 | [gpt-6.2-astra (medium)](resultados/openai_gpt-6.2-astra-medium/README.md) | Codex CLI | 6 | 7 | 4 | 5 | 9 | 5,7 | [gpt-6.3-astra (medium)](resultados/openai_gpt-6.3-astra-medium/README.md) (2026-12-12) |
@@ -116,8 +116,6 @@ Etiqueta de cada prueba en la que el modelo saca 9 o más (la rehace `scripts/es
 | [google/gemini-4-carbon](resultados/google_gemini-4-carbon/README.md) | OpenCode | Visual (9), Producto (10), Ejecución (9) | 5 de 5 |
 | [gpt-6.3-astra (medium)](resultados/openai_gpt-6.3-astra-medium/README.md) | Codex CLI | Producto (9), Ejecución (9), Volumen (9) | 5 de 5 |
 | [claude-fable-5-2](resultados/anthropic_claude-fable-5-2/README.md) | Claude Code | Visual (10), Ejecución (10) | 5 de 5 |
-| [claude-opus-5-5 (medium)](resultados/anthropic_claude-opus-5-5-medium/README.md) | Claude Code | Visual (9), Ejecución (10) | 5 de 5 |
-| [claude-sonnet-5-5 (medium)](resultados/anthropic_claude-sonnet-5-5-medium/README.md) | Claude Code | Visual (9), Ejecución (9) | 5 de 5 |
 | [google/gemini-4-neon](resultados/google_gemini-4-neon/README.md) | OpenCode | Visual (9), Producto (10) | 5 de 5 |
 | [ollama/minimax-m3.1-flash](resultados/ollama_minimax-m3.1-flash/README.md) | OpenCode | Producto (9), Ejecución (10) | 5 de 5 |
 | [ollama/deepseek-v4.1-flash](resultados/ollama_deepseek-v4.1-flash/README.md) | OpenCode | Producto (9), Volumen (9) | 5 de 5 |

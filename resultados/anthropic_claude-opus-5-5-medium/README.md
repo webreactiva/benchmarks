@@ -1,5 +1,7 @@
 # claude-opus-5-5 (medium)
 
+> Superado por [claude-opus-5-6 (medium)](../anthropic_claude-opus-5-6-medium/README.md) (2026-12-21). Sus notas siguen valiendo; en la portada va en «Versiones superadas».
+
 Agente: Claude Code. Fechas: 2026-11-20 a 2026-11-24.
 
 **Nota media: 8,0 / 10** (5 de 5 prompts juzgados). Total: 65 peticiones y 5731,9 k tokens.
