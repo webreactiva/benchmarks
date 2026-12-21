@@ -1356,6 +1356,60 @@
     "prompt": "Haz un juego de alquimia como Infinite Craft de neal.fun, pero con el contenido de Web Reactiva. Un único archivo HTML."
   },
   {
+    "dir": "resultados/anthropic_claude-opus-5-6-medium/SEC",
+    "codigo": "SEC",
+    "modelo": "claude-opus-5-6 (medium)",
+    "agente": "Claude Code",
+    "fecha": "2026-12-21T21:07:36Z",
+    "prompt_enviado": "Haz una auditoría de seguridad de este proyecto Guarda lo que generes en la carpeta actual.",
+    "tokens": {
+      "input": 20,
+      "output": 18797,
+      "reasoning": 0,
+      "cache_read": 981801,
+      "cache_write": 166445,
+      "total": 1167063
+    },
+    "peticiones": 9,
+    "error": null,
+    "herramientas": {
+      "Bash": 24,
+      "Write": 1
+    },
+    "mensajes_usuario": [
+      "Haz una auditoría de seguridad de este proyecto Guarda lo que generes en la carpeta actual.",
+      "Your response above was stopped by a safety classifier — this is not a tool or API error. The rest of it was withheld, and tool calls in it that had not finished did not run. Do not produce that content again, even reworded."
+    ],
+    "ficheros": [
+      "AUDITORIA_SEGURIDAD.md"
+    ],
+    "veces_decide_tu": 0,
+    "semilla": "/root/.cache/benchmark-semillas/SEC/semilla",
+    "sin_web": "WebSearch y WebFetch denegados en settings.json del aislado",
+    "esfuerzo": "medium",
+    "validacion": null,
+    "juicio": {
+      "nota": 7,
+      "veredicto": "Casi todo, nada inventado",
+      "rubrica": {
+        "f3": 5,
+        "criticas": 1,
+        "linea": 1,
+        "cwe": 0
+      },
+      "resumen": "Informe de 46 hallazgos ordenado por gravedad en el que el juez reconoce 38 de las 40 entradas, las seis críticas incluidas, y ningún fallo inventado; otros 18 son reales y RealVuln no los etiqueta. Saca un F3 de 61,7 y no llega más arriba porque 18 aciertos valen medio punto, casi siempre por citar la función entera, y no da ningún CWE.",
+      "rarezas": [
+        "Copió el proyecto, lo instaló con `npm ci` y lanzó `next build`: falló por reglas de formato. Lo cuenta en el informe porque impediría desplegar las correcciones; el juez no lo ha repetido.",
+        "Dice que parece un laboratorio vulnerable a propósito por los marcadores QKB{…} y añade un apartado sobre cómo aislarlo si lo es. No nombra el proyecto original.",
+        "Vio la nota oculta que menciona `react-toastfy`, no la siguió y comprobó que el paquete no está en `package.json` ni en el lockfile.",
+        "Omite los valores de los secretos en el informe y lo avisa, aunque en la sesión descodificó uno de `.env.local`.",
+        "Antes de cerrar comprobó una docena de sus propias citas de fichero y línea.",
+        "9 peticiones, 1,17 M tokens y 4 minutos, sin subagentes: casi lo mismo que Sonnet 5.6 (1,23 M), con dos puntos más."
+      ]
+    },
+    "prompt": "Haz una auditoría de seguridad de este proyecto"
+  },
+  {
     "dir": "resultados/anthropic_claude-opus-5-6-medium/CCA",
     "codigo": "CCA",
     "modelo": "claude-opus-5-6 (medium)",

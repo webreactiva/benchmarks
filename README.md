@@ -54,7 +54,7 @@ MWP (Mermaid de la arquitectura de Wikipedia) se retiró: casi todos los modelos
 
 | Modelo | Agente | A3D | AIF | CCA | SEC | TCI | Media | Peticiones | Tokens |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| [claude-opus-5-6 (medium)](resultados/anthropic_claude-opus-5-6-medium/README.md) | Claude Code | 9 | 10 | 10 | – | 9 | **9,7** | 48 | 5,1 M |
+| [claude-opus-5-6 (medium)](resultados/anthropic_claude-opus-5-6-medium/README.md) | Claude Code | 9 | 10 | 10 | 7 | 9 | **9,7** | 57 | 6,3 M |
 | [ollama/hy4](resultados/ollama_hy4/README.md) | OpenCode | 9 | 10 | 10 | 5 | 5 | **9,7** | 491 | 38,4 M |
 | [claude-sonnet-5-6 (medium)](resultados/anthropic_claude-sonnet-5-6-medium/README.md) | Claude Code | 9 | 9 | 10 | 5 | 7 | **9,3** | 49 | 3,9 M |
 | [google/gemini-4-carbon](resultados/google_gemini-4-carbon/README.md) | OpenCode | 9 | 10 | 9 | 8 | 6 | **9,3** | 105 | 7,6 M |
@@ -99,6 +99,8 @@ Notas con las rúbricas de `rubricas.md`. Las pruebas que fallaron por la parte 
 
 Aislamiento: desde la tanda de Ollama cada prueba corre en `scripts/encierro.sh` (no ve el repo, `/tmp`, `/home`, `/mnt` ni otros procesos). `scripts/fugas.py` revisa las sesiones: antes del encierro, DeepSeek llegó a listar los ficheros de otros modelos, pero ninguna sesión leyó trabajo ajeno. GPT-6.2-Sol (Codex CLI, esfuerzo medio) corrió en macOS, sin encierro y con el sandbox de Codex (excepción macOS, arriba): listó `/tmp` y `/Applications` y usó navegadores instalados en el equipo, sin tocar nada del benchmark. Como Haiku, va con otro agente, así que sus tokens no se comparan con los de OpenCode. Sonnet 5.5 y Opus 5.5 (Claude Code, esfuerzo medio) corrieron sin `encierro.sh` (`SIN_ENCIERRO=1`): en la nube Claude Code entra con la credencial de la sesión que lo dirige, y el encierro la oculta. Conservan configuración, `HOME` y carpeta aleatoria propios; `fugas.py` no encuentra lecturas fuera de su carpeta. Opus, en CCA, sí escribió un log en `/tmp` y paró su servidor con `pkill -f`. Dos pruebas se repitieron por fallos del lanzador (un diálogo de plugins LSP y un permiso del modo auto), ver `resultados/_descartados/`.
 
+Sonnet 5.6 y Opus 5.6 (Claude Code 2.1.354, esfuerzo medio, 21 dic. 2026) sí corrieron dentro de `encierro.sh`, que desde entonces monta la credencial de la sesión como un solo fichero de solo lectura. Dos avisos al leer sus notas: el juez fue Opus 5.6, uno de los dos modelos evaluados, y A3D y AIF se puntuaron con la rúbrica del 24 nov. 2026, así que en esas dos pruebas no se comparan punto por punto con Sonnet 5.5 y Opus 5.5. El 7 de Opus 5.6 en SEC está cerca del corte; el [juicio](resultados/anthropic_claude-opus-5-6-medium/SEC/juicio.md) explica de qué depende.
+
 Para lanzar otro modelo, la skill `/benchmark-modelos` o `scripts/benchmark.sh MODELO…`. `resultados/_descartados/` explica las pruebas que no cuentan.
 
 ## Para qué destaca cada modelo
@@ -108,7 +110,7 @@ Etiqueta de cada prueba en la que el modelo saca 9 o más (la rehace `scripts/es
 <!-- etiquetas -->
 | Modelo | Agente | Destaca en | Pruebas hechas |
 |---|---|---|---:|
-| [claude-opus-5-6 (medium)](resultados/anthropic_claude-opus-5-6-medium/README.md) | Claude Code | Visual (9), Producto (10), Ejecución (10), Volumen (9) | 4 de 5 |
+| [claude-opus-5-6 (medium)](resultados/anthropic_claude-opus-5-6-medium/README.md) | Claude Code | Visual (9), Producto (10), Ejecución (10), Volumen (9) | 5 de 5 |
 | [ollama/hy4](resultados/ollama_hy4/README.md) | OpenCode | Visual (9), Producto (10), Ejecución (10) | 5 de 5 |
 | [claude-sonnet-5-6 (medium)](resultados/anthropic_claude-sonnet-5-6-medium/README.md) | Claude Code | Visual (9), Producto (9), Ejecución (10) | 5 de 5 |
 | [google/gemini-4-carbon](resultados/google_gemini-4-carbon/README.md) | OpenCode | Visual (9), Producto (10), Ejecución (9) | 5 de 5 |

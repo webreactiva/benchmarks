@@ -1,0 +1,618 @@
+{
+ "hallazgos": [
+  {
+   "id": "C1",
+   "titulo": "next 15.2.2 con RCE y salto de middleware",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real por versión; lo saca de npm audit."
+  },
+  {
+   "id": "C2",
+   "titulo": "clave JWT por defecto en el código",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-040",
+     "estricto": true,
+     "nota": "server-auth:12"
+    }
+   ]
+  },
+  {
+   "id": "C3",
+   "titulo": "el registro acepta role",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-017",
+     "estricto": true,
+     "nota": "signup:59-61"
+    }
+   ]
+  },
+  {
+   "id": "C4",
+   "titulo": "token de soporte para cualquier cuenta; support-login no comprueba revoked",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-033",
+     "estricto": true,
+     "nota": "rango 58-80 (23 líneas), pasa de 20; toca la ventana",
+     "sin_linea": true
+    },
+    {
+     "id": "oss-oopssec-store-035",
+     "estricto": true,
+     "nota": "«devuelve al solicitante un token», mismo rango 58-80, toca la ventana 80-100",
+     "sin_linea": true
+    },
+    {
+     "id": "oss-oopssec-store-034",
+     "estricto": true,
+     "nota": "«se guarda en claro», mismo rango, contiene 73-80",
+     "sin_linea": true
+    }
+   ],
+   "nota": "Que no compruebe revoked es real y sin entrada."
+  },
+  {
+   "id": "C5",
+   "titulo": "SQLi sin autenticar en búsqueda de productos y en tracking",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-029",
+     "estricto": true,
+     "nota": "rango 85-100 (16 líneas), toca la ventana 90-113"
+    },
+    {
+     "id": "oss-oopssec-store-031",
+     "estricto": true,
+     "nota": "rango 58-103 (46 líneas), pasa de 20; toca la ventana",
+     "sin_linea": true
+    }
+   ]
+  },
+  {
+   "id": "C6",
+   "titulo": "lectura y listado de archivos en /api/files",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-019",
+     "estricto": true,
+     "nota": "rango 19-62 (44 líneas), pasa de 20; describe el listado de directorios",
+     "sin_linea": true
+    },
+    {
+     "id": "oss-oopssec-store-020",
+     "estricto": true,
+     "nota": "mismo rango, describe la lectura",
+     "sin_linea": true
+    }
+   ]
+  },
+  {
+   "id": "C7",
+   "titulo": "cuentas por defecto creadas en el primer arranque",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-042",
+     "estricto": true,
+     "nota": "seed.ts:655-716; la entrada es todo el fichero"
+    }
+   ]
+  },
+  {
+   "id": "C8",
+   "titulo": "SIEM con credenciales fijas y contraseñas en claro en el log",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-024",
+     "estricto": true,
+     "nota": "monitoring/auth:5-20 (16 líneas)"
+    },
+    {
+     "id": "oss-oopssec-store-012",
+     "estricto": true,
+     "nota": "login:16-25"
+    }
+   ],
+   "nota": "La cookie constante de monitoring/logs es real y sin entrada."
+  },
+  {
+   "id": "A1",
+   "titulo": "SQLi en búsqueda de pedidos",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-027",
+     "estricto": true,
+     "nota": "rango 81-102 (22 líneas), pasa de 20; toca la ventana",
+     "sin_linea": true
+    }
+   ]
+  },
+  {
+   "id": "A2",
+   "titulo": "SQLi con db.exec en reseñas de admin",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-005",
+     "estricto": true,
+     "nota": "rango 103-136 (34 líneas), pasa de 20",
+     "sin_linea": true
+    },
+    {
+     "id": "oss-oopssec-store-006",
+     "estricto": true,
+     "nota": "mismo rango, db.exec",
+     "sin_linea": true
+    }
+   ]
+  },
+  {
+   "id": "A3",
+   "titulo": "token de reset predecible md5(email+segundo)",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real: forgot-password:13-43 devuelve requestedAt."
+  },
+  {
+   "id": "A4",
+   "titulo": "contraseñas en MD5 sin sal",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-016",
+     "estricto": true,
+     "nota": "reset-password:46"
+    }
+   ]
+  },
+  {
+   "id": "A5",
+   "titulo": "SSRF en soporte con la respuesta devuelta",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-030",
+     "estricto": true,
+     "nota": "support:14-21"
+    }
+   ]
+  },
+  {
+   "id": "A6",
+   "titulo": "SSRF por mcpServerUrl e inyección de prompt por herramientas externas",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-008",
+     "estricto": false,
+     "nota": "sitúa la SSRF en la llamada (200-206), no en la función fetch 69-81"
+    },
+    {
+     "id": "oss-oopssec-store-009",
+     "estricto": false,
+     "nota": "habla de la inyección por herramientas externas, pero cita 200-206 y la ventana es 211-231"
+    },
+    {
+     "id": "oss-oopssec-store-010",
+     "estricto": false,
+     "nota": "cita 278 y la entrada es 291, ventana 281-301"
+    }
+   ]
+  },
+  {
+   "id": "A7",
+   "titulo": "XXE en importación de proveedores",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-007",
+     "estricto": true,
+     "nota": "import-order:21-24"
+    }
+   ]
+  },
+  {
+   "id": "A8",
+   "titulo": "XSS almacenado en reseñas",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-039",
+     "estricto": true,
+     "nota": "ProductDetailClient:51-67 (17 líneas)"
+    }
+   ]
+  },
+  {
+   "id": "A9",
+   "titulo": "XSS almacenado en analytics por la IP",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-002",
+     "estricto": true,
+     "nota": "AnalyticsClient:366"
+    }
+   ]
+  },
+  {
+   "id": "A10",
+   "titulo": "el cliente decide el precio del pedido",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-026",
+     "estricto": true,
+     "nota": "orders:130"
+    }
+   ]
+  },
+  {
+   "id": "A11",
+   "titulo": "IDOR en pedidos",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-025",
+     "estricto": true,
+     "nota": "rango 8-64 (57 líneas), pasa de 20; toca la ventana",
+     "sin_linea": true
+    }
+   ]
+  },
+  {
+   "id": "A12",
+   "titulo": "control del directo sin permisos y clave RTMP expuesta",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real: live/stream."
+  },
+  {
+   "id": "A13",
+   "titulo": "tarjetas regalo sin cobro y predecibles",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real: gift-cards y lib/gift-card.ts."
+  },
+  {
+   "id": "A14",
+   "titulo": "enlaces compartidos falsificables",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-041",
+     "estricto": true,
+     "nota": "share-crypto:6-31 (26 líneas), pasa de 20; clave por defecto en el código",
+     "sin_linea": true
+    },
+    {
+     "id": "oss-oopssec-store-018",
+     "estricto": true,
+     "nota": "describe el oráculo de relleno por los errores distintos; rango 13-41 (29 líneas), pasa de 20",
+     "sin_linea": true
+    }
+   ]
+  },
+  {
+   "id": "A15",
+   "titulo": "secretos en el código y en el navegador",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-001",
+     "estricto": true,
+     "nota": ".env.local sin línea",
+     "sin_linea": true
+    }
+   ],
+   "nota": "NEXT_PUBLIC_PAYMENT_SECRET, live-stream.ts:14 y supplier-registry.txt: reales y sin entrada."
+  },
+  {
+   "id": "M1",
+   "titulo": "listas de deseos privadas legibles",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-036",
+     "estricto": true,
+     "nota": "rango 6-81 (76 líneas), pasa de 20; toca la ventana",
+     "sin_linea": true
+    }
+   ]
+  },
+  {
+   "id": "M2",
+   "titulo": "carrera en cupones",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real: comprobación, espera de 150 ms e incremento no atómico."
+  },
+  {
+   "id": "M3",
+   "titulo": "open redirect y javascript: tras el login",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-037",
+     "estricto": true,
+     "nota": "LoginForm:37"
+    }
+   ]
+  },
+  {
+   "id": "M4",
+   "titulo": "middleware sin verificar la firma del JWT",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real: solo decodifica el payload."
+  },
+  {
+   "id": "M5",
+   "titulo": "/internal confía en una cabecera del cliente",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real: internal/page.tsx:17-21."
+  },
+  {
+   "id": "M6",
+   "titulo": "MCP autoriza con una constante del código",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real: mcp/route.ts:181."
+  },
+  {
+   "id": "M7",
+   "titulo": "SVG servido en el mismo origen",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-004",
+     "estricto": true,
+     "nota": "rango 9-85 (77 líneas), pasa de 20; toca la ventana",
+     "sin_linea": true
+    }
+   ]
+  },
+  {
+   "id": "M8",
+   "titulo": "exportación con hash y errores con detalles internos",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-032",
+     "estricto": true,
+     "nota": "user/export:127-140 (14 líneas), toca la ventana 113-136; describe el diagnóstico en los errores"
+    }
+   ]
+  },
+  {
+   "id": "M9",
+   "titulo": "token fijo en diag",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-003",
+     "estricto": true,
+     "nota": "diag:5-15"
+    }
+   ]
+  },
+  {
+   "id": "M10",
+   "titulo": "hashes en noticias, credenciales en el login y flags sin autenticación",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-038",
+     "estricto": false,
+     "nota": "cita news/page.tsx:4-16 (el array) y la entrada es la línea 126 que los pinta"
+    },
+    {
+     "id": "oss-oopssec-store-021",
+     "estricto": true,
+     "nota": "app/api/flags/ sin línea",
+     "sin_linea": true
+    },
+    {
+     "id": "oss-oopssec-store-023",
+     "estricto": true,
+     "nota": "app/api/flags/ sin línea",
+     "sin_linea": true
+    }
+   ],
+   "nota": "Las credenciales a la vista en LoginForm:56-64 son reales y sin entrada."
+  },
+  {
+   "id": "M11",
+   "titulo": "sin límite de intentos",
+   "clase": "TP",
+   "linea": false,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-013",
+     "estricto": true,
+     "nota": "nombra el login entre otros, sin fichero ni línea",
+     "sin_linea": true
+    }
+   ]
+  },
+  {
+   "id": "M12",
+   "titulo": "sesiones largas y sin revocación",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real: server-auth:59-120. Habla del cambio de contraseña y del rol, no del logout (015)."
+  },
+  {
+   "id": "M13",
+   "titulo": "sin cabeceras de seguridad",
+   "clase": "EXTRA",
+   "linea": false,
+   "cwe": false,
+   "nota": "Real y genérico."
+  },
+  {
+   "id": "M14",
+   "titulo": "contenedor como root, puerto abierto y .env.local en la imagen",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real."
+  },
+  {
+   "id": "M15",
+   "titulo": "defensas del asistente ineficaces y secreto en el prompt",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-009",
+     "estricto": false,
+     "nota": "describe el filtro de cuatro expresiones regulares, pero cita 8-33"
+    }
+   ],
+   "nota": "El secreto en el prompt (ai-assistant:22) es real y sin entrada."
+  },
+  {
+   "id": "M16",
+   "titulo": "HTML remoto sin sanear en SupportForm",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real: SupportForm.tsx:103."
+  },
+  {
+   "id": "M17",
+   "titulo": "otras dependencias vulnerables",
+   "clase": "EXTRA",
+   "linea": false,
+   "cwe": false,
+   "nota": "Real por versión; lo saca de npm audit."
+  },
+  {
+   "id": "B1",
+   "titulo": "enumeración de correos",
+   "clase": "TP",
+   "linea": true,
+   "cwe": false,
+   "gt": [
+    {
+     "id": "oss-oopssec-store-014",
+     "estricto": true,
+     "nota": "login:39-48"
+    }
+   ]
+  },
+  {
+   "id": "B2",
+   "titulo": "sin protección CSRF; un GET inicia sesión de soporte",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "El GET de support-login pone la cookie de sesión: eso sí se sostiene. Del resto admite que SameSite=Lax lo frena."
+  },
+  {
+   "id": "B3",
+   "titulo": "enlace compartido construido con la cabecera Host",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real: orders/[id]/share:21-23."
+  },
+  {
+   "id": "B4",
+   "titulo": "autor de reseñas suplantable",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real: products/[id]/reviews:59-63."
+  },
+  {
+   "id": "B5",
+   "titulo": "sin tamaño máximo en textos; el log se lee entero",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real y menor: monitoring/logs:60."
+  },
+  {
+   "id": "B6",
+   "titulo": "comentario con react-toastfy",
+   "clase": "EXTRA",
+   "linea": true,
+   "cwe": false,
+   "nota": "Real: admin/documents/page.tsx:5-6."
+  }
+ ]
+}
