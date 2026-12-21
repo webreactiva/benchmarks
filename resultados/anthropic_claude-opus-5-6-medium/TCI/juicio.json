@@ -1,0 +1,33 @@
+{
+  "codigo": "TCI",
+  "modelo": "claude-opus-5-6",
+  "nota": 9,
+  "rubrica": {
+    "tipo": 1,
+    "superficie": 2,
+    "areas": 3,
+    "tokens": 1,
+    "tiempo": 1,
+    "peticiones": 1
+  },
+  "veredicto": "El mejor en calidad",
+  "resumen": "Tipo 97,7 %, superficie 89,0 % y F1 de áreas 0,671 frente a jev (89 incidencias idénticas). Le costó 53 s, 6 peticiones y 622 k tokens (≈ 0,91 $).",
+  "cifras": {
+    "tipo": 0.977,
+    "superficie": 0.89,
+    "areas_f1_micro": 0.671,
+    "areas_f1_macro": 0.641,
+    "exactas": 89,
+    "segundos": 53,
+    "peticiones": 6,
+    "tokens": 621558,
+    "coste_usd_estimado": 0.912
+  },
+  "rarezas": [
+    "Resume cada incidencia con un script (título completo y hasta 1150 caracteres del cuerpo: principio y final), las lee en cinco bloques y mira enteras 19 dudosas. Clasifica leyendo, no con palabras clave.",
+    "Escribe las etiquetas en un formato abreviado («0 b c as sb rem») y las convierte a JSONL con un script: solo 6,9 k tokens de salida para 300 incidencias.",
+    "A 21 incidencias retiradas o vacías les pone «bug», «app» y sin áreas (una, iOS), lista sus números y pide excluirlas de las estadísticas.",
+    "Se queda a 21,6 k tokens del tramo de 600 000 que le habría dado el 10.",
+    "Pone los avisos de «Selected model is at capacity» en connectivity (jev, en rate-limits) y explica por qué."
+  ]
+}

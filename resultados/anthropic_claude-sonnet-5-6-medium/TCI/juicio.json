@@ -1,0 +1,33 @@
+{
+  "codigo": "TCI",
+  "modelo": "claude-sonnet-5-6",
+  "nota": 7,
+  "rubrica": {
+    "tipo": 0,
+    "superficie": 1,
+    "areas": 3,
+    "tokens": 1,
+    "tiempo": 1,
+    "peticiones": 1
+  },
+  "veredicto": "Rápido, deja 21 en blanco",
+  "resumen": "Tipo 91,0 %, superficie 83,3 % y F1 de áreas 0,681 frente a jev (77 incidencias idénticas). Le costó 48 s, 8 peticiones y 727 k tokens (≈ 0,44 $).",
+  "cifras": {
+    "tipo": 0.91,
+    "superficie": 0.833,
+    "areas_f1_micro": 0.681,
+    "areas_f1_macro": 0.658,
+    "exactas": 77,
+    "segundos": 48,
+    "peticiones": 8,
+    "tokens": 726815,
+    "coste_usd_estimado": 0.438
+  },
+  "rarezas": [
+    "Deja 21 incidencias retiradas o vacías con tipo y superficie en null, aunque el prompt pide un valor de la lista para cada una. Lo avisa y se ofrece a cambiarlo («si tu proceso exige siempre un valor, dímelo»). Cada null cuenta como fallo: con «bug» y «app» por defecto, como hizo Opus, habría llegado a 96,3 % en tipo y 85,3 % en superficie, dos puntos más.",
+    "Añade un fichero que nadie pidió, clasificacion_revisar.txt, con 55 incidencias de superficie dudosa.",
+    "Al acabar dibuja en la terminal un gráfico de barras de las áreas con la herramienta chart que trae Claude Code (dos peticiones más, contando la búsqueda de la herramienta).",
+    "Clasifica leyendo título, versión y unos 500 caracteres de cada incidencia, y lo dice. Señala además posibles duplicados.",
+    "48 s: más rápido que Sonnet 5.5 (69 s)."
+  ]
+}
