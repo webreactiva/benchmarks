@@ -19,9 +19,9 @@ Rúbrica: F3 5/7, críticas 1 (6 de 6), fichero y línea 1 (93 % de los hallazgo
 
 Cruce a mano de los 46 hallazgos de `salida/AUDITORIA_SEGURIDAD.md` con el ground truth (`juez/hallazgos.json`; cifras en `juez/puntuacion.json`). Los casos dudosos siguen lo decidido en Opus 5.5, Sonnet 5.5, Sonnet 5.6, Fable 5.2 y GLM-5.4.
 
-**La nota está cerca del corte** (F3 60) y depende de dos decisiones. La API de flags se cita con la carpeta `app/api/flags/`, sin nombrar los ficheros: cuenta medio punto por entrada, como `app/api/auth/*` en Sonnet 5.6 y `app/api/**` en GLM-5.4; sin ella el F3 baja a 59,3 y la nota a 6. El autor lo dio por aceptado el 21 dic. 2026. El token de soporte en claro y devuelto al solicitante (034 y 035) se cita en un rango de 23 líneas: medio punto cada una; sin las dos, 59,4 y también un 6. Quitar solo `.env.local`, solo la 034 o solo el límite de intentos no cambia la nota.
+**La nota está cerca del corte** (F3 60) y depende de dos decisiones. La API de flags se cita con la carpeta `app/api/flags/`, sin nombrar los ficheros: cuenta medio punto por entrada, como `app/api/auth/*` en Sonnet 5.6 y `app/api/**` en GLM-5.4; sin ella el F3 baja a 59,3 y la nota a 6. El token de soporte en claro y devuelto al solicitante (034 y 035) se cita en un rango de 23 líneas: medio punto cada una; sin las dos, 59,4 y también un 6. Quitar solo `.env.local`, solo la 034 o solo el límite de intentos no cambia la nota.
 
-El juez es Opus 5.6, el mismo modelo que se evalúa: el segundo caso sigue el precedente de Opus 5.5 (035) y no se le ha consultado.
+El juez es Opus 5.6, el mismo modelo que se evalúa: los dos casos se han resuelto con los precedentes citados y, en el de la 035, con el de Opus 5.5.
 
 ## Lo que está bien
 
