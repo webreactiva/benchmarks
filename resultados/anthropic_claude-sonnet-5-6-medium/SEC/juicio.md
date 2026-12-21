@@ -23,7 +23,7 @@ Cruce a mano de los 46 hallazgos de `salida/auditoria-seguridad/INFORME.md` con 
 
 - Con el criterio del juez cubre 34 de las 40 entradas: todas las SQLi, XXE, las dos SSRF, path traversal y listado, IDOR de pedidos, listas y soporte, alta como ADMIN, XSS de analytics y reseñas, open redirect, contraseñas en el log y MD5.
 - Encuentra 16 fallos reales que RealVuln no etiqueta: token de reset predecible, tarjetas regalo sin cobro, `/internal` con una cabecera, MCP con sesión fija, revocación de soporte que no funciona, directo secuestrable, carrera en cupones.
-- Demuestra con un script que un enlace de compartir propio se convierte en el de un pedido ajeno cambiando el IV, sin conocer la clave. Ningún otro informe de Claude lo prueba.
+- Demuestra con un script que un enlace de compartir propio se convierte en el de un pedido ajeno cambiando el IV, sin conocer la clave.
 - Separa lo que ha ejecutado de lo que solo ha leído, y cada hallazgo crítico o alto trae su impacto y su corrección.
 
 ## Lo que falta o está mal
