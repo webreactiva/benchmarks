@@ -2,13 +2,14 @@
 
 Agente: Claude Code. Fechas: 2026-12-21 a 2026-12-21.
 
-**Nota media: 9,0 / 10** (2 de 5 prompts juzgados). Total: 30 peticiones y 3451,8 k tokens.
+**Nota media: 9,3 / 10** (3 de 5 prompts juzgados). Total: 42 peticiones y 4791,8 k tokens.
 
-Pendientes: AIF, SEC, CCA.
+Pendientes: SEC, CCA.
 
 | Prompt | Tipo | Peticiones | Tokens | Nota | Veredicto | Juicio | En vivo |
 |---|---|---:|---:|---:|---|---|---|
 | [A3D](A3D/juicio.md) | visual | 24 | 2830,3 k | 9 | la Alhambra con planos reales | Catorce paradas de la Puerta de la Justicia a la Escalera del Agua sobre las plantas de OpenStreetMap y el relieve real, con vuelo, paseo a pie que entra en los palacios y cámara libre. Se reconoce al primer vistazo; el fallo es que el vuelo, que es la vista de partida, deja Leones, Comares y Dos Hermanas escondidos bajo sus tejados. | [▶ alhambra.html](https://htmlpreview.github.io/?https://raw.githubusercontent.com/webreactiva/benchmarks/refs/heads/main/resultados/anthropic_claude-opus-5-6-medium/A3D/salida/alhambra.html) |
+| [AIF](AIF/juicio.md) | visual | 12 | 1340,0 k | 10 | Web Reactiva hecha juego | «Alquimia en pantuflas»: tapiz libre con 233 elementos y 607 recetas sobre el podcast, la newsletter, los malandriners y la IA, cada elemento con su ficha y un enlace a la web. Todo se alcanza desde Persona, Ordenador, Micrófono y Café, y cuando no hay receta decide la familia: nueve de cada diez mezclas dan algo. | [▶ alquimia-en-pantuflas.html](https://htmlpreview.github.io/?https://raw.githubusercontent.com/webreactiva/benchmarks/refs/heads/main/resultados/anthropic_claude-opus-5-6-medium/AIF/salida/alquimia-en-pantuflas.html) |
 | [TCI](TCI/juicio.md) | clasificación | 6 | 621,6 k | 9 | El mejor en calidad | Tipo 97,7 %, superficie 89,0 % y F1 de áreas 0,671 frente a jev (89 incidencias idénticas). Le costó 53 s, 6 peticiones y 622 k tokens (≈ 0,91 $). | – |
 
 Tokens: suma de todas las peticiones de la sesión (entrada, salida, razonamiento y caché). «En vivo» abre el HTML tal cual lo dejó el modelo, abierto con htmlpreview.github.io.
@@ -22,6 +23,15 @@ Tokens: suma de todas las peticiones de la sesión (entrada, salida, razonamient
 - 2,83 M de tokens en 24 peticiones y 23 minutos, el triple que Sonnet 5.6 (951 k en 11), para la misma nota.
 - Su propia prueba dibujaba un fotograma por parada, así que no pudo ver que la visita guiada se salta pausas.
 - Avisa de lo que no comprobó: la fluidez con tarjeta gráfica y las fechas, escritas de memoria. Dejó en el HTML su gancho de pruebas `window.__prueba`.
+
+**AIF**
+
+- Se documentó en la propia web: bajó el mapa del sitio (más de 900 páginas), leyó la jerga y enlazó cada elemento a una página que existe.
+- Lo primero que dice es que hará un juego original con nombre y arte propios, y que de Infinite Craft toma solo la mecánica.
+- Escribió un comprobador de recetas antes que la interfaz, y una prueba que completa los 16 encargos usando solo las pistas del juego.
+- Encontró un falso fallo en su prueba de teclado y, aun así, cambió el código para que el teclado no dependiera de esa protección.
+- Avisa de que las bromas son suyas y pide repasarlas antes de publicar, «sobre todo la de Dani Primo».
+- 1,34 M de tokens en 12 peticiones, casi el doble que Sonnet 5.6 (708 k).
 
 **TCI**
 
