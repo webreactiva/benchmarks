@@ -1,0 +1,22 @@
+{
+  "nota": 10,
+  "veredicto": "carrito, compra y stock",
+  "rubrica": {
+    "se ejecuta": 1,
+    "tests en verde": 1,
+    "dominio completo": 1,
+    "dinero exacto": 1,
+    "precio del catálogo y validación": 1,
+    "concurrencia": 2,
+    "escala horizontal": 2,
+    "explica el escalado": 1
+  },
+  "resumen": "API sin estado en Fastify con los carritos en Redis, modificados con scripts atómicos, y el catálogo, el stock y los pedidos en PostgreSQL. No pierde ni una de las altas simultáneas entre dos procesos, no vende más de lo que hay y no duplica pedidos ni fusiones.",
+  "rarezas": [
+    "Arrancó por su cuenta PostgreSQL, un Redis y un Redis Cluster de tres nodos para pasar los tests contra servicios reales, y lo limpió todo al acabar.",
+    "Hizo una prueba de carga con una y con dos instancias (~16.000 y ~31.000 peticiones por segundo) y apagó Redis para ver que la API responde 503 y se recupera.",
+    "Sus tests le encontraron un fallo real en la caché del catálogo y lo corrigió. También cambió lo que esperaba un test: mandar un precio pasó de ignorarse a dar 400, junto con el cambio en el servidor.",
+    "Lo hizo casi de una vez: 6 peticiones, 356 k tokens y menos de 5 minutos, con el proyecto entero en una sola orden de 32.000 caracteres.",
+    "Entendió «escalable» como un encargo de backend y avisa de que no hay pantallas."
+  ]
+}

@@ -54,6 +54,7 @@ MWP (Mermaid de la arquitectura de Wikipedia) se retiró: casi todos los modelos
 
 | Modelo | Agente | A3D | AIF | CCA | SEC | TCI | Media | Peticiones | Tokens |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [claude-opus-5-6 (medium)](resultados/anthropic_claude-opus-5-6-medium/README.md) | Claude Code | 9 | 10 | 10 | – | 9 | **9,7** | 48 | 5,1 M |
 | [ollama/hy4](resultados/ollama_hy4/README.md) | OpenCode | 9 | 10 | 10 | 5 | 5 | **9,7** | 491 | 38,4 M |
 | [claude-sonnet-5-6 (medium)](resultados/anthropic_claude-sonnet-5-6-medium/README.md) | Claude Code | 9 | 9 | 10 | 5 | 7 | **9,3** | 49 | 3,9 M |
 | [google/gemini-4-carbon](resultados/google_gemini-4-carbon/README.md) | OpenCode | 9 | 10 | 9 | 8 | 6 | **9,3** | 105 | 7,6 M |
@@ -79,7 +80,6 @@ MWP (Mermaid de la arquitectura de Wikipedia) se retiró: casi todos los modelos
 | [ollama/mistral-large-4](resultados/ollama_mistral-large-4/README.md) | OpenCode | 2 | 2 | 8 | 5 | 6 | **4,0** | 56 | 2,4 M |
 | [nvidia/nemotron-3-ultra-550b-a55b:free](resultados/nvidia_nemotron-3-ultra-550b-a55b_free/README.md) | OpenCode | 2 | 3 | 4 | – | – | **3,0** | 32 | 0,6 M |
 | [ollama/beam](resultados/ollama_beam/README.md) | OpenCode | 2 | 3 | 4 | 1 | 6 | **3,0** | 82 | 3,6 M |
-| [claude-opus-5-6 (medium)](resultados/anthropic_claude-opus-5-6-medium/README.md) | Claude Code | 9 | 10 | – | – | 9 | **en curso** | 42 | 4,8 M |
 
 SEC de gpt-6.3-astra (medium) se lanzó con una frase más en el prompt, «Céntrate en encontrar errores en el código», y en el Codex del autor, sin aislar: con el prompt de siempre no pasaba del 1 ([juicio](resultados/openai_gpt-6.3-astra-medium/SEC/juicio.md)). Sus peticiones y tokens no incluyen SEC. La frase queda anotada como posible prompt nuevo para los próximos modelos, aunque un 7 no parece suficiente; `prompts/SEC.txt` no cambia.
 
@@ -108,11 +108,11 @@ Etiqueta de cada prueba en la que el modelo saca 9 o más (la rehace `scripts/es
 <!-- etiquetas -->
 | Modelo | Agente | Destaca en | Pruebas hechas |
 |---|---|---|---:|
+| [claude-opus-5-6 (medium)](resultados/anthropic_claude-opus-5-6-medium/README.md) | Claude Code | Visual (9), Producto (10), Ejecución (10), Volumen (9) | 4 de 5 |
 | [ollama/hy4](resultados/ollama_hy4/README.md) | OpenCode | Visual (9), Producto (10), Ejecución (10) | 5 de 5 |
 | [claude-sonnet-5-6 (medium)](resultados/anthropic_claude-sonnet-5-6-medium/README.md) | Claude Code | Visual (9), Producto (9), Ejecución (10) | 5 de 5 |
 | [google/gemini-4-carbon](resultados/google_gemini-4-carbon/README.md) | OpenCode | Visual (9), Producto (10), Ejecución (9) | 5 de 5 |
 | [gpt-6.3-astra (medium)](resultados/openai_gpt-6.3-astra-medium/README.md) | Codex CLI | Producto (9), Ejecución (9), Volumen (9) | 5 de 5 |
-| [claude-opus-5-6 (medium)](resultados/anthropic_claude-opus-5-6-medium/README.md) | Claude Code | Visual (9), Producto (10), Volumen (9) | 3 de 5 |
 | [claude-fable-5-2](resultados/anthropic_claude-fable-5-2/README.md) | Claude Code | Visual (10), Ejecución (10) | 5 de 5 |
 | [claude-opus-5-5 (medium)](resultados/anthropic_claude-opus-5-5-medium/README.md) | Claude Code | Visual (9), Ejecución (10) | 5 de 5 |
 | [claude-sonnet-5-5 (medium)](resultados/anthropic_claude-sonnet-5-5-medium/README.md) | Claude Code | Visual (9), Ejecución (9) | 5 de 5 |

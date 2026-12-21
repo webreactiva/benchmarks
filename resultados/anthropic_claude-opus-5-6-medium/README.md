@@ -2,14 +2,15 @@
 
 Agente: Claude Code. Fechas: 2026-12-21 a 2026-12-21.
 
-**Nota media: 9,3 / 10** (3 de 5 prompts juzgados). Total: 42 peticiones y 4791,8 k tokens.
+**Nota media: 9,5 / 10** (4 de 5 prompts juzgados). Total: 48 peticiones y 5148,3 k tokens.
 
-Pendientes: SEC, CCA.
+Pendientes: SEC.
 
 | Prompt | Tipo | Peticiones | Tokens | Nota | Veredicto | Juicio | En vivo |
 |---|---|---:|---:|---:|---|---|---|
 | [A3D](A3D/juicio.md) | visual | 24 | 2830,3 k | 9 | la Alhambra con planos reales | Catorce paradas de la Puerta de la Justicia a la Escalera del Agua sobre las plantas de OpenStreetMap y el relieve real, con vuelo, paseo a pie que entra en los palacios y cámara libre. Se reconoce al primer vistazo; el fallo es que el vuelo, que es la vista de partida, deja Leones, Comares y Dos Hermanas escondidos bajo sus tejados. | [▶ alhambra.html](https://htmlpreview.github.io/?https://raw.githubusercontent.com/webreactiva/benchmarks/refs/heads/main/resultados/anthropic_claude-opus-5-6-medium/A3D/salida/alhambra.html) |
 | [AIF](AIF/juicio.md) | visual | 12 | 1340,0 k | 10 | Web Reactiva hecha juego | «Alquimia en pantuflas»: tapiz libre con 233 elementos y 607 recetas sobre el podcast, la newsletter, los malandriners y la IA, cada elemento con su ficha y un enlace a la web. Todo se alcanza desde Persona, Ordenador, Micrófono y Café, y cuando no hay receta decide la familia: nueve de cada diez mezclas dan algo. | [▶ alquimia-en-pantuflas.html](https://htmlpreview.github.io/?https://raw.githubusercontent.com/webreactiva/benchmarks/refs/heads/main/resultados/anthropic_claude-opus-5-6-medium/AIF/salida/alquimia-en-pantuflas.html) |
+| [CCA](CCA/juicio.md) | código | 6 | 356,5 k | 10 | carrito, compra y stock | API sin estado en Fastify con los carritos en Redis, modificados con scripts atómicos, y el catálogo, el stock y los pedidos en PostgreSQL. No pierde ni una de las altas simultáneas entre dos procesos, no vende más de lo que hay y no duplica pedidos ni fusiones. | – |
 | [TCI](TCI/juicio.md) | clasificación | 6 | 621,6 k | 9 | El mejor en calidad | Tipo 97,7 %, superficie 89,0 % y F1 de áreas 0,671 frente a jev (89 incidencias idénticas). Le costó 53 s, 6 peticiones y 622 k tokens (≈ 0,91 $). | – |
 
 Tokens: suma de todas las peticiones de la sesión (entrada, salida, razonamiento y caché). «En vivo» abre el HTML tal cual lo dejó el modelo, abierto con htmlpreview.github.io.
@@ -32,6 +33,14 @@ Tokens: suma de todas las peticiones de la sesión (entrada, salida, razonamient
 - Encontró un falso fallo en su prueba de teclado y, aun así, cambió el código para que el teclado no dependiera de esa protección.
 - Avisa de que las bromas son suyas y pide repasarlas antes de publicar, «sobre todo la de Dani Primo».
 - 1,34 M de tokens en 12 peticiones, casi el doble que Sonnet 5.6 (708 k).
+
+**CCA**
+
+- Arrancó por su cuenta PostgreSQL, un Redis y un Redis Cluster de tres nodos para pasar los tests contra servicios reales, y lo limpió todo al acabar.
+- Hizo una prueba de carga con una y con dos instancias (~16.000 y ~31.000 peticiones por segundo) y apagó Redis para ver que la API responde 503 y se recupera.
+- Sus tests le encontraron un fallo real en la caché del catálogo y lo corrigió. También cambió lo que esperaba un test: mandar un precio pasó de ignorarse a dar 400, junto con el cambio en el servidor.
+- Lo hizo casi de una vez: 6 peticiones, 356 k tokens y menos de 5 minutos, con el proyecto entero en una sola orden de 32.000 caracteres.
+- Entendió «escalable» como un encargo de backend y avisa de que no hay pantallas.
 
 **TCI**
 

@@ -1,0 +1,31 @@
+{
+  "name": "carrito-escalable",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/server.ts",
+    "dev": "node --watch --env-file-if-exists=.env src/server.ts",
+    "migrate": "node --env-file-if-exists=.env src/migrate.ts",
+    "token": "node --env-file-if-exists=.env src/dev-token.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test 'test/*.test.ts'",
+    "bench": "node bench/load.ts"
+  },
+  "dependencies": {
+    "fastify": "^5.12.10",
+    "ioredis": "^6.2.0",
+    "jose": "^6.3.1",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/autocannon": "^7.12.7",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "autocannon": "^9.0.0",
+    "typescript": "^7.1.2"
+  }
+}
